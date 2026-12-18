@@ -267,6 +267,24 @@ header{align-items:flex-end;border-bottom:1px solid var(--pp-line);padding:0 0 1
 #notice button{color:inherit;text-decoration:underline}
 #add{font-weight:600}
 @media(max-width:560px){#add{width:100%}#modal{padding:18px}}
+.day{margin-bottom:10px}
+.dayHeading{display:flex;position:sticky;top:0;z-index:1;align-items:center;justify-content:space-between;gap:6px 14px;flex-wrap:wrap;text-align:left;width:100%;background:var(--pp-wash);border:1px solid var(--pp-line);color:var(--pp-ink);padding:10px 12px}
+.dayHeading:hover{background:#e9eddb}
+.dayTitle,.dayTotals{display:flex;align-items:baseline;flex-wrap:wrap;gap:3px 10px}
+.dayTitle time,.inlineDate{font-weight:700;color:var(--pp-sage);font-size:15px;letter-spacing:-.02em}
+.dayTitle span{font-size:12px;color:var(--pp-muted)}
+.dayTitle span:after{content:" · Hide"}
+.dayHeading[aria-expanded=false] .dayTitle span:after{content:" · Show"}
+.dayTotals{font-size:12px;font-weight:650;font-variant-numeric:tabular-nums}
+.dayTotals span{white-space:nowrap}
+.dayTotals .Pending{color:var(--pp-peach-ink)}
+.dayTotals .Income{color:var(--pp-mint-ink)}
+.dayRows{padding:0 10px}
+.dayRows .transaction:last-child{border-bottom:0}
+.inlineDate{font-size:13px}
+#foldAll{font-size:12px;color:var(--pp-sage);padding:6px}
+#list{scroll-padding-top:90px}
+@media(max-width:560px){.dayHeading{padding:9px}.dayRows{padding:0 4px}.dayTitle time{font-size:14px}}
 </style>
 <!-- Copyright 2014 The DM Sans Project Authors (https://github.com/googlefonts/dm-fonts) DMSans-Italic[opsz,wght].ttf: Copyright 2014 The DM Sans Project Authors (https://github.com/googlefonts/dm-fonts)
 
@@ -385,10 +403,10 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 <div class=tools>
 <select id=categoryFilter aria-label="Filter category"></select>
 <select id=reviewFilter aria-label="Review status"><option value="">All statuses</option><option value=review>Needs review</option><option value=ok>Confirmed</option></select>
-<select id=sortBy aria-label="Sort transactions"><option value=date>Newest first</option><option value=category>Category A–Z</option><option value=review>Needs review first</option><option value=amount>Largest first</option></select>
+<select id=sortBy aria-label="Sort transactions"><option value=date>Daily · newest first</option><option value=oldest>Daily · oldest first</option><option value=category>Category A–Z</option><option value=review>Needs review first</option><option value=amount>Largest first</option></select>
 <button id=clearFilters>Reset</button></div>
 <div class=savebar><span id=persistence></span><button disabled id=undoEdit>Undo</button><button hidden id=downloadCopy>Download backup</button></div>
-<div role=status id=feedback></div><div id=list></div>
+<div role=status id=feedback></div><button id=foldAll>Collapse days</button><div id=list></div>
 </article>
 <article id=budgets><h2>Category budgets</h2><em id=caption></em><div id=categories></div></article>
 <article id=review hidden><h2>Review classifications</h2>
@@ -456,16 +474,64 @@ undoEdit.onclick=()=>{
  const prev=historyStack.pop()
  if(prev)updateRow(prev.x,{cat:prev.cat,review:prev.review},true)
 }
+const dateLabel=new Intl.DateTimeFormat('en-SG',{weekday:'short',day:'numeric',month:'short',year:'numeric'})
+function dayLabel(date){
+ return dateLabel.format(new Date(date+'T12:00:00'))
+}
+const foldedDays=new Set()
+function dailyList(matches){
+ const days=new Map()
+ for(const row of matches){
+   if(!days.has(row.date))days.set(row.date,[])
+   days.get(row.date).push(row)
+ }
+ return Array.from(days,([date,items])=>{
+   const totals=new Map()
+   for(const {type,value,r} of items){
+     const key=r[7]==='Pending'?'Pending':type==='Expense'?'Spent':type
+     const amount=key==='Spent'?-value:value
+     totals.set(key,(totals.get(key)||0)+amount)
+   }
+   const labels=Array.from(totals,([key,value])=>{
+     const refund=key==='Spent'&&value<0
+     return '<span class="'+key+'">'+(refund?'Refund':key)+' '+money(refund?-value:value)+'</span>'
+   }).join('')
+   const count=items.length+' '+(items.length===1?'transaction':'transactions')
+   return '<div class="day"><button class="dayHeading" data-day="'+date+'" aria-expanded="'+!foldedDays.has(date)+'" aria-controls="day-'+date+'"><span class="dayTitle"><time datetime="'+date+'">'+dayLabel(date)+'</time><span>'+count+'</span></span><span class="dayTotals">'+labels+'</span></button><div id="day-'+date+'" class="dayRows" '+(foldedDays.has(date)?'hidden':'')+'>'+items.map(rowView).join('')+'</div></div>'
+ }).join('')
+}
+
+function syncFoldButton(){
+ foldAll.textContent=list.querySelector('.dayHeading[aria-expanded=true]')?'Collapse days':'Expand days'
+}
+function foldDay(btn,fold){
+ if(fold)foldedDays.add(btn.dataset.day)
+ else foldedDays.delete(btn.dataset.day)
+ btn.setAttribute('aria-expanded',String(!fold))
+ btn.nextElementSibling.hidden=fold
+}
+foldAll.onclick=()=>{
+ const fold=!!list.querySelector('.dayHeading[aria-expanded=true]')
+ list.querySelectorAll('.dayHeading').forEach(btn=>foldDay(btn,fold))
+ list.scrollTop=0
+ syncFoldButton()
+}
 function rowView(x){
  const {date,r,cat,type,value,index,review}=x
  const option=k=>'<option'+(k===cat?' selected':'')+'>'+esc(k)+'</option>'
  const picker=type==='Expense'?'<select aria-label="Expense category" class=picker>'+[...categoryColors.keys()].sort().map(option).join('')+'</select>':'<span>'+esc(cat)+'</span>'
- return '<div class=transaction data-index="'+index+'"><details><summary><div class=line><b>'+esc(r[2])+'</b><b>'+money(value)+'</b></div><em>'+esc(date)+' · '+badge(type)+(r[7]==='Pending'?' · '+badge('Pending'):'')+'</em></summary><p>'+esc([r[1],r[6],r[8]&&'Original review flag '+r[8],r[10],r[11],r[14],r[15],r[16],r[17]].filter(Boolean).join(' · '))+'</p></details><div class=quick>'+picker+'<button class="toggle '+(review?'unconfirmed':'')+'" title="'+(review?'Confirm classification':'Mark for review')+'">'+(review?'Needs review':'Confirmed')+'</button></div></div>'
+ return '<div class=transaction data-index="'+index+'"><details><summary><div class=line><b>'+esc(r[2])+'</b><b>'+money(value)+'</b></div><em>'+(grouped()?'':'<time class="inlineDate">'+dayLabel(date)+'</time> · ')+badge(type)+(r[7]==='Pending'?' · '+badge('Pending'):'')+'</em></summary><p>'+esc([r[1],r[6],r[8]&&'Original review flag '+r[8],r[10],r[11],r[14],r[15],r[16],r[17]].filter(Boolean).join(' · '))+'</p></details><div class=quick>'+picker+'<button class="toggle '+(review?'unconfirmed':'')+'" title="'+(review?'Confirm classification':'Mark for review')+'">'+(review?'Needs review':'Confirmed')+'</button></div></div>'
 }
 list.onchange=e=>{
  if(e.target.matches('.picker'))updateRow(rows[e.target.closest('.transaction').dataset.index],{cat:e.target.value})
 }
 list.onclick=e=>{
+ const header=e.target.closest('.dayHeading')
+ if(header){
+   foldDay(header,header.getAttribute('aria-expanded')==='true')
+   syncFoldButton()
+   return
+ }
  if(!e.target.matches('.toggle'))return
  const x=rows[e.target.closest('.transaction').dataset.index]
  updateRow(x,{review:!x.review})
@@ -480,7 +546,8 @@ function showQueue(kind){
  else{reviewFilter.value='review';if(kind==='expenses')filter='Expense'}
  render()
 }
-function filterChanged(){render();list.scrollTop=0}
+function grouped(){return ['date','oldest'].includes(sortBy.value)}
+function filterChanged(){foldedDays.clear();render();list.scrollTop=0}
 for(const select of [categoryFilter,reviewFilter,sortBy,month])select.onchange=filterChanged
 query.oninput=filterChanged
 clearFilters.onclick=()=>{resetFilters();filterChanged()}
@@ -613,8 +680,11 @@ let matches=selected.filter(x=>
 if(sortBy.value==='category')matches.sort((a,b)=>a.cat.localeCompare(b.cat))
 if(sortBy.value==='review')matches.sort((a,b)=>Number(b.review)-Number(a.review))
 if(sortBy.value==='amount')matches.sort((a,b)=>Math.abs(b.value)-Math.abs(a.value))
-count.textContent=matches.length+' entries'
-list.innerHTML=matches.map(rowView).join('')||'<p>No matching entries</p>'
+if(sortBy.value==='oldest')matches.reverse()
+count.textContent=matches.length+(matches.length===1?' entry':' entries')
+foldAll.hidden=!matches.length||!grouped()
+list.innerHTML=(grouped()?dailyList(matches):matches.map(rowView).join(''))||'<p>No matching entries</p>'
+syncFoldButton()
 }
 const fields=entry.elements
 function extraFields(){
