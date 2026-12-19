@@ -13,6 +13,8 @@ export default {async fetch(req,env){
    const saved=await bucket.put(key,JSON.stringify(payload),{onlyIf:{etagDoesNotMatch:'*'}})
    return reply({count:payload.data.rows.length},saved?201:409)
  }
+ if(url.pathname==='/manifest.webmanifest')return Response.json(manifest,{headers:{'Content-Type':'application/manifest+json'}})
+ if(Object.hasOwn(icons,url.pathname))return new Response(Uint8Array.from(atob(icons[url.pathname]),c=>c.charCodeAt(0)),{headers:{'Content-Type':'image/png'}})
  if(!user)return reply({error:'Sign in required'},401)
  if(url.pathname==='/')return new Response(html,{headers:{...headers,'Content-Type':'text/html; charset=utf-8','Content-Security-Policy':"default-src 'self'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; font-src data:; object-src 'none'; base-uri 'none'; form-action 'none'"}})
  if(url.pathname!=='/ledger')return reply({},404)

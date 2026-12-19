@@ -2,6 +2,11 @@
 <html lang="en">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="manifest" href="/manifest.webmanifest" crossorigin="use-credentials">
+<link rel="apple-touch-icon" sizes="180x180" href="/icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Spendwise">
+<meta name="theme-color" content="#3e481d">
 <title>Spendwise</title>
 <style>
 *{box-sizing:border-box}
@@ -285,6 +290,11 @@ header{align-items:flex-end;border-bottom:1px solid var(--pp-line);padding:0 0 1
 #foldAll{font-size:12px;color:var(--pp-sage);padding:6px}
 #list{scroll-padding-top:90px}
 @media(max-width:560px){.dayHeading{padding:9px}.dayRows{padding:0 4px}.dayTitle time{font-size:14px}}
+@media(max-width:560px){
+ body{padding-bottom:calc(82px + env(safe-area-inset-bottom))}
+ #add{position:fixed;right:16px;bottom:calc(14px + env(safe-area-inset-bottom));z-index:4;width:auto;min-height:46px;padding:10px 20px;border-radius:24px;box-shadow:0 3px 12px #272c2424}
+ #modal{max-height:88dvh}
+}
 </style>
 <!-- Copyright 2014 The DM Sans Project Authors (https://github.com/googlefonts/dm-fonts) DMSans-Italic[opsz,wght].ttf: Copyright 2014 The DM Sans Project Authors (https://github.com/googlefonts/dm-fonts)
 
