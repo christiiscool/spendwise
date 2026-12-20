@@ -75,8 +75,16 @@ export default {async fetch(req,env){
  if(state.user && state.user!==user)return reply({},403)
  const needsStarterPicks=key==='spendwise/ledger.json' && !state.starterPicksAdded
  let revision=obj?.etag??'new'
- if(needsStarterPicks && req.method==='GET'){
-   state.data=addStarterPicks(state.data)
+ const sheetImport = key==='spendwise/ledger.json' && !state.sheetImport720 && env.SPENDWISE_IMPORT_720_0
+ if((needsStarterPicks || sheetImport) && req.method==='GET'){
+   if(needsStarterPicks)state.data=addStarterPicks(state.data)
+   if(sheetImport){
+     const imported=Array.from({length:12},(_,i)=>JSON.parse(env['SPENDWISE_IMPORT_720_'+i])).flat()
+     if(imported.length!==92 || new Set(imported.map(row=>row[15])).size!==92)return reply({error:'Incomplete spreadsheet import'},503)
+     const knownIds=new Set(state.data.rows.map(row=>row[15]))
+     state.data.rows.push(...imported.filter(row=>!knownIds.has(row[15])))
+     state.sheetImport720=true
+   }
    const seeded=await bucket.put(key,JSON.stringify({...state,starterPicksAdded:true}),{onlyIf:{etagMatches:obj.etag}})
    if(!seeded){
      const latest=await bucket.get(key)
