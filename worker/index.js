@@ -23,18 +23,7 @@ async function habits(req,url,bucket,user){
  if(!user)return reply({error:'Sign in required'},401)
  const key='spendwise/habits/'+encodeURIComponent(user)+'.json'
  const obj=await bucket.get(key)
- const needsStarterPicks=key==='spendwise/ledger.json' && !state.starterPicksAdded
- let revision=obj?.etag??'new'
- if(needsStarterPicks && req.method==='GET'){
-   state.data=addStarterPicks(state.data)
-   const seeded=await bucket.put(key,JSON.stringify({...state,starterPicksAdded:true}),{onlyIf:{etagMatches:obj.etag}})
-   if(!seeded){
-     const latest=await bucket.get(key)
-     const updated=await latest.json()
-     return reply({user,version:latest.etag,data:updated.data})
-   }
-   revision=seeded.etag
- }
+ const revision=obj?.etag??'new'
  if(req.method==='GET')return reply({version:revision,data:obj?await obj.json():starterHabits()})
  if(req.method!=='PUT'||req.headers.get('origin')!==url.origin||req.headers.get('content-type')!=='application/json')return reply({},403)
  let body;try{body=await req.json()}catch{return reply({},400)}
