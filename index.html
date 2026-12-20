@@ -295,6 +295,17 @@ header{align-items:flex-end;border-bottom:1px solid var(--pp-line);padding:0 0 1
  #add{position:fixed;right:16px;bottom:calc(14px + env(safe-area-inset-bottom));z-index:4;width:auto;min-height:46px;padding:10px 20px;border-radius:24px;box-shadow:0 3px 12px #272c2424}
  #modal{max-height:88dvh}
 }
+.libraryOpen main,.libraryOpen header .controls,.libraryOpen #coverage,.libraryOpen .eyebrow,.libraryOpen footer{display:none}
+#libraryForm{display:flex;gap:12px;flex-wrap:wrap;align-items:end}
+#libraryForm label{display:grid;gap:4px;flex:1;min-width:120px}
+#libraryForm input,#libraryForm select{width:100%}
+#saveItem{background:var(--pp-sage);color:white}
+#shelf{padding:16px 0}
+.shelfRow{display:flex;align-items:center;flex-wrap:wrap;gap:8px;padding:14px 0;border-bottom:1px solid var(--pp-line)}
+.shelfRow>div{flex:1;min-width:140px;overflow-wrap:anywhere}
+.shelfRow small{display:block}
+.shelfRow a{color:var(--pp-sage);font-weight:600}
+@media(max-width:560px){aside{flex-wrap:wrap;gap:2px}#libraryForm label{flex-basis:100%}.shelfRow>div{flex-basis:100%}}
 </style>
 <!-- Copyright 2014 The DM Sans Project Authors (https://github.com/googlefonts/dm-fonts) DMSans-Italic[opsz,wght].ttf: Copyright 2014 The DM Sans Project Authors (https://github.com/googlefonts/dm-fonts)
 
@@ -395,6 +406,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 <button onclick="page(1)">Transactions</button>
 <button onclick="page(2)">Budgets</button>
 <button onclick="page(3)">Review</button>
+<button onclick="page(4)">Library</button>
 <span id=records></span>
 </aside>
 <header><div><div class=eyebrow>Personal budget · SGD</div><h1 id=title></h1><div id=coverage></div></div>
@@ -406,6 +418,18 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 <div class=graph><div id=axis></div><div id=plot></div></div><em id=chartNote></em></article>
 <article><h2>Spending by category</h2><div class=distribution><div id=ring role=img></div><div id=legend></div></div></article>
 </div></div>
+<article id="library" hidden>
+<form id="libraryForm">
+<label>Type<select name="kind"><option>Book</option><option>Video</option><option>Article</option><option>Podcast</option><option>Other</option></select></label>
+<label>Title<input name="name" required maxlength="200" placeholder="What would you like to save?"></label>
+<label>Link (optional)<input name="url" type="url" placeholder="https://" maxlength="2048"></label>
+<button id="saveItem" disabled>Save item</button>
+</form>
+<p id="libraryError" role="alert"></p>
+<div class="line"><h2>Saved items</h2><select id="shelfFilter" aria-label="Filter library"><option>All items</option><option>To do</option><option>In progress</option><option>Finished</option></select></div>
+<div id="shelf"></div>
+</article>
+
 <main>
 <article id=ledger>
 <div class=line><div><h2 style="display:inline">Transactions</h2><small id=count></small></div><input type=search id=query placeholder="Search transactions" aria-label="Search transactions"></div>
@@ -455,6 +479,7 @@ let rows=[],limits={},filter='All'
 let changes={},historyStack=[],originalData
 function restoreChanges(data){
  originalData=data
+ saveItem.disabled=false;drawShelf()
  changes=data.classifications||{}
  rows.forEach((x,i)=>{
    x.index=i
@@ -632,12 +657,65 @@ function charts(selected,groups,spent){
  coverage.textContent=(month.selectedOptions[0]?.text||'All history')+' · '+selected.filter(x=>x.r[7]==='Posted').length+' posted · '+selected.filter(x=>x.r[7]==='Pending').length+' pending'
 }
 
+const libraryStatuses=['To do','In progress','Finished']
+function libraryLink(value){
+ try{const url=new URL(value);return ['https:','http:'].includes(url.protocol)?url.href:null}catch{return null}
+}
+function drawShelf(){
+ const items=originalData?.library??[]
+ const visible=items.filter(item=>shelfFilter.value==='All items'||item.status===shelfFilter.value)
+ shelf.replaceChildren()
+ if(!visible.length){
+   shelf.textContent=items.length?'No items with this status.':'Your library is empty. Save your first book, video or article above.'
+   return
+ }
+ for(const item of visible){
+   const row=document.createElement('div')
+   row.className='shelfRow'
+   const info=document.createElement('div')
+   const kind=document.createElement('small')
+   kind.textContent=item.kind
+   const url=libraryLink(item.url)
+   const title=document.createElement(url?'a':'b')
+   title.textContent=item.name
+   if(url){title.href=url;title.target='_blank';title.rel='noopener noreferrer'}
+   info.append(kind,title)
+   const progress=document.createElement('select')
+   progress.setAttribute('aria-label','Progress for '+item.name)
+   progress.replaceChildren(...libraryStatuses.map(status=>new Option(status,status)))
+   progress.value=item.status
+   progress.onchange=()=>{item.status=progress.value;queueSave();drawShelf()}
+   const remove=document.createElement('button')
+   remove.textContent='Remove'
+   remove.onclick=()=>{
+     if(!confirm('Remove “'+item.name+'” from your library?'))return
+     originalData.library=items.filter(entry=>entry.id!==item.id)
+     queueSave();drawShelf()
+   }
+   row.append(info,progress,remove)
+   shelf.append(row)
+ }
+}
+libraryForm.onsubmit=event=>{
+ event.preventDefault()
+ if(!originalData)return
+ const form=new FormData(libraryForm)
+ const name=form.get('name').trim(), raw=form.get('url').trim(),url=libraryLink(raw)
+ if(!name||(raw&&!url)){libraryError.textContent=name?'Enter an http or https link.':'Enter a title.';return}
+ originalData.library??=[]
+ originalData.library.unshift({id:crypto.randomUUID(),kind:form.get('kind'),name,url:url||'',status:'To do'})
+ libraryForm.reset();libraryError.textContent='';shelfFilter.value='All items'
+ queueSave();drawShelf()
+}
+shelfFilter.onchange=drawShelf
+
 function page(i){
+ document.body.classList.toggle("libraryOpen",i===4);library.hidden=i!==4; if(i===4)drawShelf()
  document.querySelectorAll('aside button').forEach((b,j)=>b.classList.toggle('active',i===j))
  document.querySelector('main').classList.toggle('focus',!!i)
  ;[scene,ledger,budgets,review].forEach((a,j)=>a.classList.toggle('current',i===j))
  scene.hidden=!!i;review.hidden=i!==3
- document.getElementById('title').textContent=['Overview','Transactions','Category budgets','Review'][i]
+ document.getElementById('title').textContent=['Overview','Transactions','Category budgets','Review','Library'][i]
  if(i===1){resetFilters();filterChanged()}
  window.scrollTo(0,0)
 }
@@ -831,13 +909,13 @@ downloadCopy.onclick=()=>{
 window.addEventListener('online',flush)
 window.addEventListener('beforeunload',e=>{if(dirty||inFlight){e.preventDefault();e.returnValue=true}})
 async function refreshLedger(){
- if(!version||dirty||inFlight||modal.open||document.hidden)return
+ if(!version||dirty||inFlight||libraryForm.contains(document.activeElement)||modal.open||document.hidden)return
  const current=version
  try{
  const response=await fetch('/ledger',{cache:'no-store'})
  if(!response.ok)return
  const next=await response.json()
- if(version!==current||dirty||inFlight||modal.open||next.version===current||accountKey!=='spendwise:'+next.user)return
+ if(version!==current||dirty||inFlight||libraryForm.contains(document.activeElement)||modal.open||next.version===current||accountKey!=='spendwise:'+next.user)return
  version=next.version
  displayLedger(next.data);cacheLedger();report('Updated from account')
  }catch{}

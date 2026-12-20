@@ -31,6 +31,8 @@ export default {async fetch(req,env){
  const {version,data}=await req.json()
  if(version!==revision)return reply({},409)
  if(!Array.isArray(data?.rows)||data.rows.length<state.data.rows.length||!Array.isArray(data.budgets))return reply({},400)
+ if(data.library===undefined && state.data.library)data.library=state.data.library
+ if(data.library!==undefined && !Array.isArray(data.library))return reply({},400)
  const saved=await bucket.put(key,JSON.stringify({...state,user,data}),{onlyIf:obj?{etagMatches:obj.etag}:{etagDoesNotMatch:'*'}})
  return saved?reply({version:saved.etag}):reply({},409)
 }}
