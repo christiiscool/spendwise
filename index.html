@@ -295,6 +295,49 @@ header{align-items:flex-end;border-bottom:1px solid var(--pp-line);padding:0 0 1
  #add{position:fixed;right:16px;bottom:calc(14px + env(safe-area-inset-bottom));z-index:4;width:auto;min-height:46px;padding:10px 20px;border-radius:24px;box-shadow:0 3px 12px #272c2424}
  #modal{max-height:88dvh}
 }
+/* Habits: independent personal routine workspace */
+body.habits-active #notice,#habitSection[hidden],#financeStatus[hidden],.controls[hidden],#coverage[hidden],#statusText[hidden]{display:none!important}
+#habitSection{padding:0;border:0;background:none}
+.habit-toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+.habit-toolbar h2{font-size:21px}
+.habit-actions{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.habit-actions button,.habit-edit{border:1px solid var(--pp-line);background:var(--pp-white);color:var(--pp-sage);min-height:40px}
+.habit-actions .habit-primary,#habitSave{background:var(--pp-sage);color:white;border:1px solid var(--pp-sage)}
+.habit-summary{margin-bottom:16px}
+.habit-summary>div:last-child{background:var(--pp-wash)}
+.habit-card{background:var(--pp-white);border:1px solid var(--pp-line);border-radius:14px;padding:20px;margin-bottom:16px}
+.habit-card h2{font-size:19px;letter-spacing:-.02em}
+.habit-card .line{flex-wrap:wrap}
+.habit-today-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:14px}
+.habit-today{display:flex;align-items:center;gap:12px;width:100%;border:1px solid var(--pp-line);border-radius:10px;padding:12px;text-align:left;min-height:65px;color:var(--pp-ink)}
+.habit-today[aria-pressed=true]{background:var(--pp-wash);border-color:#b7c29e}
+.habit-box{height:25px;width:25px;border:1px solid #b7c29e;border-radius:8px;flex:none;display:grid;place-items:center;font-size:18px}
+[aria-pressed=true] .habit-box{background:var(--pp-sage);color:white;border-color:var(--pp-sage)}
+.habit-today strong{display:block;font-size:15px;font-weight:650;overflow-wrap:anywhere}
+.habit-today small{display:block;font-size:13px;margin-top:2px}
+.habit-grid-wrap{overflow:auto;margin-top:12px}
+.habit-grid{width:100%;border-collapse:collapse;min-width:620px;font-size:14px}
+.habit-grid th,.habit-grid td{text-align:center;padding:8px 3px;border-bottom:1px solid var(--pp-line)}
+.habit-grid thead th{color:var(--pp-muted);font-size:13px;font-weight:600}
+.habit-grid th:first-child{text-align:left;padding-left:0;min-width:155px;width:28%}
+.habit-grid tbody th{font-weight:650;color:var(--pp-ink);overflow-wrap:anywhere}
+.habit-cell{width:36px;height:36px;border:1px solid var(--pp-line);background:var(--pp-wash);border-radius:8px;color:var(--pp-sage);padding:0;font-size:17px}
+.habit-cell[aria-pressed=true]{background:var(--pp-sage);color:white;border-color:var(--pp-sage)}
+.habit-cell:disabled{opacity:.35}
+.habit-current-day{color:var(--pp-sage)!important;background:var(--pp-wash);border-radius:7px}
+.habit-goal{font-size:13px;white-space:nowrap}
+.habit-goal.met{color:var(--pp-mint-ink);font-weight:650}
+#habitStatus{min-height:22px;margin:6px 0 10px;color:var(--pp-muted);font-size:13px}
+#habitModal::backdrop{background:#272c245c}
+#habitModal label{display:block;font-weight:650;margin-top:12px}
+#habitModal input,#habitModal select{font-size:16px}
+#habitModal .line{flex-wrap:wrap}
+#habitModal button{min-height:42px}
+#habitArchive{color:var(--pp-rose-ink)}
+#habitError{color:var(--pp-rose-ink)}
+#habitArchived{margin-top:12px}
+#habitArchived .line{padding:6px 0;border-bottom:1px solid var(--pp-line)}
+@media(max-width:600px){.habit-today-list{grid-template-columns:1fr}.habit-card{padding:14px}.habit-summary>div{min-height:100px}.habit-summary strong{font-size:24px}.habit-toolbar{gap:10px}.habit-today{min-height:58px}.habit-grid th:first-child{min-width:130px;max-width:145px}.habit-grid{min-width:555px}.habit-grid-wrap{margin-right:-14px;padding-right:14px}.habit-actions button{padding:8px 10px}}
 </style>
 <!-- Copyright 2014 The DM Sans Project Authors (https://github.com/googlefonts/dm-fonts) DMSans-Italic[opsz,wght].ttf: Copyright 2014 The DM Sans Project Authors (https://github.com/googlefonts/dm-fonts)
 
@@ -395,11 +438,12 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 <button onclick="page(1)">Transactions</button>
 <button onclick="page(2)">Budgets</button>
 <button onclick="page(3)">Review</button>
+<button onclick="page(4)">Habits</button>
 <span id=records></span>
 </aside>
-<header><div><div class=eyebrow>Personal budget · SGD</div><h1 id=title></h1><div id=coverage></div></div>
-<div class=controls><div id=periods><button data-mode=month>Month</button><button data-mode=year>Year</button><button data-mode=all>All history</button></div><select id=month aria-label="Select period"></select><button id=add hidden>Add transaction</button></div></header>
-<div role=status><span id=syncText>Opening your account…</span><button hidden id=retry>Retry</button><button hidden id=resolveConflict>Load account copy</button></div><div id=notice hidden role=status><span id=noticeText></span> <button id=backupNow>Download backup</button><button onclick="notice.hidden=true">Dismiss</button></div>
+<header><div><div class=eyebrow id=pageEyebrow>Personal budget · SGD</div><h1 id=title></h1><div id=coverage></div></div>
+<div class=controls id=financeControls><div id=periods><button data-mode=month>Month</button><button data-mode=year>Year</button><button data-mode=all>All history</button></div><select id=month aria-label="Select period"></select><button id=add hidden>Add transaction</button></div></header>
+<div role=status id=financeStatus><span id=syncText>Opening your account…</span><button hidden id=retry>Retry</button><button hidden id=resolveConflict>Load account copy</button></div><div id=notice hidden role=status><span id=noticeText></span> <button id=backupNow>Download backup</button><button onclick="notice.hidden=true">Dismiss</button></div>
 <div id=scene><section class="pp-budget-summary" id=stats></section>
 <div class=charts>
 <article><h2 id=trendLabel></h2><div class=key><span></span>Income &nbsp; <span></span>Spending</div>
@@ -424,6 +468,16 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 <button id=expenseQueue onclick="showQueue('expenses')"></button>
 <button id=allQueue onclick="showQueue('all')"></button>
 <p>Pending transactions are excluded from totals until posted.</p><button id=pending onclick="showQueue('pending')"></button></article>
+<article id=habitSection hidden>
+  <div class=habit-toolbar><div><h2 id=habitWeek></h2><small>Weekly habit targets</small></div><div class=habit-actions><button id=habitPrev aria-label="Previous week">‹</button><button id=habitCurrent>This week</button><button id=habitNext aria-label="Next week">›</button><button id=habitAdd class=habit-primary disabled>+ Add habit</button></div></div>
+  <div id=habitStatus role=status>Opening your habits…</div>
+  <div id=habitContent hidden>
+    <section class="pp-budget-summary habit-summary" id=habitStats aria-label="Weekly progress"></section>
+    <section class=habit-card><div class=line><div><h2>Today's check-in</h2><small id=habitTodayDate></small></div><small id=habitTodayCount></small></div><div id=habitTodayList class=habit-today-list></div></section>
+    <section class=habit-card><div class=line><h2>Weekly tracker</h2><small>Tap a day to check it off.</small></div><div class=habit-grid-wrap><table class=habit-grid id=habitGrid aria-label="Weekly habit tracker"></table></div><details id=habitArchived hidden><summary>Archived habits</summary><div id=habitArchivedList></div></details></section>
+  </div>
+  <button id=habitRetry hidden>Retry</button>
+</article>
 </main>
 <footer id=statusText></footer>
 <dialog id=modal aria-labelledby=entryTitle>
@@ -443,6 +497,15 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 <label>Classification<select name=review><option value=OK>Confirmed</option><option value=Review>Needs review</option></select></label>
 <p id=error role=alert></p>
 <div class=line><button type=button id=cancelEntry>Cancel</button><button id=save>Save transaction</button></div>
+</form></dialog>
+
+<dialog id=habitModal aria-labelledby=habitModalTitle>
+<form id=habitForm>
+<h2 id=habitModalTitle>Add habit</h2>
+<label>Habit name<input name=name required maxlength=80 placeholder="e.g. Read 20 minutes"></label>
+<label>Target days per week<select name=target></select></label>
+<p id=habitError role=alert></p>
+<div class=line><button type=button id=habitArchive hidden>Archive</button><button type=button id=habitCancel>Cancel</button><button id=habitSave type=submit>Save habit</button></div>
 </form></dialog>
 
 <script>
@@ -635,9 +698,13 @@ function charts(selected,groups,spent){
 function page(i){
  document.querySelectorAll('aside button').forEach((b,j)=>b.classList.toggle('active',i===j))
  document.querySelector('main').classList.toggle('focus',!!i)
- ;[scene,ledger,budgets,review].forEach((a,j)=>a.classList.toggle('current',i===j))
- scene.hidden=!!i;review.hidden=i!==3
- document.getElementById('title').textContent=['Overview','Transactions','Category budgets','Review'][i]
+ ;[scene,ledger,budgets,review,habitSection].forEach((a,j)=>a.classList.toggle('current',i===j))
+ scene.hidden=!!i;review.hidden=i!==3;habitSection.hidden=i!==4
+ document.body.classList.toggle('habits-active',i===4)
+ financeControls.hidden=financeStatus.hidden=coverage.hidden=statusText.hidden=i===4
+ pageEyebrow.textContent=i===4?'Personal routines':'Personal budget · SGD'
+ document.getElementById('title').textContent=['Overview','Transactions','Category budgets','Review','Habits'][i]
+ if(i===4)openHabits()
  if(i===1){resetFilters();filterChanged()}
  window.scrollTo(0,0)
 }
@@ -844,5 +911,121 @@ async function refreshLedger(){
 }
 window.addEventListener('focus',refreshLedger)
 setInterval(refreshLedger,60000)
+// Habit records are independent of the transaction ledger.
+const $h=id=>document.getElementById(id)
+const habitEls=Object.fromEntries(['Section','Week','Prev','Current','Next','Add','Status','Content','Stats','TodayDate','TodayCount','TodayList','Grid','Archived','ArchivedList','Retry','Modal','Form','ModalTitle','Archive','Cancel','Save','Error'].map(n=>[n,$h('habit'+n)]))
+const habitDay=d=>[d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-')
+const habitDate=s=>new Date(s+'T12:00:00')
+function habitShift(s,n){const d=habitDate(s);d.setDate(d.getDate()+n);return habitDay(d)}
+function habitMonday(s){return habitShift(s,-((habitDate(s).getDay()+6)%7))}
+function habitToday(){return habitDay(new Date())}
+let habitStart=habitMonday(habitToday()),habitState=null,habitVersion=null,habitBusy=false,habitEditing=null,habitPending=null,habitConflict=false
+const habitFmt=(s,options)=>new Intl.DateTimeFormat(undefined,options).format(habitDate(s))
+const habitLabel=s=>habitFmt(s,{month:'short',day:'numeric'})
+const habitChecked=(h,d)=>Boolean(habitState?.checks[h.id]?.includes(d))
+const habitEl=(tag,text,cls)=>{const e=document.createElement(tag);if(text!==undefined)e.textContent=text;if(cls)e.className=cls;return e}
+const habitCurrentWeek=()=>habitMonday(habitToday())
+function renderHabits(){
+ const h=habitEls
+ const dates=Array.from({length:7},(_,i)=>habitShift(habitStart,i)),today=habitToday()
+ h.Week.textContent=habitLabel(dates[0])+' – '+habitLabel(dates[6])+', '+habitDate(dates[6]).getFullYear()
+ h.Next.disabled=habitStart>=habitCurrentWeek();h.Current.disabled=habitStart===habitCurrentWeek()
+ const locked=habitBusy||Boolean(habitPending)||habitConflict
+ h.Add.disabled=!habitState||locked
+ if(!habitState)return
+ h.Content.hidden=false
+ const active=habitState.habits.filter(x=>!x.archived)
+ const counts=active.map(x=>dates.filter(d=>habitChecked(x,d)).length)
+ const planned=active.reduce((s,x)=>s+x.target,0)
+ const credited=active.reduce((s,x,i)=>s+Math.min(x.target,counts[i]),0)
+ const doneToday=active.filter(x=>habitChecked(x,today)).length
+ const metrics=[['Today',doneToday+'/'+active.length,'Habits checked off'],['Weekly progress',planned?Math.round(100*credited/planned)+'%':'—',credited+' of '+planned+' target days'],['Goals met',counts.filter((n,i)=>n>=active[i].target).length+'/'+active.length,'Weekly targets']]
+ h.Stats.replaceChildren(...metrics.map(([a,b,c])=>{const item=habitEl('div');item.append(habitEl('p',a),habitEl('strong',b),habitEl('small',c));return item}))
+ h.TodayDate.textContent=habitFmt(today,{weekday:'long',day:'numeric',month:'long'})
+ h.TodayCount.textContent=doneToday+' of '+active.length+' completed'
+ h.TodayList.replaceChildren(...active.map(x=>{
+   const checked=habitChecked(x,today),b=habitEl('button',undefined,'habit-today')
+   b.type='button';b.disabled=locked;b.setAttribute('aria-pressed',String(checked))
+   const mark=habitEl('span',checked?'✓':'','habit-box');mark.setAttribute('aria-hidden','true')
+   const text=habitEl('span');text.append(habitEl('strong',x.name),habitEl('small',x.target===7?'Daily':x.target+' days / week'))
+   b.append(mark,text);b.onclick=()=>toggleHabit(x,today);return b
+ }))
+ if(!active.length)h.TodayList.append(habitEl('p','Add a habit to start checking in.'))
+ const head=habitEl('thead'),heading=habitEl('tr')
+ heading.append(habitEl('th','Habit'))
+ for(const d of dates){const cell=habitEl('th',habitFmt(d,{weekday:'short'})+' '+habitDate(d).getDate(),d===today?'habit-current-day':'');heading.append(cell)}
+ heading.append(habitEl('th','Goal'),habitEl('th','Edit'));head.append(heading)
+ const body=habitEl('tbody')
+ active.forEach((x,i)=>{
+   const tr=habitEl('tr'),name=habitEl('th',x.name);name.scope='row';tr.append(name)
+   for(const d of dates){
+     const checked=habitChecked(x,d),td=habitEl('td'),b=habitEl('button',checked?'✓':'·','habit-cell')
+     b.type='button';b.disabled=locked||d>today;b.setAttribute('aria-pressed',String(checked));b.setAttribute('aria-label',x.name+', '+habitLabel(d)+(checked?', completed':', not completed'))
+     b.onclick=()=>toggleHabit(x,d);td.append(b);tr.append(td)
+   }
+   tr.append(habitEl('td',counts[i]+'/'+x.target,'habit-goal'+(counts[i]>=x.target?' met':'')))
+   const td=habitEl('td'),b=habitEl('button','Edit','habit-edit');b.type='button';b.disabled=locked;b.setAttribute('aria-label','Edit '+x.name);b.onclick=()=>editHabit(x);td.append(b);tr.append(td);body.append(tr)
+ })
+ h.Grid.replaceChildren(head,body)
+ const archived=habitState.habits.filter(x=>x.archived)
+ h.Archived.hidden=!archived.length
+ h.ArchivedList.replaceChildren(...archived.map(x=>{
+   const row=habitEl('div',undefined,'line'),b=habitEl('button','Restore','habit-edit')
+   b.disabled=locked;b.onclick=()=>mutateHabits(next=>{next.habits.find(y=>y.id===x.id).archived=false})
+   row.append(habitEl('span',x.name),b);return row
+ }))
+}
+async function openHabits(){
+ if(habitBusy||habitPending)return
+ habitBusy=true;renderHabits();habitEls.Status.textContent='Opening your habits…'
+ try{const res=await fetch('/habits',{cache:'no-store'});if(!res.ok)throw Error();const next=await res.json();habitState=next.data;habitVersion=next.version;habitConflict=false;habitEls.Status.textContent='Saved to your account';habitEls.Retry.hidden=true}
+ catch{habitEls.Status.textContent='Could not open your habits. Retry when online.';habitEls.Retry.hidden=false}
+ finally{habitBusy=false;renderHabits()}
+}
+async function mutateHabits(change){
+ if(habitBusy||!habitState||habitPending||habitConflict)return
+ const next=JSON.parse(JSON.stringify(habitState));change(next)
+ habitPending=next;await saveHabits()
+}
+async function saveHabits(){
+ if(habitBusy||!habitPending)return
+ habitBusy=true;renderHabits();habitEls.Status.textContent='Saving…';habitEls.Retry.hidden=true
+ try{
+   const response=await fetch('/habits',{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({version:habitVersion,data:habitPending})})
+   if(response.status===409){habitPending=null;habitConflict=true;habitEls.Status.textContent='Another device updated your habits. Reload and try again.';habitEls.Retry.hidden=false;return}
+   if(!response.ok)throw Error()
+   habitVersion=(await response.json()).version;habitState=habitPending;habitPending=null
+   habitEls.Status.textContent='Saved to your account'
+ }catch{habitEls.Status.textContent='Habit change not saved. Retry when online.';habitEls.Retry.hidden=false}
+ finally{habitBusy=false;renderHabits()}
+}
+function toggleHabit(x,d){
+ const checked=habitChecked(x,d)
+ mutateHabits(next=>{const days=next.checks[x.id]||[];next.checks[x.id]=checked?days.filter(y=>y!==d):[...days,d]})
+}
+for(let n=1;n<=7;n++)habitEls.Form.elements.target.add(new Option(n===7?'Every day':n+' days per week',n))
+function editHabit(x){
+ habitEditing=x?.id||null;const h=habitEls;h.Form.reset();h.ModalTitle.textContent=x?'Edit habit':'Add habit'
+ h.Form.elements.name.value=x?.name||'';h.Form.elements.target.value=x?.target||7
+ h.Archive.hidden=!x;h.Error.textContent='';h.Modal.showModal();h.Form.elements.name.focus()
+}
+habitEls.Add.onclick=()=>editHabit()
+habitEls.Cancel.onclick=()=>habitEls.Modal.close()
+habitEls.Archive.onclick=()=>{if(confirm('Archive this habit? Its check-in history will be kept.')){const id=habitEditing;habitEls.Modal.close();mutateHabits(next=>{next.habits.find(x=>x.id===id).archived=true})}}
+habitEls.Form.onsubmit=e=>{
+ e.preventDefault();const fields=habitEls.Form.elements,name=fields.name.value.trim(),target=Number(fields.target.value)
+ if(!name){habitEls.Error.textContent='Enter a habit name.';return}
+ if(habitState.habits.length>=50&&!habitEditing){habitEls.Error.textContent='You can have up to 50 habits.';return}
+ const id=habitEditing||crypto.randomUUID();habitEls.Modal.close()
+ mutateHabits(next=>{const found=next.habits.find(x=>x.id===id);if(found)Object.assign(found,{name,target});else next.habits.push({id,name,target,archived:false})})
+}
+habitEls.Prev.onclick=()=>{habitStart=habitShift(habitStart,-7);renderHabits()}
+habitEls.Next.onclick=()=>{if(habitStart<habitCurrentWeek()){habitStart=habitShift(habitStart,7);renderHabits()}}
+habitEls.Current.onclick=()=>{habitStart=habitCurrentWeek();renderHabits()}
+habitEls.Retry.onclick=()=>habitPending?saveHabits():openHabits()
+window.addEventListener('online',()=>{if(habitPending)saveHabits()})
+window.addEventListener('focus',()=>{if(!habitEls.Section.hidden&&!habitEls.Modal.open&&!habitPending)openHabits()})
+window.addEventListener('beforeunload',e=>{if(habitPending){e.preventDefault();e.returnValue=true}})
+
 openLedger()
 </script></html>
