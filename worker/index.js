@@ -1,5 +1,38 @@
 const headers={'Cache-Control':'private, no-store','X-Content-Type-Options':'nosniff','Referrer-Policy':'no-referrer'}
 const reply=(data,status=200)=>Response.json(data,{status,headers})
+// Each authenticated account has its own habit document, separate from its ledger.
+const starterHabits=()=>({habits:[
+  {id:'math',name:'Mathematics practice',target:4,archived:false},
+  {id:'fund',name:'Fund research / process',target:4,archived:false},
+  {id:'dj',name:'DJ practice or edit',target:2,archived:false},
+  {id:'read',name:'Read 20 minutes',target:7,archived:false},
+  {id:'journal',name:'Journal 5 minutes',target:7,archived:false},
+  {id:'movement',name:'Exercise or intentional movement',target:4,archived:false}
+],checks:{}})
+const validDay=s=>typeof s==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(s)&&!Number.isNaN(Date.parse(s))&&new Date(s).toISOString().slice(0,10)===s
+function validHabits(data){
+ if(!Array.isArray(data?.habits)||data.habits.length>50||!data.checks||typeof data.checks!=='object'||Array.isArray(data.checks))return false
+ const ids=new Set()
+ for(const h of data.habits){
+   if(!h||typeof h.id!=='string'||!/^[a-zA-Z0-9-]{1,80}$/.test(h.id)||ids.has(h.id)||typeof h.name!=='string'||!h.name.trim()||h.name.length>80||!Number.isInteger(h.target)||h.target<1||h.target>7||typeof h.archived!=='boolean')return false
+   ids.add(h.id)
+ }
+ return Object.entries(data.checks).every(([id,days])=>ids.has(id)&&Array.isArray(days)&&days.length<=5000&&days.every(validDay)&&new Set(days).size===days.length)
+}
+async function habits(req,url,bucket,user){
+ if(!user)return reply({error:'Sign in required'},401)
+ const key='spendwise/habits/'+encodeURIComponent(user)+'.json'
+ const obj=await bucket.get(key)
+ const revision=obj?.etag??'new'
+ if(req.method==='GET')return reply({version:revision,data:obj?await obj.json():starterHabits()})
+ if(req.method!=='PUT'||req.headers.get('origin')!==url.origin||req.headers.get('content-type')!=='application/json')return reply({},403)
+ let body;try{body=await req.json()}catch{return reply({},400)}
+ if(!body||body.version!==revision)return reply({},409)
+ if(!validHabits(body.data))return reply({},400)
+ const {habits,checks}=body.data
+ const saved=await bucket.put(key,JSON.stringify({habits:habits.map(({id,name,target,archived})=>({id,name,target,archived})),checks}),{onlyIf:obj?{etagMatches:obj.etag}:{etagDoesNotMatch:'*'}})
+ return saved?reply({version:saved.etag}):reply({},409)
+}
 export default {async fetch(req,env){
  const url=new URL(req.url)
  const user=req.headers.get('oai-authenticated-user-id')
@@ -8,10 +41,12 @@ export default {async fetch(req,env){
  if(url.pathname==='/manifest.webmanifest')return Response.json(manifest,{headers:{'Content-Type':'application/manifest+json'}})
  if(Object.hasOwn(icons,url.pathname))return new Response(Uint8Array.from(atob(icons[url.pathname]),c=>c.charCodeAt(0)),{headers:{'Content-Type':'image/png'}})
  if(url.pathname==='/')return new Response(user ? html : welcome,{headers:{...headers,'Content-Type':'text/html; charset=utf-8','Content-Security-Policy':"default-src 'self'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; font-src data:; object-src 'none'; base-uri 'none'; form-action 'none'"}})
+ if(url.pathname==='/habits')return habits(req,url,bucket,user)
  if(url.pathname!=='/ledger')return reply({},404)
  if(!user)return reply({error:'Sign in required'},401)
  let key='spendwise/accounts/'+encodeURIComponent(user)+'.json'
  let obj=await bucket.get(key)
+ let state=obj?await obj.json():null
  if(!obj){
    const legacyKey='spendwise/ledger.json'
    const legacy=await bucket.get(legacyKey)
@@ -20,10 +55,11 @@ export default {async fetch(req,env){
      if(ownerState.user ? ownerState.user===user : email && ownerState.owner===email){
        key=legacyKey
        obj=legacy
+       state=ownerState // The R2 body was consumed above; reuse the parsed value.
      }
    }
  }
- const state=obj?await obj.json():{user,data:{rows:[],budgets:['Food & Drink','Groceries','Shopping','Transport','Travel','Health','Other'].map(name=>[name,''])}}
+ state=state??{user,data:{rows:[],budgets:['Food & Drink','Groceries','Shopping','Transport','Travel','Health','Other'].map(name=>[name,''])}}
  if(state.user && state.user!==user)return reply({},403)
  const revision=obj?.etag??'new'
  if(req.method==='GET')return reply({user,version:revision,data:state.data})
