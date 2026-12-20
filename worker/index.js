@@ -23,7 +23,18 @@ async function habits(req,url,bucket,user){
  if(!user)return reply({error:'Sign in required'},401)
  const key='spendwise/habits/'+encodeURIComponent(user)+'.json'
  const obj=await bucket.get(key)
- const revision=obj?.etag??'new'
+ const needsStarterPicks=key==='spendwise/ledger.json' && !state.starterPicksAdded
+ let revision=obj?.etag??'new'
+ if(needsStarterPicks && req.method==='GET'){
+   state.data=addStarterPicks(state.data)
+   const seeded=await bucket.put(key,JSON.stringify({...state,starterPicksAdded:true}),{onlyIf:{etagMatches:obj.etag}})
+   if(!seeded){
+     const latest=await bucket.get(key)
+     const updated=await latest.json()
+     return reply({user,version:latest.etag,data:updated.data})
+   }
+   revision=seeded.etag
+ }
  if(req.method==='GET')return reply({version:revision,data:obj?await obj.json():starterHabits()})
  if(req.method!=='PUT'||req.headers.get('origin')!==url.origin||req.headers.get('content-type')!=='application/json')return reply({},403)
  let body;try{body=await req.json()}catch{return reply({},400)}
@@ -32,6 +43,18 @@ async function habits(req,url,bucket,user){
  const {habits,checks}=body.data
  const saved=await bucket.put(key,JSON.stringify({habits:habits.map(({id,name,target,archived})=>({id,name,target,archived})),checks}),{onlyIf:obj?{etagMatches:obj.etag}:{etagDoesNotMatch:'*'}})
  return saved?reply({version:saved.etag}):reply({},409)
+}
+// One-time Library additions requested for the imported personal workspace.
+const starterPicks = [
+ {kind:'Book', name:'Atomic Habits — James Clear', url:'https://jamesclear.com/atomic-habits'},
+ {kind:'Book', name:'The Psychology of Money — Morgan Housel', url:'https://www.harriman-house.com/psychologyofmoney'},
+ {kind:'Video', name:'Inside the Mind of a Master Procrastinator — Tim Urban', url:'https://www.ted.com/talks/tim_urban_inside_the_mind_of_a_master_procrastinator'},
+ {kind:'Article', name:'The 1 Percent Rule — James Clear', url:'https://jamesclear.com/the-1-percent-rule'}
+]
+function addStarterPicks(data){
+ const library=data.library??[]
+ const fresh=starterPicks.filter(pick=>!library.some(item=>item.url===pick.url||item.name===pick.name))
+ return {...data,library:[...library,...fresh.map(pick=>({...pick,id:'starter-'+pick.url,status:'To do'}))]}
 }
 export default {async fetch(req,env){
  const url=new URL(req.url)
@@ -61,7 +84,18 @@ export default {async fetch(req,env){
  }
  state=state??{user,data:{rows:[],budgets:['Food & Drink','Groceries','Shopping','Transport','Travel','Health','Other'].map(name=>[name,''])}}
  if(state.user && state.user!==user)return reply({},403)
- const revision=obj?.etag??'new'
+ const needsStarterPicks=key==='spendwise/ledger.json' && !state.starterPicksAdded
+ let revision=obj?.etag??'new'
+ if(needsStarterPicks && req.method==='GET'){
+   state.data=addStarterPicks(state.data)
+   const seeded=await bucket.put(key,JSON.stringify({...state,starterPicksAdded:true}),{onlyIf:{etagMatches:obj.etag}})
+   if(!seeded){
+     const latest=await bucket.get(key)
+     const updated=await latest.json()
+     return reply({user,version:latest.etag,data:updated.data})
+   }
+   revision=seeded.etag
+ }
  if(req.method==='GET')return reply({user,version:revision,data:state.data})
  if(req.method!=='PUT'||req.headers.get('origin')!==url.origin||req.headers.get('content-type')!=='application/json')return reply({},403)
  const {version,data}=await req.json()
