@@ -45,6 +45,43 @@ function addStarterPicks(data){
  const fresh=starterPicks.filter(pick=>!library.some(item=>item.url===pick.url||item.name===pick.name))
  return {...data,library:[...library,...fresh.map(pick=>({...pick,id:'starter-'+pick.url,status:'To do'}))]}
 }
+async function syncSheet(req, env){
+ if(req.method!=='POST'||!env.SHEET_SYNC_KEY||req.headers.get('authorization')!=='Bearer '+env.SHEET_SYNC_KEY)return reply({},403)
+ const incoming=(await req.json()).rows
+ if(!Array.isArray(incoming)||!incoming.length||incoming.some(r=>!Array.isArray(r)||!r[15]||!/^\d{4}-\d{2}-\d{2}$/.test(r[0])))return reply({},400)
+ const seen=new Set(incoming.map(r=>r[15]))
+ if(seen.size!==incoming.length)return reply({},400)
+ const key='spendwise/ledger.json', obj=await env.BUCKET.get(key)
+ if(!obj)return reply({},503)
+ const state=await obj.json(), data=state.data
+ const prior=new Map(data.rows.map(r=>[r[15],r]))
+ const patches=[], append=[]
+ const before=JSON.stringify(data)
+ for(const row of incoming){
+   const id=row[15], old=prior.get(id), edit=data.classifications?.[id]
+   if(!edit||!old)continue
+   for(const [field,col] of [['cat',6],['review',9]]){
+     if(edit[field]===undefined)continue
+     const value=field==='cat'?edit.cat:edit.review?'Review':'OK'
+     if(row[col-1]!==old[col-1] || row[col-1]===value || (field==='cat' && row[12]!==old[12])){
+       delete edit[field]
+     }else if(field==='review'||(row[13]||row[4])==='Expense'){
+       patches.push({id,col,before:row[col-1],value})
+     }
+   }
+ }
+ const extra=data.rows.filter(r=>!seen.has(r[15]))
+ for(const row of extra)if(String(row[15]).startsWith('manual-') && !state.sheetSeenManual?.includes(row[15]))append.push(row)
+ const knownManual=[...new Set([...(state.sheetSeenManual||[]),...incoming.filter(r=>r[15].startsWith('manual-')).map(r=>r[15])])]
+ const changedManual=knownManual.length!==(state.sheetSeenManual||[]).length
+ data.rows=[...incoming,...extra]
+ if(before!==JSON.stringify(data)||changedManual){
+   const saved=await env.BUCKET.put(key,JSON.stringify({...state,data,sheetSeenManual:knownManual}),{onlyIf:{etagMatches:obj.etag}})
+   if(!saved)return reply({},409)
+ }
+ return reply({append,patches})
+}
+
 export default {async fetch(req,env){
  const url=new URL(req.url)
  const user=req.headers.get('oai-authenticated-user-id')
@@ -53,8 +90,9 @@ export default {async fetch(req,env){
  if(url.pathname==='/manifest.webmanifest')return Response.json(manifest,{headers:{'Content-Type':'application/manifest+json'}})
  if(Object.hasOwn(icons,url.pathname))return new Response(Uint8Array.from(atob(icons[url.pathname]),c=>c.charCodeAt(0)),{headers:{'Content-Type':'image/png'}})
  if(url.pathname==='/')return new Response(user ? html : welcome,{headers:{...headers,'Content-Type':'text/html; charset=utf-8','Content-Security-Policy':"default-src 'self'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; font-src data:; object-src 'none'; base-uri 'none'; form-action 'none'"}})
+ if(url.pathname==='/sheet-sync')return syncSheet(req,env)
  if(url.pathname==='/habits')return habits(req,url,bucket,user)
- if(url.pathname!=='/ledger')return reply({},404)
+ if(!['/ledger','/sheet-setup'].includes(url.pathname))return reply({},404)
  if(!user)return reply({error:'Sign in required'},401)
  let key='spendwise/accounts/'+encodeURIComponent(user)+'.json'
  let obj=await bucket.get(key)
@@ -73,6 +111,10 @@ export default {async fetch(req,env){
  }
  state=state??{user,data:{rows:[],budgets:['Food & Drink','Groceries','Shopping','Transport','Travel','Health','Other'].map(name=>[name,''])}}
  if(state.user && state.user!==user)return reply({},403)
+ if(url.pathname==='/sheet-setup'){
+   if(key!=='spendwise/ledger.json'||!env.SHEET_SYNC_KEY)return reply({},403)
+   return new Response('Spendwise · Google Sheets setup\n\n1. Open the Spendwise master spreadsheet, then Extensions → Apps Script. Add a new script file.\n2. Paste the code below, save, and run setupSpendwiseSync. Approve the Google prompt.\n3. Return to the spreadsheet when prompted and paste this private connection key: '+env.SHEET_SYNC_KEY+'\n\n'+sheetScript,{headers:{...headers,'Content-Type':'text/plain; charset=utf-8'}})
+ }
  const needsStarterPicks=key==='spendwise/ledger.json' && !state.starterPicksAdded
  let revision=obj?.etag??'new'
  const sheetImport = key==='spendwise/ledger.json' && !state.sheetImport720 && env.SPENDWISE_IMPORT_720_0
