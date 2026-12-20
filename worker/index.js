@@ -46,6 +46,7 @@ export default {async fetch(req,env){
  if(!user)return reply({error:'Sign in required'},401)
  let key='spendwise/accounts/'+encodeURIComponent(user)+'.json'
  let obj=await bucket.get(key)
+ let state=obj?await obj.json():null
  if(!obj){
    const legacyKey='spendwise/ledger.json'
    const legacy=await bucket.get(legacyKey)
@@ -54,10 +55,11 @@ export default {async fetch(req,env){
      if(ownerState.user ? ownerState.user===user : email && ownerState.owner===email){
        key=legacyKey
        obj=legacy
+       state=ownerState // The R2 body was consumed above; reuse the parsed value.
      }
    }
  }
- const state=obj?await obj.json():{user,data:{rows:[],budgets:['Food & Drink','Groceries','Shopping','Transport','Travel','Health','Other'].map(name=>[name,''])}}
+ state=state??{user,data:{rows:[],budgets:['Food & Drink','Groceries','Shopping','Transport','Travel','Health','Other'].map(name=>[name,''])}}
  if(state.user && state.user!==user)return reply({},403)
  const revision=obj?.etag??'new'
  if(req.method==='GET')return reply({user,version:revision,data:state.data})

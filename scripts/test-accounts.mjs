@@ -2,10 +2,16 @@ import app from '../dist/server/index.js'
 import assert from 'node:assert/strict'
 const records=new Map()
 let seq=0
-const BUCKET={get:async k=>records.get(k),async put(k,value,{onlyIf}){
+// Real object reads are streams: each get returns a new body that can be consumed only once.
+const BUCKET={get:async k=>{
+ const stored=records.get(k)
+ if(!stored)return null
+ const body=new Response(stored.value)
+ return {etag:stored.etag,json:()=>body.json()}
+},async put(k,value,{onlyIf}){
  const old=records.get(k)
  if(old?old.etag!==onlyIf.etagMatches:!onlyIf.etagDoesNotMatch)return null
- const obj={etag:String(++seq),json:async()=>JSON.parse(value)}
+ const obj={etag:String(++seq),value}
  records.set(k,obj)
  return obj
 }}
@@ -21,6 +27,15 @@ fresh.data.rows.push(['new entry'])
 assert.equal((await request('/ledger','newuser',fresh)).status,200)
 assert.deepEqual((await read('newuser')).data.rows,[['new entry']])
 assert.deepEqual((await read('owner')).data.rows,[['original']])
+assert.deepEqual((await read('another')).data.rows,[])
+// A legacy owner can also save with its original etag, without moving the ledger.
+const existing=await read('owner')
+assert.equal((await request('/ledger','owner',{...existing,data:{...existing.data,rows:[]}})).status,400)
+const changed={...existing,data:{...existing.data,rows:[...existing.data.rows,['owner entry']]}}
+assert.equal((await request('/ledger','owner',changed)).status,200)
+assert.deepEqual((await read('owner')).data.rows,[['original'],['owner entry']])
+assert.equal((await request('/ledger','owner',changed)).status,409)
+assert.equal(records.has('spendwise/accounts/owner.json'),false)
 assert.deepEqual((await read('another')).data.rows,[])
 assert.equal((await request('/initialize')).status,404)
 console.log('Welcome, private ledgers, new account saves and owner access passed')
