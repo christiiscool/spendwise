@@ -295,7 +295,7 @@ header{align-items:flex-end;border-bottom:1px solid var(--pp-line);padding:0 0 1
  #add{position:fixed;right:16px;bottom:calc(14px + env(safe-area-inset-bottom));z-index:4;width:auto;min-height:46px;padding:10px 20px;border-radius:24px;box-shadow:0 3px 12px #272c2424}
  #modal{max-height:88dvh}
 }
-.libraryOpen main,.libraryOpen header .controls,.libraryOpen #coverage,.libraryOpen .eyebrow,.libraryOpen footer{display:none}
+.libraryOpen main,.libraryOpen header .controls,.libraryOpen #coverage,.libraryOpen footer{display:none}
 #libraryForm{display:flex;gap:12px;flex-wrap:wrap;align-items:end}
 #libraryForm label{display:grid;gap:4px;flex:1;min-width:120px}
 #libraryForm input,#libraryForm select{width:100%}
@@ -349,6 +349,72 @@ body.habits-active #notice,#habitSection[hidden],#financeStatus[hidden],.control
 #habitArchived{margin-top:12px}
 #habitArchived .line{padding:6px 0;border-bottom:1px solid var(--pp-line)}
 @media(max-width:600px){.habit-today-list{grid-template-columns:1fr}.habit-card{padding:14px}.habit-summary>div{min-height:100px}.habit-summary strong{font-size:24px}.habit-toolbar{gap:10px}.habit-today{min-height:58px}.habit-grid th:first-child{min-width:130px;max-width:145px}.habit-grid{min-width:555px}.habit-grid-wrap{margin-right:-14px;padding-right:14px}.habit-actions button{padding:8px 10px}}
+
+/* Workspace shell */
+body {
+  --pp-paper:#fbfaf8; --pp-white:#fff; --pp-ink:#282522; --pp-muted:#69645e;
+  --pp-line:#e9e4dd; --pp-sage:#84452e; --pp-wash:#f3ebe4;
+  max-width:none; padding:0; margin:0; background:var(--pp-paper);
+}
+aside {
+  position:fixed; inset:0 auto 0 0; z-index:2; width:218px; display:flex;
+  flex-direction:column; align-items:stretch; justify-content:flex-start; gap:22px;
+  border:0; border-right:1px solid var(--line); padding:24px 14px; overflow:auto;
+  background:#f1eee9; box-shadow:none; clip-path:none;
+}
+.workspace-brand {display:flex; align-items:center; gap:10px; font-size:16px; font-weight:700; padding:0 7px}
+.workspace-brand>span {
+  display:grid; place-items:center; width:34px; height:34px; margin:0;
+  background:#84452e; color:white; font:700 19px Georgia,serif; border-radius:8px;
+}
+.workspace-brand small {display:block; font-size:11px; line-height:1.35}
+#workspaceNav {display:grid; gap:3px; margin:0}
+#workspaceNav button {display:flex; align-items:center; gap:10px; min-height:39px; text-align:left; font-size:14px; padding:7px 10px}
+#workspaceNav button span {width:20px; margin:0; text-align:center; color:inherit; font-size:17px; line-height:1}
+#workspaceNav button.active {background:#e8dcd1; color:#623523}
+#records {margin-top:auto; padding:0 8px; font-size:12px; color:var(--muted)}
+.workspace-body {max-width:1410px; margin-left:218px; padding:32px clamp(22px,4vw,64px) 0}
+header {margin:8px 0 10px}
+h1 {font-size:clamp(38px,5vw,64px)}
+.workspace-cover {
+  height:112px; margin:12px 0 17px; border-radius:12px;
+  background:
+    repeating-radial-gradient(ellipse at 86% 115%, transparent 0 14px, #f9ede632 15px 16px, transparent 17px 26px),
+    radial-gradient(ellipse at 72% 137%, #c58b6f 0 33%, transparent 34%),
+    linear-gradient(115deg,#6e3829,#a55c43 78%,#bc7759);
+}
+.pp-budget-summary {gap:12px; overflow:visible; border:0; background:none}
+.pp-budget-summary>div,.pp-budget-summary>div+div {min-height:100px; border:1px solid var(--line); border-radius:10px; background:white}
+article,dialog {border-radius:11px}
+.ledger-views {display:flex; justify-content:space-between; align-items:center; gap:8px; margin-top:14px}
+#ledgerViews[hidden] {display:none}
+.ledger-views [aria-pressed=true],.calendar-grid [aria-pressed=true] {background:var(--pp-wash); color:var(--pp-sage)}
+.calendar-grid {display:grid; grid-template-columns:repeat(7,minmax(0,1fr)); gap:4px}
+.calendar-grid>span {text-align:center; color:var(--muted); font-size:11px}
+.calendar-grid button {display:grid; place-items:center; min-height:47px; border:1px solid var(--line); padding:3px}
+.calendar-grid button:disabled {opacity:.64}
+.calendar-grid small {color:var(--pp-sage); line-height:1; font-size:10px}
+#transactionCalendar h3 {margin:15px 0 8px}
+#calendarEntries p {color:var(--muted)}
+@media(max-width:900px) {
+  aside {width:170px}
+  .workspace-body {margin-left:170px}
+  main,.charts {grid-template-columns:minmax(0,1fr)}
+}
+@media(max-width:650px) {
+  aside {position:sticky; top:0; width:auto; padding:10px 14px 7px; gap:6px; border:0; border-bottom:1px solid var(--line)}
+  .workspace-brand {font-size:14px; padding:0}
+  .workspace-brand>span {width:26px;height:26px;font-size:15px}
+  .workspace-brand small,#records {display:none}
+  #workspaceNav {display:flex; overflow-x:auto}
+  #workspaceNav button {flex:none; min-height:34px; font-size:12px; padding:5px 7px; gap:4px}
+  #workspaceNav button span {width:14px; font-size:13px}
+  .workspace-body {margin-left:0; padding:14px 14px 0}
+  .workspace-cover {height:72px}
+  .pp-budget-summary {gap:5px}
+  .pp-budget-summary>div,.pp-budget-summary>div+div {min-height:80px}
+}
+
 </style>
 <!-- Copyright 2014 The DM Sans Project Authors (https://github.com/googlefonts/dm-fonts) DMSans-Italic[opsz,wght].ttf: Copyright 2014 The DM Sans Project Authors (https://github.com/googlefonts/dm-fonts)
 
@@ -444,19 +510,25 @@ DAMAGES, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
 FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM
 OTHER DEALINGS IN THE FONT SOFTWARE.
  -->
-<aside>
-<button onclick="page(0)">Overview</button>
-<button onclick="page(1)">Transactions</button>
-<button onclick="page(2)">Budgets</button>
-<button onclick="page(3)">Review</button>
-<button onclick="page(4)">Habits</button>
-<button onclick="page(5)">Library</button>
-<span id=records></span>
+<aside aria-label="Workspace">
+<div class="workspace-brand"><span aria-hidden="true">S</span><div>Spendwise<small>Personal workspace</small></div></div>
+<nav id="workspaceNav" aria-label="Pages">
+<button onclick="page(0)"><span aria-hidden="true">⌂</span>Overview</button>
+<button onclick="page(1)"><span aria-hidden="true">≡</span>Transactions</button>
+<button onclick="page(2)"><span aria-hidden="true">◫</span>Budgets</button>
+<button onclick="page(3)"><span aria-hidden="true">✓</span>Review</button>
+<button onclick="page(4)"><span aria-hidden="true">▦</span>Habits</button>
+<button onclick="page(5)"><span aria-hidden="true">▤</span>Library</button>
+</nav>
+<div id=records></div>
 </aside>
+<div class="workspace-body">
 <header><div><div class=eyebrow id=pageEyebrow>Personal budget · SGD</div><h1 id=title></h1><div id=coverage></div></div>
 <div class=controls id=financeControls><div id=periods><button data-mode=month>Month</button><button data-mode=year>Year</button><button data-mode=all>All history</button></div><select id=month aria-label="Select period"></select><button id=add hidden>Add transaction</button></div></header>
 <div role=status id=financeStatus><span id=syncText>Opening your account…</span><button hidden id=retry>Retry</button><button hidden id=resolveConflict>Load account copy</button></div><div id=notice hidden role=status><span id=noticeText></span> <button id=backupNow>Download backup</button><button onclick="notice.hidden=true">Dismiss</button></div>
-<div id=scene><section class="pp-budget-summary" id=stats></section>
+<div id=scene>
+<div class="workspace-cover" aria-hidden="true"></div>
+<section class="pp-budget-summary" id=stats></section>
 <div class=charts>
 <article><h2 id=trendLabel></h2><div class=key><span></span>Income &nbsp; <span></span>Spending</div>
 <div class=graph><div id=axis></div><div id=plot></div></div><em id=chartNote></em></article>
@@ -477,6 +549,13 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 <main>
 <article id=ledger>
 <div class=line><div><h2 style="display:inline">Transactions</h2><small id=count></small></div><input type=search id=query placeholder="Search transactions" aria-label="Search transactions"></div>
+<div class="ledger-views" id=ledgerViews hidden>
+<div aria-label="Transaction view" role=group>
+<button type=button id=listView aria-pressed=true>List</button>
+<button type=button id=calendarView aria-pressed=false>Calendar</button>
+</div>
+<button type=button id=exportCsv disabled>↓ Export CSV</button>
+</div>
 <nav id=filters></nav>
 <div class=tools>
 <select id=categoryFilter aria-label="Filter category"></select>
@@ -485,6 +564,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 <button id=clearFilters>Reset</button></div>
 <div class=savebar><span id=persistence></span><button disabled id=undoEdit>Undo</button><button hidden id=downloadCopy>Download backup</button></div>
 <div role=status id=feedback></div><button id=foldAll>Collapse days</button><div id=list></div>
+<section id=transactionCalendar hidden aria-label="Transaction calendar"></section>
 </article>
 <article id=budgets><h2>Category budgets</h2><em id=caption></em><div id=categories></div></article>
 <article id=review hidden><h2>Review classifications</h2>
@@ -504,6 +584,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 </article>
 </main>
 <footer id=statusText></footer>
+</div>
 <dialog id=modal aria-labelledby=entryTitle>
 <form id=entry>
 <h2 id=entryTitle>New transaction</h2>
@@ -620,10 +701,10 @@ function rowView(x){
  const picker=type==='Expense'?'<select aria-label="Expense category" class=picker>'+[...categoryColors.keys()].sort().map(option).join('')+'</select>':'<span>'+esc(cat)+'</span>'
  return '<div class=transaction data-index="'+index+'"><details><summary><div class=line><b>'+esc(r[2])+'</b><b>'+money(value)+'</b></div><em>'+(grouped()?'':'<time class="inlineDate">'+dayLabel(date)+'</time> · ')+badge(type)+(r[7]==='Pending'?' · '+badge('Pending'):'')+'</em></summary><p>'+esc([r[1],r[6],r[8]&&'Original review flag '+r[8],r[10],r[11],r[14],r[15],r[16],r[17]].filter(Boolean).join(' · '))+'</p></details><div class=quick>'+picker+'<button class="toggle '+(review?'unconfirmed':'')+'" title="'+(review?'Confirm classification':'Mark for review')+'">'+(review?'Needs review':'Confirmed')+'</button></div></div>'
 }
-list.onchange=e=>{
+list.onchange=transactionCalendar.onchange=e=>{
  if(e.target.matches('.picker'))updateRow(rows[e.target.closest('.transaction').dataset.index],{cat:e.target.value})
 }
-list.onclick=e=>{
+list.onclick=transactionCalendar.onclick=e=>{
  const header=e.target.closest('.dayHeading')
  if(header){
    foldDay(header,header.getAttribute('aria-expanded')==='true')
@@ -774,14 +855,19 @@ shelfFilter.onchange=drawShelf
 
 function page(i){
  document.body.classList.toggle("libraryOpen",i===5);library.hidden=i!==5; if(i===5)drawShelf()
- document.querySelectorAll('aside button').forEach((b,j)=>b.classList.toggle('active',i===j))
+ document.querySelectorAll('#workspaceNav button').forEach((button,j)=>{
+  button.classList.toggle('active',i===j)
+  if(i===j)button.setAttribute('aria-current','page')
+  else button.removeAttribute('aria-current')
+ })
+ ledgerViews.hidden=i!==1
  document.querySelector('main').classList.toggle('focus',!!i)
  ;[scene,ledger,budgets,review,habitSection].forEach((a,j)=>a.classList.toggle('current',i===j))
  scene.hidden=!!i;review.hidden=i!==3;habitSection.hidden=i!==4
  document.body.classList.toggle('habits-active',i===4)
  financeControls.hidden=financeStatus.hidden=coverage.hidden=statusText.hidden=i===4
- pageEyebrow.textContent=i===4?'Personal routines':'Personal budget · SGD'
- document.getElementById('title').textContent=['Overview','Transactions','Category budgets','Review','Habits','Library'][i]
+ pageEyebrow.textContent=['Workspace / Finance','Finance / Ledger','Finance / Planning','Finance / Inbox','Workspace / Routines','Workspace / Library'][i]
+ document.getElementById('title').textContent=['Money overview','Transactions','Category budgets','Review','Habits','Library'][i]
  if(i===4)openHabits()
  if(i===1){resetFilters();filterChanged()}
  window.scrollTo(0,0)
@@ -837,9 +923,88 @@ if(sortBy.value==='review')matches.sort((a,b)=>Number(b.review)-Number(a.review)
 if(sortBy.value==='amount')matches.sort((a,b)=>Math.abs(b.value)-Math.abs(a.value))
 if(sortBy.value==='oldest')matches.reverse()
 count.textContent=matches.length+(matches.length===1?' entry':' entries')
-foldAll.hidden=!matches.length||!grouped()
-list.innerHTML=(grouped()?dailyList(matches):matches.map(rowView).join(''))||'<p>No matching entries</p>'
-syncFoldButton()
+visibleTransactions=matches
+exportCsv.disabled=!matches.length
+foldAll.hidden=calendarOpen||!matches.length||!grouped()
+list.hidden=calendarOpen
+transactionCalendar.hidden=!calendarOpen
+if(calendarOpen)renderCalendar(matches)
+else{
+ list.innerHTML=(grouped()?dailyList(matches):matches.map(rowView).join(''))||'<p>No matching entries</p>'
+ syncFoldButton()
+}
+}
+let calendarOpen=false,visibleTransactions=[]
+let selectedCalendarDay=''
+function setLedgerView(calendar){
+ calendarOpen=calendar
+ listView.setAttribute('aria-pressed',String(!calendar))
+ calendarView.setAttribute('aria-pressed',String(calendar))
+ if(calendar&&month.value.length!==7)choosePeriod('month')
+ filterChanged()
+}
+listView.onclick=()=>setLedgerView(false)
+calendarView.onclick=()=>setLedgerView(true)
+function renderCalendar(matches){
+ const period=month.value
+ if(period.length!==7){
+  transactionCalendar.textContent='Select a month to see its calendar.'
+  return
+ }
+ const [year,number]=period.split('-').map(Number)
+ const first=new Date(period+'-01T12:00:00')
+ const last=new Date(first)
+ last.setMonth(last.getMonth()+1,0)
+ const offset=(first.getDay()+6)%7
+ const dates=new Map()
+ for(const row of matches){
+  if(!dates.has(row.date))dates.set(row.date,[])
+  dates.get(row.date).push(row)
+ }
+ if(!dates.has(selectedCalendarDay))selectedCalendarDay=''
+ const days=Array.from({length:last.getDate()},(_,index)=>{
+  const day=index+1
+  const date=period+'-'+String(day).padStart(2,'0')
+  const entries=dates.get(date)||[]
+  const label=entries.length===1?'1 entry':entries.length+' entries'
+  return '<button type=button data-date="'+date+'" aria-label="'+date+', '+label+'" aria-pressed="'+
+    (date===selectedCalendarDay)+'" '+(entries.length?'':'disabled')+'><b>'+day+
+    '</b>'+(entries.length?'<small>'+entries.length+'</small>':'')+'</button>'
+ })
+ transactionCalendar.innerHTML='<h3>'+months[number-1]+' '+year+'</h3><div class=calendar-grid>'+
+  ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'].map(day=>'<span>'+day+'</span>').join('')+
+  '<span aria-hidden=true></span>'.repeat(offset)+days.join('')+'</div><div id=calendarEntries></div>'
+ const details=transactionCalendar.querySelector('#calendarEntries')
+ function showDay(){
+  details.innerHTML=selectedCalendarDay
+   ? '<h3>'+dayLabel(selectedCalendarDay)+'</h3>'+dates.get(selectedCalendarDay).map(rowView).join('')
+   : '<p>'+(matches.length?'Select a day to see its transactions.':'No matching entries')+'</p>'
+ }
+ transactionCalendar.querySelectorAll('button[data-date]').forEach(button=>button.onclick=()=>{
+  selectedCalendarDay=button.dataset.date
+  transactionCalendar.querySelectorAll('button[data-date]').forEach(day=>
+   day.setAttribute('aria-pressed',String(day===button)))
+  showDay()
+ })
+ showDay()
+}
+function csvText(value){
+ let text=String(value??'')
+ if(/^\s*[=+@-]|^[\t\r\n]/.test(text))text="'"+text
+ return '"'+text.replaceAll('"','""')+'"'
+}
+exportCsv.onclick=()=>{
+ const headings='Date,Description,Account,Category,Type,Amount (SGD),Posting status,Review status'
+ const lines=visibleTransactions.map(row=>[
+  ...[row.date,row.r[2],row.r[1],row.cat,row.type].map(csvText),
+  (row.value/100).toFixed(2),csvText(row.r[7]),csvText(row.review?'Needs review':'Confirmed')
+ ].join(','))
+ const url=URL.createObjectURL(new Blob(['\ufeff'+[headings,...lines].join('\r\n')],{type:'text/csv;charset=utf-8'}))
+ const link=document.createElement('a')
+ link.href=url
+ link.download='spendwise-'+(month.value||'all-history')+'.csv'
+ link.click()
+ setTimeout(()=>URL.revokeObjectURL(url),30000)
 }
 const fields=entry.elements
 function extraFields(){
