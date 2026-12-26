@@ -82,6 +82,21 @@ async function syncSheet(req, env){
  return reply({append,patches})
 }
 
+function validPlanner(planner){
+ if(!Array.isArray(planner?.items)||planner.items.length>1500||JSON.stringify(planner).length>3000000)return false
+ const ids=new Set()
+ for(const item of planner.items){
+   if(!item||typeof item.name!=='string'||!item.name.trim()||item.name.length>120||
+      typeof item.type!=='string'||!/^[a-z]{1,30}$/.test(item.type)||
+      typeof item.id!=='string'||!/^[a-zA-Z0-9-]{1,80}$/.test(item.id)||ids.has(item.id))return false
+   if(item.image!==undefined&&(typeof item.image!=='string'||item.image.length>120000||
+      !/^data:image\/(jpeg|png|webp);base64,[a-z0-9+/=]+$/i.test(item.image)))return false
+   for(const key of ['date','until'])if(item[key]!==undefined&&item[key]!==''&&!validDay(item[key]))return false
+   if(item.logs!==undefined&&(!Array.isArray(item.logs)||!item.logs.every(validDay)))return false
+   ids.add(item.id)
+ }
+ return planner.items.every(item=>item.parent===undefined||ids.has(item.parent))
+}
 export default {async fetch(req,env){
  const url=new URL(req.url)
  const user=req.headers.get('oai-authenticated-user-id')
@@ -89,7 +104,7 @@ export default {async fetch(req,env){
  const bucket=env.BUCKET
  if(url.pathname==='/manifest.webmanifest')return Response.json(manifest,{headers:{'Content-Type':'application/manifest+json'}})
  if(Object.hasOwn(icons,url.pathname))return new Response(Uint8Array.from(atob(icons[url.pathname]),c=>c.charCodeAt(0)),{headers:{'Content-Type':'image/png'}})
- if(url.pathname==='/')return new Response(user ? html : welcome,{headers:{...headers,'Content-Type':'text/html; charset=utf-8','Content-Security-Policy':"default-src 'self'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; font-src data:; object-src 'none'; base-uri 'none'; form-action 'none'"}})
+ if(url.pathname==='/')return new Response(user ? html : welcome,{headers:{...headers,'Content-Type':'text/html; charset=utf-8','Content-Security-Policy':"default-src 'self'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; font-src data:; img-src 'self' data: blob:; object-src 'none'; base-uri 'none'; form-action 'none'"}})
  if(url.pathname==='/sheet-sync')return syncSheet(req,env)
  if(url.pathname==='/habits')return habits(req,url,bucket,user)
  if(!['/ledger','/sheet-setup'].includes(url.pathname))return reply({},404)
@@ -142,6 +157,8 @@ export default {async fetch(req,env){
  if(!Array.isArray(data?.rows)||data.rows.length<state.data.rows.length||!Array.isArray(data.budgets))return reply({},400)
  if(data.library===undefined && state.data.library)data.library=state.data.library
  if(data.library!==undefined && !Array.isArray(data.library))return reply({},400)
+ if(data.planner===undefined && state.data.planner)data.planner=state.data.planner
+ if(data.planner!==undefined&&!validPlanner(data.planner))return reply({},400)
  const saved=await bucket.put(key,JSON.stringify({...state,user,data}),{onlyIf:obj?{etagMatches:obj.etag}:{etagDoesNotMatch:'*'}})
  return saved?reply({version:saved.etag}):reply({},409)
 }}

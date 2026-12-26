@@ -295,7 +295,7 @@ header{align-items:flex-end;border-bottom:1px solid var(--pp-line);padding:0 0 1
  #add{position:fixed;right:16px;bottom:calc(14px + env(safe-area-inset-bottom));z-index:4;width:auto;min-height:46px;padding:10px 20px;border-radius:24px;box-shadow:0 3px 12px #272c2424}
  #modal{max-height:88dvh}
 }
-.libraryOpen main,.libraryOpen header .controls,.libraryOpen #coverage,.libraryOpen .eyebrow,.libraryOpen footer{display:none}
+.libraryOpen main,.libraryOpen header .controls,.libraryOpen #coverage,.libraryOpen footer{display:none}
 #libraryForm{display:flex;gap:12px;flex-wrap:wrap;align-items:end}
 #libraryForm label{display:grid;gap:4px;flex:1;min-width:120px}
 #libraryForm input,#libraryForm select{width:100%}
@@ -349,6 +349,316 @@ body.habits-active #notice,#habitSection[hidden],#financeStatus[hidden],.control
 #habitArchived{margin-top:12px}
 #habitArchived .line{padding:6px 0;border-bottom:1px solid var(--pp-line)}
 @media(max-width:600px){.habit-today-list{grid-template-columns:1fr}.habit-card{padding:14px}.habit-summary>div{min-height:100px}.habit-summary strong{font-size:24px}.habit-toolbar{gap:10px}.habit-today{min-height:58px}.habit-grid th:first-child{min-width:130px;max-width:145px}.habit-grid{min-width:555px}.habit-grid-wrap{margin-right:-14px;padding-right:14px}.habit-actions button{padding:8px 10px}}
+
+/* Workspace shell */
+body {
+  --pp-paper:#fbfaf8; --pp-white:#fff; --pp-ink:#282522; --pp-muted:#69645e;
+  --pp-line:#e9e4dd; --pp-sage:#84452e; --pp-wash:#f3ebe4;
+  max-width:none; padding:0; margin:0; background:var(--pp-paper);
+}
+aside {
+  position:fixed; inset:0 auto 0 0; z-index:2; width:218px; display:flex;
+  flex-direction:column; align-items:stretch; justify-content:flex-start; gap:22px;
+  border:0; border-right:1px solid var(--line); padding:24px 14px; overflow:auto;
+  background:#f1eee9; box-shadow:none; clip-path:none;
+}
+.workspace-brand {display:flex; align-items:center; gap:10px; font-size:16px; font-weight:700; padding:0 7px}
+.workspace-brand>span {
+  display:grid; place-items:center; width:34px; height:34px; margin:0;
+  background:#84452e; color:white; font:700 19px Georgia,serif; border-radius:8px;
+}
+.workspace-brand small {display:block; font-size:11px; line-height:1.35}
+#workspaceNav {display:grid; gap:3px; margin:0}
+#workspaceNav button {display:flex; align-items:center; gap:10px; min-height:39px; text-align:left; font-size:14px; padding:7px 10px}
+#workspaceNav button span {width:20px; margin:0; text-align:center; color:inherit; font-size:17px; line-height:1}
+#workspaceNav button.active {background:#e8dcd1; color:#623523}
+#records {margin-top:auto; padding:0 8px; font-size:12px; color:var(--muted)}
+.workspace-body {max-width:1410px; margin-left:218px; padding:32px clamp(22px,4vw,64px) 0}
+header {margin:8px 0 10px}
+h1 {font-size:clamp(38px,5vw,64px)}
+.workspace-cover {
+  height:112px; margin:12px 0 17px; border-radius:12px;
+  background:
+    repeating-radial-gradient(ellipse at 86% 115%, transparent 0 14px, #f9ede632 15px 16px, transparent 17px 26px),
+    radial-gradient(ellipse at 72% 137%, #c58b6f 0 33%, transparent 34%),
+    linear-gradient(115deg,#6e3829,#a55c43 78%,#bc7759);
+}
+.pp-budget-summary {gap:12px; overflow:visible; border:0; background:none}
+.pp-budget-summary>div,.pp-budget-summary>div+div {min-height:100px; border:1px solid var(--line); border-radius:10px; background:white}
+article,dialog {border-radius:11px}
+.ledger-views {display:flex; justify-content:space-between; align-items:center; gap:8px; margin-top:14px}
+#ledgerViews[hidden] {display:none}
+.ledger-views [aria-pressed=true],.calendar-grid [aria-pressed=true] {background:var(--pp-wash); color:var(--pp-sage)}
+.calendar-grid {display:grid; grid-template-columns:repeat(7,minmax(0,1fr)); gap:4px}
+.calendar-grid>span {text-align:center; color:var(--muted); font-size:11px}
+.calendar-grid button {display:grid; place-items:center; min-height:47px; border:1px solid var(--line); padding:3px}
+.calendar-grid button:disabled {opacity:.64}
+.calendar-grid small {color:var(--pp-sage); line-height:1; font-size:10px}
+#transactionCalendar h3 {margin:15px 0 8px}
+#calendarEntries p {color:var(--muted)}
+@media(max-width:900px) {
+  aside {width:170px}
+  .workspace-body {margin-left:170px}
+  main,.charts {grid-template-columns:minmax(0,1fr)}
+}
+@media(max-width:650px) {
+  aside {position:sticky; top:0; width:auto; padding:10px 14px 7px; gap:6px; border:0; border-bottom:1px solid var(--line)}
+  .workspace-brand {font-size:14px; padding:0}
+  .workspace-brand>span {width:26px;height:26px;font-size:15px}
+  .workspace-brand small,#records {display:none}
+  #workspaceNav {display:flex; overflow-x:auto}
+  #workspaceNav button {flex:none; min-height:34px; font-size:12px; padding:5px 7px; gap:4px}
+  #workspaceNav button span {width:14px; font-size:13px}
+  .workspace-body {margin-left:0; padding:14px 14px 0}
+  .workspace-cover {height:72px}
+  .pp-budget-summary {gap:5px}
+  .pp-budget-summary>div,.pp-budget-summary>div+div {min-height:80px}
+}
+
+/* Life planner workspace */
+body{--pp-paper:#e9e5dc;--pp-white:#f8f6f0;--pp-ink:#29231f;--pp-muted:#625b51;--pp-line:#ded8ce;--pp-sage:#382920;--pp-wash:#e2eaf1}
+aside{width:208px;background:#221915;color:#f8f4ec;border:0;padding:18px 12px;gap:18px}
+.workspace-brand>span{background:#cce0f1;color:#251a16;flex:none}
+.workspace-brand svg{width:22px;height:22px}
+#workspaceNav .lifestyle-icon{width:20px;height:16px;flex:none}
+@media(max-width:650px){.workspace-brand svg{width:17px;height:17px}#workspaceNav .lifestyle-icon{width:14px;height:14px}}
+.workspace-brand small,#records{color:#d3c6bc}
+.workspace-body{margin-left:208px;padding:20px clamp(16px,3vw,46px) 0}
+#workspaceNav{align-items:stretch;grid-template-columns:minmax(0,1fr);gap:2px}
+#workspaceNav button{color:#f7f1e7;min-height:31px;font-size:13px;padding:4px 8px}
+#workspaceNav button:hover{background:#3e3229}
+#workspaceNav button.active{background:#cce0f1;color:#201912}
+.nav-group{font-size:10px;letter-spacing:.09em;text-transform:uppercase;color:#d3c6bc;margin:12px 8px 2px}
+#captureForm{display:flex;gap:6px;max-width:410px}
+#captureForm input{flex:1;min-width:0;background:#f7f4ed}
+#captureForm button,.planner-primary{background:#382920;color:white}
+#captureStatus{min-height:1em}
+.planner-toolbar{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:0 0 12px}
+.planner-toolbar button[aria-pressed=true]{background:#382920;color:white}
+.planner-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;margin-bottom:12px}
+.planner-panel,.planner-card{border:1px solid var(--line);background:var(--pp-white);border-radius:9px;padding:13px;min-width:0}
+.planner-panel h3,.planner-card h3{font-size:14px;margin:0 0 7px}
+.planner-panel p,.planner-card p{margin:5px 0 9px;white-space:pre-wrap;overflow-wrap:anywhere}
+.planner-panel h4{font-size:11px;text-transform:uppercase;letter-spacing:.06em;margin:8px 0}
+.planner-card img,.vision-board img{display:block;width:100%;aspect-ratio:1.65;object-fit:cover;border-radius:6px;margin-bottom:8px}
+.planner-hero{background:#382920;color:#fff8ec}
+.planner-hero small{color:#eadbd0}
+.planner-hero button{color:#fff8ec}
+.planner-hero button:hover{color:#382920}
+.planner-row{display:flex;align-items:center;gap:6px;margin:4px 0;border-radius:5px;background:#ede9e0;padding:3px 5px;font-size:12px}
+.planner-row .item-title{flex:1;min-width:0;text-align:left;overflow-wrap:anywhere;padding:4px}
+.planner-row .done,.planner-row.is-done .item-title{text-decoration:line-through}
+.planner-row input{margin:0 4px}
+.planner-entry{display:grid;grid-template-columns:minmax(0,1fr);align-items:start;gap:2px 5px}
+.planner-entry:has(>input){grid-template-columns:auto minmax(0,1fr)}
+.planner-entry>input{margin:6px 2px 0}
+.planner-entry-body{display:contents}
+.planner-entry-body .item-title{display:block;width:100%}
+.planner-entry-meta{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:3px;padding:0 4px 3px}
+.planner-entry-meta .planner-chip{max-width:100%;margin:0;overflow-wrap:anywhere;font-size:10px}
+.planner-week{display:grid;grid-template-columns:repeat(7,minmax(117px,1fr));gap:6px;overflow:auto;margin-bottom:12px}
+.planner-week .planner-panel{padding:8px;height:100%}
+.planner-week [data-plan-day].drag-over .planner-panel{outline:2px solid #779ebd;outline-offset:-2px}
+.planner-week .planner-row:nth-of-type(3n+1){background:#dbe8f1}
+.planner-week .planner-row:nth-of-type(3n+2){background:#e9e9cc}
+.planner-week .planner-row:nth-of-type(3n){background:#ebe0dc}
+.planner-scroll{overflow:auto;margin-bottom:12px}
+.planner-table{border-collapse:separate;border-spacing:4px;min-width:650px;width:100%;font-size:12px}
+.planner-table th{text-align:left;font-size:11px}
+.planner-table td{background:#f5f1e8;vertical-align:top;padding:5px;min-width:62px}
+.planner-table td:has(button){background:#dce8f2}
+.planner-table td button{text-align:left;padding:3px;display:block}
+.planner-calendar{display:grid;grid-template-columns:repeat(7,minmax(92px,1fr));min-width:644px;gap:4px}
+.planner-calendar>div{min-height:58px;background:#f6f3eb;border-radius:6px;padding:6px}
+.heat-grid{display:grid;grid-auto-flow:column;grid-template-rows:repeat(7,10px);grid-auto-columns:10px;gap:3px;overflow:auto;padding:4px}
+.heat-grid span{border-radius:2px;background:#eae5dc}
+.heat-grid span[data-hit=true]{background:#88acc7}
+.planner-metric{font:500 28px Georgia,serif;display:block;margin:5px 0}
+.planner-panel progress,.planner-card progress{width:100%;accent-color:#7fa4bc;height:9px}
+.planner-chip{display:inline-block;background:#e0eaf1;color:#314855;border-radius:5px;padding:2px 5px;font-size:11px;margin:2px}
+.planner-actions{display:flex;gap:4px;flex-wrap:wrap;margin-top:6px}
+.planner-actions button{padding:4px 7px;border:1px solid var(--line);font-size:12px}
+.planner-columns{display:grid;grid-template-columns:minmax(190px,1fr) minmax(0,2fr);gap:10px;margin-bottom:12px}
+.planner-section{margin:10px 0 6px;font-size:11px;text-transform:uppercase;letter-spacing:.08em}
+.vision-board{display:grid;grid-template-columns:repeat(auto-fit,minmax(125px,1fr));gap:6px;margin-bottom:12px}
+.vision-board img:nth-child(2n){aspect-ratio:1.2}
+#plannerModal{max-height:90vh;overflow:auto}
+#plannerModal textarea{display:block;width:100%;min-height:75px;margin:5px 0 12px;font:inherit;border:1px solid var(--line);border-radius:6px;padding:8px}
+#plannerStatus:empty{display:none}
+#moneySnapshot{margin-bottom:14px}
+.planner-months{display:grid;grid-template-columns:repeat(auto-fill,minmax(145px,1fr));gap:7px;margin-bottom:12px}
+.mini-bars{display:flex;align-items:end;gap:7px;min-height:82px;margin-top:5px}
+.mini-bars>div{flex:1;min-width:0;text-align:center;font-size:10px}
+.habit-history{border-spacing:3px;font-size:11px}
+.habit-history th{white-space:nowrap;text-align:left;padding-right:4px}
+.habit-history button{width:16px;height:16px;padding:0;background:#e9e4da;border-radius:4px;display:block}
+.habit-history button[aria-pressed=true]{background:#88acc7}
+.mini-bars i{display:block;background:#9eb9cf;border-radius:4px 4px 0 0;min-height:2px}
+@media(max-width:850px){aside{width:160px}.workspace-body{margin-left:160px}}
+@media(max-width:650px){
+ aside{width:auto;padding:8px 9px;gap:3px}
+ .workspace-body{margin-left:0;padding:12px 10px 0}
+ #workspaceNav{align-items:center}
+ #workspaceNav button{min-height:32px;padding:4px 6px}
+ .nav-group{display:none}
+ .planner-columns{grid-template-columns:minmax(0,1fr)}
+}
+
+
+/* Money workspace */
+body.money-open main,body.money-open #periods,body.money-open #month,body.money-open #coverage,body.money-open #pageEyebrow{display:none}
+body.money-open header{align-items:center;border:0;margin:25px 0 10px;padding:0}
+body.money-open h1{font-size:clamp(37px,4vw,56px);margin:0 0 4px}
+body.money-open #financeStatus{min-height:0}
+#moneySubtitle{margin:0;color:var(--muted)}
+#moneySnapshot{max-width:1300px}
+.money-period{display:flex;align-items:center;gap:3px;margin-bottom:10px}
+.money-period button{padding:6px 9px}
+.money-period input{background:transparent;border:0;font-weight:600;padding:6px 8px;max-width:100%}
+.money-layout{display:grid;grid-template-columns:minmax(0,3fr) minmax(15rem,1fr);gap:10px;align-items:stretch;margin-bottom:10px}
+.money-headline{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:19px}
+.money-card{background:#f8f6ef;border:1px solid #dfd9cd;border-radius:8px;padding:15px 17px;min-width:0}
+.money-card h2,.money-card h3{font:650 10px/1.45 'DM Sans',system-ui,sans-serif;letter-spacing:.085em;text-transform:uppercase;margin:0 0 7px}
+.money-card p{margin:4px 0 8px}
+.money-card strong{font:500 clamp(22px,3.1vw,39px)/1.1 Georgia,serif;display:block;overflow-wrap:anywhere}
+.money-stats{display:flex;gap:8px 15px;align-items:start;flex-wrap:wrap;margin:10px 0 2px}
+.money-stats button{text-align:left;padding:5px 0}
+.money-stats b{display:block;font-size:16px;color:var(--pp-ink)}
+.money-stats small{display:block}
+.money-gauge{display:grid;grid-template-columns:repeat(50,minmax(0,1fr));gap:2px;margin:12px 0 3px;height:21px}
+.money-gauge span{border-radius:2px;background:#e1dacf}
+.money-gauge span.used{background:#382920}
+.money-gauge span.over{background:#986049}
+.money-gauge-foot{display:flex;justify-content:space-between;flex-wrap:wrap;gap:2px 8px}
+.money-gauge-foot small{font-size:11px}
+.money-link{margin-top:10px;padding:7px 10px;background:#382920;color:#fffdf6}
+.money-link:hover{background:#554134;color:#fffdf6}
+.money-chart{min-width:0;display:flex;flex-direction:column}
+.money-monthly{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px;align-items:end;min-height:122px;margin-top:auto}
+.money-monthly button{padding:2px 0;display:grid;gap:3px;justify-items:center;min-width:0;font-size:11px}
+.money-monthly button[aria-pressed=true],.money-monthly button:hover{background:#ece6d9}
+.money-bar{height:90px;width:100%;display:flex;align-items:end}
+.money-bar i{display:block;width:100%;background:#c8bea8;border-radius:5px 5px 1px 1px}
+.money-monthly button[aria-pressed=true] i{background:#382920}
+.money-monthly small{font-size:clamp(8px,1vw,11px);white-space:nowrap;letter-spacing:-.02em}
+.money-budget{margin-bottom:10px}
+.money-budget-head{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:4px}
+.money-budget-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px 21px}
+.money-category{width:100%;padding:7px 4px;text-align:left;color:var(--pp-ink)}
+.money-category .line{gap:6px}
+.money-category .line b{overflow-wrap:anywhere}
+.money-category small{white-space:nowrap;font-size:10px;padding:2px 5px;border-radius:4px;background:#e6ead9;color:#454e33}
+.money-category[data-over=true] small{background:#f0dfd2;color:#743a28}
+.money-category .money-unset{background:#eee8de;color:var(--muted)}
+.money-meter{display:block;height:6px;border-radius:4px;background:#e7e0d5;overflow:hidden;margin-top:6px}
+.money-meter i{display:block;height:100%;background:#a5bac8;border-radius:4px}
+.money-category[data-over=true] .money-meter i{background:#bc916e}
+.money-warning{background:#f0e8dc;border-radius:5px;padding:6px 8px;font-size:12px}
+.money-balances{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.money-card details summary{padding:6px 0}
+.money-card details summary::before{content:'›';display:inline-block;margin-right:6px}
+.money-card details[open] summary::before{transform:rotate(90deg)}
+#moneyDetail{border:1px solid var(--line);padding:18px;max-height:85vh;overflow:auto}
+#moneyDetail .line{align-items:start}
+#moneyDetail::backdrop{background:#251a1670}
+.money-description{color:var(--muted);font-size:12px}
+@media(max-width:1040px){.money-layout{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:700px){.money-headline,.money-budget-grid,.money-balances{grid-template-columns:minmax(0,1fr)}.money-card{padding:12px}.money-monthly small{font-size:10px}}
+
+
+.planner-inline{display:flex;align-items:center;gap:5px;margin-top:7px}
+.planner-inline input{flex:1;min-width:0;width:100%;padding:5px 7px;font-size:12px}
+.planner-inline button{padding:5px 8px}
+.planner-inline output{font-size:11px;color:var(--pp-rose-ink)}
+.planner-day-link{padding:2px 5px;color:var(--pp-ink);font-weight:650}
+.planner-day-link[aria-pressed=true]{background:#dce9f1}
+.planner-cell-add{color:#5c5146;font-size:12px}
+.planner-table .planner-cell-add{display:inline-block;padding:2px 4px}
+.planner-agenda{margin:8px 0 12px}
+.planner-month .planner-panel{min-height:100px}
+.planner-heat-controls{display:flex;gap:4px;flex-wrap:wrap}
+.planner-heat-controls [aria-pressed=true]{background:#dce9f1}
+.vision-tile{min-width:0}
+.vision-tile button:has(img){padding:0;width:100%;text-align:left}
+.vision-tile img{margin-bottom:2px}
+.planner-step-count{display:block;margin:3px 0}
+.planner-note-body textarea{display:block;resize:vertical;width:100%;min-height:150px;padding:8px;background:#fffdf8;border:1px solid var(--line);border-radius:6px;font:inherit}
+.planner-note-body button{margin-top:6px}
+.planner-pantry-list summary{padding:8px 0}
+.planner-panel .mini-bars button{border-radius:3px;padding:2px 0;width:100%;font-size:inherit}
+.planner-panel .mini-bars button[aria-pressed=true]{background:#dce9f1}
+
+/* Plan layouts based on the weekly checklist, timeline, and day views. */
+body.plan-open{--plan-card:#f6f3ec;--plan-row:#eeeae2;--plan-line:#e6e0d5;--plan-text:#443c33}
+.plan-open #pageEyebrow,.plan-open #syncText[data-saved=true]{display:none}
+.plan-open header{margin:26px 0 13px;padding:0;border:0}
+.plan-open h1{font-size:clamp(32px,3.2vw,46px);margin:0 0 5px}
+.plan-open #captureForm{max-width:390px}
+.plan-open #captureForm input{border-color:transparent;border-radius:4px;font-size:12px;padding:6px 9px}
+.plan-open #captureForm:not(:focus-within) button{display:none}
+.plan-open #statusText{display:none}
+#planSubtitle{color:var(--muted);margin:0;font-size:12px}
+.plan-toolbar{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+.plan-range,.plan-modes{display:flex;align-items:center;gap:3px}
+.plan-toolbar button{font-size:12px;padding:5px 8px;color:var(--plan-text)}
+.plan-toolbar .plan-today{color:var(--muted)}
+.plan-modes button[aria-pressed=true]{background:#f7f4ed;box-shadow:inset 0 0 0 1px #ded7cc}
+.plan-open .plan-week{min-width:0;grid-template-columns:repeat(7,minmax(120px,1fr));gap:5px;margin-bottom:6px}
+.plan-week .plan-day-column{min-height:338px;min-width:0;padding:6px;background:var(--plan-card);border:1px solid var(--plan-line);border-radius:7px}
+.plan-week .plan-day-column.drag-over,.plan-time-column.drag-over,.plan-all-day.drag-over{outline:2px solid #82a1b6;outline-offset:-2px}
+.plan-day-head{display:flex;align-items:center;justify-content:space-between;gap:4px;margin:0 0 4px;color:var(--plan-text);font-size:10px;font-weight:650}
+.plan-day-head button{text-transform:uppercase;padding:3px 2px;color:inherit;font-size:10px;font-weight:700;letter-spacing:.07em}
+.plan-day-head span{padding-right:1px}
+.plan-row{display:grid;grid-template-columns:13px minmax(0,1fr);align-items:start;gap:4px;margin:3px 0;padding:2px 4px;background:var(--plan-row);border-radius:3px;min-width:0}
+.plan-row button{min-width:0;padding:1px 0;text-align:left;color:var(--plan-text);font-size:11px;line-height:1.25;overflow-wrap:anywhere}
+.plan-row button:hover{background:transparent;color:#211813}
+.plan-row.event{grid-template-columns:minmax(0,1fr);background:var(--event-color,var(--plan-row))}
+.plan-row input,.plan-priority-dot{appearance:none;margin:2px 0 0;width:11px;height:11px;padding:0;border:1px solid #80786b;border-radius:50%;background:transparent}
+.plan-row input:checked{background:#382d24;border-color:#382d24}
+.plan-row input:checked::after{content:'✓';display:block;color:white;font-size:8px;line-height:9px;text-align:center}
+.plan-row.is-done .plan-row-name{text-decoration:line-through;color:#665d53}
+.plan-row-time{margin-right:4px;font-size:10px;white-space:nowrap}
+.plan-row-tag{margin-left:5px;font-size:9px;padding:0 3px;border-radius:2px;background:#e4e9ed;color:#57616a}
+.plan-add{font-size:10px;padding:4px 2px;text-align:left;color:var(--muted)}
+.plan-support{display:grid;grid-template-columns:1.1fr 1fr;gap:6px}
+.plan-panel{padding:9px;background:var(--plan-card);border:1px solid var(--plan-line);border-radius:6px;min-width:0}
+.plan-panel h3{margin:0 0 6px;font-size:10px;font-weight:700;letter-spacing:.08em;text-transform:uppercase}
+.plan-priority-empty{color:var(--muted)!important}
+.plan-habits-overflow{overflow:auto}
+.plan-habit-table{border-collapse:separate;border-spacing:3px 2px;width:100%;font-size:10px}
+.plan-habit-table th{text-align:left;font-weight:550;color:var(--plan-text);padding:0 4px 0 0}
+.plan-habit-table thead th:not(:first-child){text-align:center;font-size:9px}
+.plan-habit-table button{width:13px;height:13px;padding:0;border:1px solid #e1dbcf;border-radius:3px;background:#ece8df;display:block;margin:auto}
+.plan-habit-table button[aria-pressed=true]{background:#a1b7ce;border-color:#889db3}
+.plan-habit-table button:disabled{opacity:.65;cursor:default}
+.plan-calendar-scroll{overflow:auto;min-width:0}
+.plan-calendar{--plan-hour:34px;display:grid;grid-template-columns:42px repeat(var(--plan-days),minmax(114px,1fr));column-gap:4px;background:var(--plan-card);padding:6px;border-radius:6px;min-width:min-content}
+.plan-calendar.single{min-width:0;padding:0;grid-template-columns:35px minmax(0,1fr)}
+.plan-timeline-head{padding-left:2px}
+.plan-all-label,.plan-hour-label{font-size:9px;color:var(--muted)}
+.plan-all-label{align-self:center}
+.plan-all-day{min-height:40px;padding:2px 0 4px}
+.plan-all-day .plan-row{padding:1px 4px;margin:2px 0}
+.plan-calendar.single .plan-all-day{min-height:0}
+.plan-hours,.plan-time-column{position:relative;height:calc(var(--plan-hours) * var(--plan-hour));min-width:0}
+.plan-hour-label{position:absolute;top:calc(var(--plan-index)*var(--plan-hour));right:4px;line-height:1;white-space:nowrap}
+.plan-time-column{background:repeating-linear-gradient(to bottom,var(--plan-line) 0 1px,transparent 1px var(--plan-hour))}
+.plan-slot{display:block;width:100%;height:var(--plan-hour);padding:0;color:transparent;border-radius:0;font-size:11px}
+.plan-slot:hover,.plan-slot:focus-visible{color:var(--muted);background:#eee8db}
+.plan-event{position:absolute;z-index:1;display:flex;flex-direction:column;justify-content:flex-start;align-items:stretch;top:var(--event-top);height:var(--event-height);left:var(--event-left);width:var(--event-width);padding:3px 4px;overflow:hidden;background:var(--event-color);color:var(--plan-text);text-align:left;border-radius:3px;font-size:10px;line-height:1.15}
+.plan-event:hover,.plan-event:focus-visible{background:var(--event-color);filter:brightness(.97);z-index:2}
+.plan-event.done .plan-event-name{text-decoration:line-through}
+.plan-event-name{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.plan-event-time{display:block;font-size:9px;white-space:nowrap}
+.plan-now{position:absolute;z-index:2;left:0;right:0;border-top:1px solid #526272;pointer-events:none}
+.plan-now::before{content:'';display:block;position:absolute;left:0;top:-3px;width:5px;height:5px;border-radius:50%;background:#526272}
+.plan-day-layout{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr) minmax(105px,.58fr);gap:6px;align-items:start}
+.plan-day-details{display:grid;gap:6px;min-width:0}
+.plan-unscheduled{margin-top:8px}
+.plan-unscheduled summary{font-size:11px;padding:5px 0}
+@media(max-width:760px){.plan-day-layout{grid-template-columns:minmax(0,1.4fr) minmax(0,1fr)}.plan-day-layout>.plan-habit-panel{grid-column:1/-1}}
+@media(max-width:480px){.plan-day-layout,.plan-support{grid-template-columns:minmax(0,1fr)}}
+
 </style>
 <!-- Copyright 2014 The DM Sans Project Authors (https://github.com/googlefonts/dm-fonts) DMSans-Italic[opsz,wght].ttf: Copyright 2014 The DM Sans Project Authors (https://github.com/googlefonts/dm-fonts)
 
@@ -444,24 +754,52 @@ DAMAGES, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
 FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM
 OTHER DEALINGS IN THE FONT SOFTWARE.
  -->
-<aside>
-<button onclick="page(0)">Overview</button>
-<button onclick="page(1)">Transactions</button>
-<button onclick="page(2)">Budgets</button>
-<button onclick="page(3)">Review</button>
-<button onclick="page(4)">Habits</button>
-<button onclick="page(5)">Library</button>
-<span id=records></span>
+<aside aria-label="Workspace">
+<div class="workspace-brand"><span aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" focusable="false">
+<path d="M4.5 15.5 9 7.7a1.5 1.5 0 0 1 2.6 0l3 5.2a1.5 1.5 0 0 0 2.6 0l2.3-4" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M5 19h14" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>
+<circle cx="19.5" cy="5" r="1.35" fill="currentColor"/>
+</svg></span><div>Spendwise<small>Personal workspace</small></div></div>
+<nav id="workspaceNav" aria-label="Pages">
+<button data-page=6 onclick="page(6)"><span aria-hidden=true>⌂</span>Home</button>
+<div class=nav-group>Productivity</div>
+<button data-page=7 onclick="page(7)"><span aria-hidden=true>▦</span>Plan</button>
+<button data-page=4 onclick="page(4)"><span aria-hidden=true>◫</span>Habits</button>
+<button data-page=8 onclick="page(8)"><span aria-hidden=true>✓</span>Routines</button>
+<button data-page=9 onclick="page(9)"><span aria-hidden=true>▤</span>Projects</button>
+<button data-page=10 onclick="page(10)"><span aria-hidden=true>≡</span>Notes</button>
+<button data-page=11 onclick="page(11)"><span aria-hidden=true>↺</span>Reset</button>
+<div class=nav-group>Vision</div>
+<button data-page=12 onclick="page(12)"><span aria-hidden=true>◉</span>Your year</button>
+<button data-page=13 onclick="page(13)"><span aria-hidden=true>⚑</span>Goals</button>
+<button data-page=14 onclick="page(14)"><span aria-hidden=true>☆</span>Bucket list</button>
+<div class=nav-group>Self-care</div>
+<button data-page=15 onclick="page(15)"><span aria-hidden=true>▦</span>Challenges</button>
+<button data-page=16 onclick="page(16)"><span aria-hidden=true>↗</span>Workouts</button>
+<button data-page=17 onclick="page(17)"><span aria-hidden=true>♧</span>Meals</button>
+<div class=nav-group>Lifestyle</div>
+<button data-page=0 onclick="page(0)"><svg class="lifestyle-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M19 8V6a2 2 0 0 0-2-2H6a3 3 0 0 0 0 6h13a2 2 0 0 1 2 2v6a2 2 0 0 1-2 2H6a3 3 0 0 1-3-3V7"/><path d="M21 13h-5a2 2 0 0 0 0 4h5"/></svg>Money</button>
+<button data-page=5 onclick="page(5)"><svg class="lifestyle-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="3.5" y="4" width="4" height="16" rx="1"/><rect x="9.5" y="4" width="4" height="16" rx="1"/><path d="m15.5 5 3.8-1 4 15-3.8 1z"/></svg>Library</button>
+<button data-page=18 onclick="page(18)"><svg class="lifestyle-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M2.5 9 12 4.5 21.5 9 12 13.5 2.5 9zM6.5 11v5a9 9 0 0 0 11 0v-5M21.5 9v6"/></svg>Learning</button>
+<button data-page=19 onclick="page(19)"><svg class="lifestyle-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m21 3-6 18-3.5-8.5L3 9l18-6ZM21 3l-9.5 9.5"/></svg>Travel</button>
+<button data-page=20 onclick="page(20)"><svg class="lifestyle-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m3 10 9-7 9 7M5 9v11h14V9M9.5 20v-6h5v6"/></svg>Household</button>
+<button data-page=21 onclick="page(21)"><svg class="lifestyle-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="9" cy="7.5" r="3"/><path d="M3 20v-2a4.5 4.5 0 0 1 4.5-4.5h3A4.5 4.5 0 0 1 15 18v2M16 4.7a3 3 0 0 1 0 5.6m5 9.7v-2a4.5 4.5 0 0 0-3.5-4.4"/></svg>People</button>
+<div class=nav-group>Finance</div>
+<button data-page=1 onclick="page(1)"><span aria-hidden=true>≡</span>Transactions</button>
+<button data-page=2 onclick="page(2)"><span aria-hidden=true>◫</span>Budgets</button>
+<button data-page=3 onclick="page(3)"><span aria-hidden=true>✓</span>Review</button>
+</nav>
+<div id=records></div>
 </aside>
-<header><div><div class=eyebrow id=pageEyebrow>Personal budget · SGD</div><h1 id=title></h1><div id=coverage></div></div>
+<div class="workspace-body">
+<form id=captureForm><input id=captureText aria-label="Quick note" placeholder="Catch a thought" maxlength=120 required><button id=captureSave disabled>Capture</button></form>
+<div id=captureStatus role=status></div>
+<header><div><div class=eyebrow id=pageEyebrow>Personal budget · SGD</div><h1 id=title></h1><div id=coverage></div><p id=moneySubtitle hidden>What came in, what went out, what’s left, and what you’re saving for.</p><p id=planSubtitle hidden>Everything for the week in one place. Drag a task onto a day.</p></div>
 <div class=controls id=financeControls><div id=periods><button data-mode=month>Month</button><button data-mode=year>Year</button><button data-mode=all>All history</button></div><select id=month aria-label="Select period"></select><button id=add hidden>Add transaction</button></div></header>
 <div role=status id=financeStatus><span id=syncText>Opening your account…</span><button hidden id=retry>Retry</button><button hidden id=resolveConflict>Load account copy</button></div><div id=notice hidden role=status><span id=noticeText></span> <button id=backupNow>Download backup</button><button onclick="notice.hidden=true">Dismiss</button></div>
-<div id=scene><section class="pp-budget-summary" id=stats></section>
-<div class=charts>
-<article><h2 id=trendLabel></h2><div class=key><span></span>Income &nbsp; <span></span>Spending</div>
-<div class=graph><div id=axis></div><div id=plot></div></div><em id=chartNote></em></article>
-<article><h2>Spending by category</h2><div class=distribution><div id=ring role=img></div><div id=legend></div></div></article>
-</div></div>
+<div id=scene>
+<section id=moneySnapshot aria-label="Cash available"></section>
+</div>
 <article id="library" hidden>
 <form id="libraryForm">
 <label>Type<select name="kind"><option>Book</option><option>Video</option><option>Article</option><option>Podcast</option><option>Other</option></select></label>
@@ -472,11 +810,19 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 <p id="libraryError" role="alert"></p>
 <div class="line"><h2>Saved items</h2><select id="shelfFilter" aria-label="Filter library"><option>All items</option><option>To do</option><option>In progress</option><option>Finished</option></select></div>
 <div id="shelf"></div>
+<section id=readingPlanner></section>
 </article>
 
 <main>
 <article id=ledger>
 <div class=line><div><h2 style="display:inline">Transactions</h2><small id=count></small></div><input type=search id=query placeholder="Search transactions" aria-label="Search transactions"></div>
+<div class="ledger-views" id=ledgerViews hidden>
+<div aria-label="Transaction view" role=group>
+<button type=button id=listView aria-pressed=true>List</button>
+<button type=button id=calendarView aria-pressed=false>Calendar</button>
+</div>
+<button type=button id=exportCsv disabled>↓ Export CSV</button>
+</div>
 <nav id=filters></nav>
 <div class=tools>
 <select id=categoryFilter aria-label="Filter category"></select>
@@ -485,8 +831,15 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 <button id=clearFilters>Reset</button></div>
 <div class=savebar><span id=persistence></span><button disabled id=undoEdit>Undo</button><button hidden id=downloadCopy>Download backup</button></div>
 <div role=status id=feedback></div><button id=foldAll>Collapse days</button><div id=list></div>
+<section id=transactionCalendar hidden aria-label="Transaction calendar"></section>
 </article>
-<article id=budgets><h2>Category budgets</h2><em id=caption></em><div id=categories></div></article>
+<article id=budgets><div class=line><h2>Category budgets</h2><button type=button id=editBudget disabled>Edit limits</button></div><em id=caption></em><div id=categories></div><details><summary>Cash flow and category charts</summary><section class="pp-budget-summary" id=stats></section>
+<div class=charts>
+<article><h2 id=trendLabel></h2><div class=key><span></span>Income &nbsp; <span></span>Spending</div>
+<div class=graph><div id=axis></div><div id=plot></div><em id=chartNote></em></article>
+<article><h2>Spending by category</h2><div class=distribution><div id=ring role=img></div><div id=legend></div></div></article>
+</div>
+</details></article>
 <article id=review hidden><h2>Review classifications</h2>
 <p>Across all months, tap a category to change it. Tap Needs review to confirm, or Confirmed to flag it again. Only bank posting status affects totals.</p>
 <button id=expenseQueue onclick="showQueue('expenses')"></button>
@@ -496,6 +849,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
   <div class=habit-toolbar><div><h2 id=habitWeek></h2><small>Weekly habit targets</small></div><div class=habit-actions><button id=habitPrev aria-label="Previous week">‹</button><button id=habitCurrent>This week</button><button id=habitNext aria-label="Next week">›</button><button id=habitAdd class=habit-primary disabled>+ Add habit</button></div></div>
   <div id=habitStatus role=status>Opening your habits…</div>
   <div id=habitContent hidden>
+    <section class=habit-card id=habitMonth></section>
     <section class="pp-budget-summary habit-summary" id=habitStats aria-label="Weekly progress"></section>
     <section class=habit-card><div class=line><div><h2>Today's check-in</h2><small id=habitTodayDate></small></div><small id=habitTodayCount></small></div><div id=habitTodayList class=habit-today-list></div></section>
     <section class=habit-card><div class=line><h2>Weekly tracker</h2><small>Tap a day to check it off.</small></div><div class=habit-grid-wrap><table class=habit-grid id=habitGrid aria-label="Weekly habit tracker"></table></div><details id=habitArchived hidden><summary>Archived habits</summary><div id=habitArchivedList></div></details></section>
@@ -503,7 +857,9 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
   <button id=habitRetry hidden>Retry</button>
 </article>
 </main>
+<section id=plannerPage hidden><div id=plannerStatus role=status></div><div id=plannerContent></div></section>
 <footer id=statusText></footer>
+</div>
 <dialog id=modal aria-labelledby=entryTitle>
 <form id=entry>
 <h2 id=entryTitle>New transaction</h2>
@@ -532,17 +888,30 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 <div class=line><button type=button id=habitArchive hidden>Archive</button><button type=button id=habitCancel>Cancel</button><button id=habitSave type=submit>Save habit</button></div>
 </form></dialog>
 
+<dialog id=moneyDetail aria-labelledby=moneyDetailTitle>
+<div class=line><h2 id=moneyDetailTitle></h2><button id=closeMoneyDetail type=button aria-label="Close category">×</button></div>
+<div id=moneyDetailBody></div>
+</dialog>
+<dialog id=plannerModal aria-labelledby=plannerDialogTitle>
+<form id=plannerForm>
+<h2 id=plannerDialogTitle></h2>
+<div id=plannerFields></div>
+<p id=plannerError role=alert></p>
+<div class=line><button type=button id=plannerDelete>Delete</button><button type=button id=plannerCancel>Cancel</button><button class=planner-primary id=plannerSave>Save</button></div>
+</form>
+</dialog>
 <script>
 const esc=x=>String(x??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')
 const money=n=>(n<0?'−':'')+'S$'+(Math.abs(n)/100).toLocaleString('en-SG',{minimumFractionDigits:2,maximumFractionDigits:2})
 const cents=s=>Math.round(Number(String(s||0).replace('(','-').replace(/[^0-9.-]/g,''))*100)
 const palette = ['#afdcc7', '#bbc9f6', '#f4c2aa', '#d9c4ed', '#f0bcd3', '#efdc96']
 let categoryColors
-let rows=[],limits={},filter='All'
+let rows=[],limits=Object.create(null),filter='All'
+let activePage=0,moneyPeriod='',moneyCategory=null
 let changes={},historyStack=[],originalData
 function restoreChanges(data){
  originalData=data
- saveItem.disabled=false;drawShelf()
+ saveItem.disabled=false;captureSave.disabled=false;editBudget.disabled=false;drawShelf()
  changes=data.classifications||{}
  rows.forEach((x,i)=>{
    x.index=i
@@ -620,10 +989,10 @@ function rowView(x){
  const picker=type==='Expense'?'<select aria-label="Expense category" class=picker>'+[...categoryColors.keys()].sort().map(option).join('')+'</select>':'<span>'+esc(cat)+'</span>'
  return '<div class=transaction data-index="'+index+'"><details><summary><div class=line><b>'+esc(r[2])+'</b><b>'+money(value)+'</b></div><em>'+(grouped()?'':'<time class="inlineDate">'+dayLabel(date)+'</time> · ')+badge(type)+(r[7]==='Pending'?' · '+badge('Pending'):'')+'</em></summary><p>'+esc([r[1],r[6],r[8]&&'Original review flag '+r[8],r[10],r[11],r[14],r[15],r[16],r[17]].filter(Boolean).join(' · '))+'</p></details><div class=quick>'+picker+'<button class="toggle '+(review?'unconfirmed':'')+'" title="'+(review?'Confirm classification':'Mark for review')+'">'+(review?'Needs review':'Confirmed')+'</button></div></div>'
 }
-list.onchange=e=>{
+list.onchange=transactionCalendar.onchange=e=>{
  if(e.target.matches('.picker'))updateRow(rows[e.target.closest('.transaction').dataset.index],{cat:e.target.value})
 }
-list.onclick=e=>{
+list.onclick=transactionCalendar.onclick=e=>{
  const header=e.target.closest('.dayHeading')
  if(header){
    foldDay(header,header.getAttribute('aria-expanded')==='true')
@@ -653,7 +1022,7 @@ clearFilters.onclick=()=>{resetFilters();filterChanged()}
 const months='Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec'.split(' ')
 const periodButtons=Array.from(periods.querySelectorAll('button'))
 function choosePeriod(mode,target){
- const dates=[...new Set(rows.map(x=>x.date.slice(0,7)))].sort().reverse()
+ const dates=[...new Set([...rows.map(x=>x.date.slice(0,7)),...(mode==='month'&&target?[target]:[])])].sort().reverse()
  const years=[...new Set(dates.map(x=>x.slice(0,4)))]
  const current=target??month.value
  const latest=rows.find(x=>x.r[7]==='Posted'&&x.date.startsWith(current.slice(0,4)))?.date.slice(0,7)||dates[0]||''
@@ -661,7 +1030,7 @@ function choosePeriod(mode,target){
  month.replaceChildren(new Option('All history',''),...values.map(v=>new Option(v.length===4?v:months[+v.slice(5)-1]+' '+v.slice(0,4),v)))
  month.options[0].hidden=!!values.length
  month.hidden=!values.length
- month.value=mode==='year'?(current||latest).slice(0,4):mode==='month'?(dates.includes(current)?current:latest):''
+ month.value=mode==='year'?(years.includes(current.slice(0,4))?current.slice(0,4):years[0]||''):mode==='month'?(dates.includes(current)?current:latest):''
  periodButtons.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.mode===mode)))
 }
 periodButtons.forEach(b=>b.onclick=()=>{choosePeriod(b.dataset.mode);filterChanged()})
@@ -773,29 +1142,59 @@ libraryForm.onsubmit=event=>{
 shelfFilter.onchange=drawShelf
 
 function page(i){
+ if(activePage!==i){
+  plannerFilter=''
+  plannerSelected=''
+  plannerDay=''
+  plannerAnchor=''
+ }
+ if(activePage===0&&month.value.length===7)moneyPeriod=month.value
+ activePage=i
+ document.body.classList.toggle('money-open',i===0)
+ document.body.classList.toggle('plan-open',i===7)
+ planSubtitle.hidden=i!==7
+ captureText.placeholder=i===7?'Catch a thought – sort it later':'Catch a thought'
+ moneySubtitle.hidden=i!==0
+ if(i===0&&originalData){
+  choosePeriod('month',moneyPeriod||month.value.slice(0,7)||plannerToday().slice(0,7))
+  moneyPeriod=month.value
+  filterChanged()
+ }
  document.body.classList.toggle("libraryOpen",i===5);library.hidden=i!==5; if(i===5)drawShelf()
- document.querySelectorAll('aside button').forEach((b,j)=>b.classList.toggle('active',i===j))
+ document.querySelectorAll('#workspaceNav button').forEach(button=>{
+  const j=Number(button.dataset.page)
+  button.classList.toggle('active',i===j)
+  if(i===j)button.setAttribute('aria-current','page')
+  else button.removeAttribute('aria-current')
+ })
+ ledgerViews.hidden=i!==1
  document.querySelector('main').classList.toggle('focus',!!i)
  ;[scene,ledger,budgets,review,habitSection].forEach((a,j)=>a.classList.toggle('current',i===j))
  scene.hidden=!!i;review.hidden=i!==3;habitSection.hidden=i!==4
  document.body.classList.toggle('habits-active',i===4)
- financeControls.hidden=financeStatus.hidden=coverage.hidden=statusText.hidden=i===4
- pageEyebrow.textContent=i===4?'Personal routines':'Personal budget · SGD'
- document.getElementById('title').textContent=['Overview','Transactions','Category budgets','Review','Habits','Library'][i]
- if(i===4)openHabits()
+ const finance=i<4
+ financeControls.hidden=coverage.hidden=!finance
+ financeStatus.hidden=statusText.hidden=false
+ plannerPage.hidden=i<6
+ if(i>=6)renderPlanner(i)
+ if(i===5)renderReading()
+ pageEyebrow.textContent=i<4?'Finance':'Life planner'
+ document.getElementById('title').textContent=document.querySelector('#workspaceNav [data-page="'+i+'"]').lastChild.textContent.trim()
+ if(i===4||i===7&&!habitState)openHabits()
  if(i===1){resetFilters();filterChanged()}
  window.scrollTo(0,0)
 }
-page(0)
 function load(data){
 
 add.hidden=false
 rows=data.rows.filter(r=>r[0]).map(r=>({date:r[0],type:r[13]||r[4],cat:r[12]||r[5],value:cents(r[3]),r})).sort((a,b)=>b.date.localeCompare(a.date))
-limits=Object.fromEntries(data.budgets.map(([k,v])=>[k,cents(v)]))
+limits=Object.assign(Object.create(null),Object.fromEntries(data.budgets.map(([k,v])=>[k,cents(v)])))
 const names=[...new Set([...Object.keys(limits),...rows.filter(x=>x.type==='Expense').map(x=>x.cat)])]
 categoryColors=new Map(names.map((name,index)=>[name,palette[index] ?? `hsl(${(index * 137.5) % 360} 52% 76%)`]))
 restoreChanges(data)
-choosePeriod(month.value.length===7?'month':'year')
+const periodMode=periodButtons.find(button=>button.getAttribute('aria-pressed')==='true')?.dataset.mode||'month'
+const target=activePage===0?moneyPeriod||rows[0]?.date.slice(0,7)||plannerToday().slice(0,7):month.value
+choosePeriod(activePage===0?'month':periodMode,periodMode==='month'?target:undefined)
 entry.elements.account.innerHTML=[...new Set(rows.map(x=>x.r[1]))].map(a=>'<option>'+esc(a)+'</option>').join('')
 fields.account.add(new Option('New account…','__new'))
 statusText.textContent=rows.length+' records · Private account · Totals exclude pending entries, transfers and investments.'
@@ -816,6 +1215,7 @@ allQueue.textContent=rows.filter(x=>x.review).length+' total to review'
 pending.textContent=rows.filter(x=>x.r[7]=='Pending').length+' pending transactions'
 stats.innerHTML=[['Income',income],['Spending',spent],['Net cash flow',income-spent]].map(([k,v])=>'<div><p>'+k+'</p><strong>'+money(v)+'</strong><small>'+({'Income':'Posted income','Spending':'Net of refunds','Net cash flow':'Before investments'})[k]+'</small></div>').join('')
 charts(selected,groups,spent)
+renderMoney(income,spent,groups)
 caption.textContent=month.value.length===7 && Object.values(limits).some(Boolean)?'Share of budget or total spending':'Share of total spending'
 categories.innerHTML=[...groups].sort((a,b)=>b[1]-a[1]).map(([k,v],i)=>{
 let cap=month.value.length===7&&limits[k]
@@ -837,9 +1237,88 @@ if(sortBy.value==='review')matches.sort((a,b)=>Number(b.review)-Number(a.review)
 if(sortBy.value==='amount')matches.sort((a,b)=>Math.abs(b.value)-Math.abs(a.value))
 if(sortBy.value==='oldest')matches.reverse()
 count.textContent=matches.length+(matches.length===1?' entry':' entries')
-foldAll.hidden=!matches.length||!grouped()
-list.innerHTML=(grouped()?dailyList(matches):matches.map(rowView).join(''))||'<p>No matching entries</p>'
-syncFoldButton()
+visibleTransactions=matches
+exportCsv.disabled=!matches.length
+foldAll.hidden=calendarOpen||!matches.length||!grouped()
+list.hidden=calendarOpen
+transactionCalendar.hidden=!calendarOpen
+if(calendarOpen)renderCalendar(matches)
+else{
+ list.innerHTML=(grouped()?dailyList(matches):matches.map(rowView).join(''))||'<p>No matching entries</p>'
+ syncFoldButton()
+}
+}
+let calendarOpen=false,visibleTransactions=[]
+let selectedCalendarDay=''
+function setLedgerView(calendar){
+ calendarOpen=calendar
+ listView.setAttribute('aria-pressed',String(!calendar))
+ calendarView.setAttribute('aria-pressed',String(calendar))
+ if(calendar&&month.value.length!==7)choosePeriod('month')
+ filterChanged()
+}
+listView.onclick=()=>setLedgerView(false)
+calendarView.onclick=()=>setLedgerView(true)
+function renderCalendar(matches){
+ const period=month.value
+ if(period.length!==7){
+  transactionCalendar.textContent='Select a month to see its calendar.'
+  return
+ }
+ const [year,number]=period.split('-').map(Number)
+ const first=new Date(period+'-01T12:00:00')
+ const last=new Date(first)
+ last.setMonth(last.getMonth()+1,0)
+ const offset=(first.getDay()+6)%7
+ const dates=new Map()
+ for(const row of matches){
+  if(!dates.has(row.date))dates.set(row.date,[])
+  dates.get(row.date).push(row)
+ }
+ if(!dates.has(selectedCalendarDay))selectedCalendarDay=''
+ const days=Array.from({length:last.getDate()},(_,index)=>{
+  const day=index+1
+  const date=period+'-'+String(day).padStart(2,'0')
+  const entries=dates.get(date)||[]
+  const label=entries.length===1?'1 entry':entries.length+' entries'
+  return '<button type=button data-date="'+date+'" aria-label="'+date+', '+label+'" aria-pressed="'+
+    (date===selectedCalendarDay)+'" '+(entries.length?'':'disabled')+'><b>'+day+
+    '</b>'+(entries.length?'<small>'+entries.length+'</small>':'')+'</button>'
+ })
+ transactionCalendar.innerHTML='<h3>'+months[number-1]+' '+year+'</h3><div class=calendar-grid>'+
+  ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'].map(day=>'<span>'+day+'</span>').join('')+
+  '<span aria-hidden=true></span>'.repeat(offset)+days.join('')+'</div><div id=calendarEntries></div>'
+ const details=transactionCalendar.querySelector('#calendarEntries')
+ function showDay(){
+  details.innerHTML=selectedCalendarDay
+   ? '<h3>'+dayLabel(selectedCalendarDay)+'</h3>'+dates.get(selectedCalendarDay).map(rowView).join('')
+   : '<p>'+(matches.length?'Select a day to see its transactions.':'No matching entries')+'</p>'
+ }
+ transactionCalendar.querySelectorAll('button[data-date]').forEach(button=>button.onclick=()=>{
+  selectedCalendarDay=button.dataset.date
+  transactionCalendar.querySelectorAll('button[data-date]').forEach(day=>
+   day.setAttribute('aria-pressed',String(day===button)))
+  showDay()
+ })
+ showDay()
+}
+function csvText(value){
+ let text=String(value??'')
+ if(/^\s*[=+@-]|^[\t\r\n]/.test(text))text="'"+text
+ return '"'+text.replaceAll('"','""')+'"'
+}
+exportCsv.onclick=()=>{
+ const headings='Date,Description,Account,Category,Type,Amount (SGD),Posting status,Review status'
+ const lines=visibleTransactions.map(row=>[
+  ...[row.date,row.r[2],row.r[1],row.cat,row.type].map(csvText),
+  (row.value/100).toFixed(2),csvText(row.r[7]),csvText(row.review?'Needs review':'Confirmed')
+ ].join(','))
+ const url=URL.createObjectURL(new Blob(['\ufeff'+[headings,...lines].join('\r\n')],{type:'text/csv;charset=utf-8'}))
+ const link=document.createElement('a')
+ link.href=url
+ link.download='spendwise-'+(month.value||'all-history')+'.csv'
+ link.click()
+ setTimeout(()=>URL.revokeObjectURL(url),30000)
 }
 const fields=entry.elements
 function extraFields(){
@@ -879,7 +1358,8 @@ function finishEntry(data,persisted){
  undoEdit.disabled=true
  resetFilters()
  load(data)
- choosePeriod('month',date.slice(0,7))
+ moneyPeriod=date.slice(0,7)
+ choosePeriod('month',moneyPeriod)
  page(0)
  filterChanged()
  notice.hidden=false
@@ -905,7 +1385,7 @@ entry.onsubmit=e=>{
  queueSave()
 }
 let accountKey,version,dirty=false,inFlight=false,blocked=false
-function report(message){syncText.textContent=message;persistence.textContent=message}
+function report(message){syncText.dataset.saved=String(message==='Saved to account'||message==='Updated from account');syncText.textContent=message;persistence.textContent=message}
 function cacheLedger(){
  try{localStorage.setItem(accountKey,JSON.stringify({version,data:originalData,dirty}));return true}catch{return false}
 }
@@ -940,6 +1420,8 @@ async function flush(){
 function displayLedger(data){
  historyStack=[];undoEdit.disabled=true
  load(data)
+ if(!plannerPage.hidden)renderPlanner(currentPlannerPage)
+ if(!library.hidden)renderReading()
  downloadCopy.hidden=false
 }
 async function openLedger(){
@@ -975,14 +1457,18 @@ downloadCopy.onclick=()=>{
 }
 window.addEventListener('online',flush)
 window.addEventListener('beforeunload',e=>{if(dirty||inFlight){e.preventDefault();e.returnValue=true}})
+function ledgerFormActive(){
+ return Boolean(document.activeElement?.closest('#libraryForm,#captureForm,.planner-inline,.planner-note-body'))||
+  modal.open||plannerModal.open||moneyDetail.open
+}
 async function refreshLedger(){
- if(!version||dirty||inFlight||libraryForm.contains(document.activeElement)||modal.open||document.hidden)return
+ if(!version||dirty||inFlight||ledgerFormActive()||document.hidden)return
  const current=version
  try{
  const response=await fetch('/ledger',{cache:'no-store'})
  if(!response.ok)return
  const next=await response.json()
- if(version!==current||dirty||inFlight||libraryForm.contains(document.activeElement)||modal.open||next.version===current||accountKey!=='spendwise:'+next.user)return
+ if(version!==current||dirty||inFlight||ledgerFormActive()||next.version===current||accountKey!=='spendwise:'+next.user)return
  version=next.version
  displayLedger(next.data);cacheLedger();report('Updated from account')
  }catch{}
@@ -1003,6 +1489,20 @@ const habitLabel=s=>habitFmt(s,{month:'short',day:'numeric'})
 const habitChecked=(h,d)=>Boolean(habitState?.checks[h.id]?.includes(d))
 const habitEl=(tag,text,cls)=>{const e=document.createElement(tag);if(text!==undefined)e.textContent=text;if(cls)e.className=cls;return e}
 const habitCurrentWeek=()=>habitMonday(habitToday())
+function renderHabitMonth(){
+ const end=habitShift(habitStart,6)
+ const dates=Array.from({length:30},(_,i)=>habitShift(end,i-29))
+ const active=habitState.habits.filter(habit=>!habit.archived)
+ const locked=habitBusy||Boolean(habitPending)||habitConflict
+ habitMonth.innerHTML='<h2>Habit history</h2><div class=planner-scroll><table class=habit-history><thead><tr><th>Habit</th>'+
+  dates.map(day=>'<th title="'+day+'">'+day.slice(-2)+'</th>').join('')+'</tr></thead><tbody>'+
+  active.map(habit=>'<tr><th scope=row>'+esc(habit.name)+'</th>'+dates.map(day=>'<td><button type=button data-habit="'+habit.id+'" data-day="'+day+'" aria-label="'+cleanAttr(habit.name+', '+day)+'" aria-pressed="'+habitChecked(habit,day)+'" '+(locked||day>habitToday()?'disabled':'')+'></button></td>').join('')+'</tr>').join('')+
+  '</tbody></table></div>'
+}
+habitMonth.onclick=event=>{
+ const cell=event.target.closest('button[data-habit]')
+ if(cell&&!cell.disabled)toggleHabit(habitState.habits.find(habit=>habit.id===cell.dataset.habit),cell.dataset.day)
+}
 function renderHabits(){
  const h=habitEls
  const dates=Array.from({length:7},(_,i)=>habitShift(habitStart,i)),today=habitToday()
@@ -1012,6 +1512,7 @@ function renderHabits(){
  h.Add.disabled=!habitState||locked
  if(!habitState)return
  h.Content.hidden=false
+ renderHabitMonth()
  const active=habitState.habits.filter(x=>!x.archived)
  const counts=active.map(x=>dates.filter(d=>habitChecked(x,d)).length)
  const planned=active.reduce((s,x)=>s+x.target,0)
@@ -1055,10 +1556,10 @@ function renderHabits(){
 }
 async function openHabits(){
  if(habitBusy||habitPending)return
- habitBusy=true;renderHabits();habitEls.Status.textContent='Opening your habits…'
+ habitBusy=true;renderHabits();refreshPlanHabits();habitEls.Status.textContent='Opening your habits…'
  try{const res=await fetch('/habits',{cache:'no-store'});if(!res.ok)throw Error();const next=await res.json();habitState=next.data;habitVersion=next.version;habitConflict=false;habitEls.Status.textContent='Saved to your account';habitEls.Retry.hidden=true}
  catch{habitEls.Status.textContent='Could not open your habits. Retry when online.';habitEls.Retry.hidden=false}
- finally{habitBusy=false;renderHabits()}
+ finally{habitBusy=false;renderHabits();refreshPlanHabits()}
 }
 async function mutateHabits(change){
  if(habitBusy||!habitState||habitPending||habitConflict)return
@@ -1067,7 +1568,7 @@ async function mutateHabits(change){
 }
 async function saveHabits(){
  if(habitBusy||!habitPending)return
- habitBusy=true;renderHabits();habitEls.Status.textContent='Saving…';habitEls.Retry.hidden=true
+ habitBusy=true;renderHabits();refreshPlanHabits();habitEls.Status.textContent='Saving…';habitEls.Retry.hidden=true
  try{
    const response=await fetch('/habits',{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({version:habitVersion,data:habitPending})})
    if(response.status===409){habitPending=null;habitConflict=true;habitEls.Status.textContent='Another device updated your habits. Reload and try again.';habitEls.Retry.hidden=false;return}
@@ -1075,7 +1576,7 @@ async function saveHabits(){
    habitVersion=(await response.json()).version;habitState=habitPending;habitPending=null
    habitEls.Status.textContent='Saved to your account'
  }catch{habitEls.Status.textContent='Habit change not saved. Retry when online.';habitEls.Retry.hidden=false}
- finally{habitBusy=false;renderHabits()}
+ finally{habitBusy=false;renderHabits();refreshPlanHabits()}
 }
 function toggleHabit(x,d){
  const checked=habitChecked(x,d)
@@ -1105,5 +1606,931 @@ window.addEventListener('online',()=>{if(habitPending)saveHabits()})
 window.addEventListener('focus',()=>{if(!habitEls.Section.hidden&&!habitEls.Modal.open&&!habitPending)openHabits()})
 window.addEventListener('beforeunload',e=>{if(habitPending){e.preventDefault();e.returnValue=true}})
 
+const plannerSpecs={
+ task:['Task','date:Day:date','time:Start time:time','end:End time:time','tag:Category','view:Show on:select:Week and schedule|Schedule only','note:Notes:textarea'],
+ routine:['Routine step','tag:Routine','cadence:Frequency:select:Daily|Weekly|Monthly','note:Notes:textarea'],
+ project:['Project','tag:Area','date:Deadline:date','target:Total steps:number','value:Steps done:number','next:Next step','note:Description:textarea','image:Cover photo:file'],
+ note:['Note','tag:Tags','note:Note:textarea'],
+ milestone:['Milestone','date:Date:date','tag:Area','note:Details:textarea'],
+ goal:['Goal','tag:Area','date:Deadline:date','target:Target:number','value:Starting progress:number','unit:Unit (for example SGD or books)','next:Next step','note:Description:textarea','image:Cover photo:file'],
+ bucket:['Bucket list item','tag:Category','date:Date:date','note:Description:textarea','image:Cover photo:file'],
+ challenge:['Challenge action','tag:Challenge','date:Day:date','note:Notes:textarea'],
+ workout:['Workout','tag:Type','date:Day:date','value:Minutes:number','note:Plan or notes:textarea'],
+ meal:['Meal','tag:Meal:select:Breakfast|Lunch|Dinner|Snack','date:Day:date','note:Notes:textarea'],
+ recipe:['Recipe','tag:Meal:select:Breakfast|Lunch|Dinner|Snack','value:Minutes:number','next:Ingredients (comma-separated)','note:Instructions:textarea','image:Cover photo:file'],
+ grocery:['Shopping item','tag:Category','note:Quantity or notes'],
+ reading:['Book','target:Total pages:number','value:Starting page:number','date:Started:date','next:Author','note:Notes:textarea','image:Cover photo:file'],
+ readlog:['Reading session','date:Day:date','value:Pages read:number','note:Quote or notes:textarea'],
+ practice:['Skill','next:What you are practising','note:Notes:textarea'],
+ course:['Course','target:Total modules:number','value:Modules done:number','next:Next module','note:Notes:textarea'],
+ trip:['Trip','date:Departure:date','until:Return:date','target:Budget (SGD):number','next:Accommodation','tag:Destination','note:Flight and booking details:textarea','image:Cover photo:file'],
+ tripcost:['Trip expense','value:Amount (SGD):number','date:Day:date','tag:Category'],
+ triptask:['Trip checklist item','tag:List:select:To do|Packing','note:Notes'],
+ chore:['Chore','date:Day:date','tag:Room','note:Notes'],
+ person:['Person','date:Birthday:date','tag:Relationship','next:Contact details','note:Notes:textarea'],
+ bill:['Bill','date:Due date:date','value:Amount (SGD):number','note:Notes'],
+ budget:['Category limit','value:Monthly limit (SGD):number'],
+ readinggoal:['Annual reading goal','value:Books per year:number'],
+ balance:['Balance','tag:Type:select:Savings|Debt','value:Balance (SGD):number','note:Notes'],
+ vision:['Vision board photo','tag:Life area','image:Photo:file','note:Notes'],
+ wheel:['Life area','value:Current rating (0–10):number','target:Importance (0–10):number','note:Notes'],
+ projectstep:['Project step','note:Notes:textarea'],
+ goalstep:['Goal step','note:Notes:textarea'],
+ itinerary:['Itinerary entry','date:Date:date','time:Time:time','tag:Place','note:Details:textarea'],
+ contactlog:['Contact note','date:Date:date','note:Notes:textarea'],
+ contribution:['Progress entry','date:Day:date','value:Progress added:number','note:Notes'],
+ priority:['Priority','date:Day:date','note:Notes'],
+}
+const pageTypes={
+ 8:'routine',9:'project',10:'note',13:'goal',14:'bucket',15:'challenge',16:'workout',17:'meal',
+ 18:'practice',19:'trip',20:'chore',21:'person'
+}
+let currentPlannerPage=6,plannerAnchor='',plannerMode='Week',plannerFilter='',plannerSelected='',plannerEditing
+let plannerDay='',plannerHabit='',tripMode='Days',bucketMode='All',readingScope='All'
+const plannerToday=()=>habitToday()
+const plannerDate=()=>plannerAnchor||plannerToday()
+const plannerAll=()=>originalData?.planner?.items||[]
+const plannerItems=type=>plannerAll().filter(item=>item.type===type)
+const plannerItem=id=>plannerAll().find(item=>item.id===id)
+const cleanAttr=value=>esc(value).replaceAll('"','&quot;').replaceAll("'",'&#39;')
+const pButton=(label,action,attrs='')=>'<button type=button data-action="'+cleanAttr(action)+'" '+attrs+'>'+esc(label)+'</button>'
+const pInline=(type,placeholder,date='',parent='',tag='')=>'<form class=planner-inline data-create="'+type+'" data-date="'+cleanAttr(date)+'" data-parent="'+cleanAttr(parent)+'" data-tag="'+cleanAttr(tag)+'"><input name=title maxlength=120 placeholder="'+cleanAttr(placeholder)+'" aria-label="'+cleanAttr(placeholder)+'" required><button class=planner-primary>Add</button><output></output></form>'
+const pAdd=(type,day='',parent='',label='')=>pButton(label||'+ '+plannerSpecs[type][0],'add:'+type+':'+day+':'+parent,'class=planner-primary')
+const pPanel=(title,content,kind='')=>'<section class="planner-panel '+kind+'"><h3>'+esc(title)+'</h3>'+content+'</section>'
+const pGrid=(...panels)=>'<div class=planner-grid>'+panels.join('')+'</div>'
+const pEmpty=label=>'<p><small>'+esc(label)+'</small></p>'
+const pChip=label=>label?'<span class=planner-chip>'+esc(label)+'</span>':''
+const pMetric=(title,value,extra='')=>pPanel(title,'<strong class=planner-metric>'+esc(value)+'</strong>'+extra)
+const pTitle=x=>pButton(x.name,'edit:'+x.id,'class="item-title'+(x.done?' done':'')+'"')
+const pDate=day=>day?habitFmt(day,{month:'short',day:'numeric'}):''
+const pWeekdays=['Mon','Tue','Wed','Thu','Fri','Sat','Sun']
+const pPhoto=item=>/^data:image\/(jpeg|png|webp);base64,[a-z0-9+/=]+$/i.test(item.image||'')?
+ '<img src="'+item.image+'" alt="">':''
+function plannerEntryBody(item,day=''){
+ const time=item.time?(item.time+(item.end?'–'+item.end:'')):''
+ const metadata=pChip(day)+pChip(time)+pChip(item.tag)
+ return '<div class=planner-entry-body>'+pTitle(item)+
+  (metadata?'<div class=planner-entry-meta>'+metadata+'</div>':'')+'</div>'
+}
+function plannerRow(item){
+ const canToggle=['task','routine','bucket','challenge','workout','grocery','triptask','chore','bill','priority','projectstep','goalstep'].includes(item.type)
+ const done=item.type==='routine'?routineDone(item):item.done
+ const drag=['task','meal','workout','chore'].includes(item.type)?' draggable=true data-task="'+item.id+'"':''
+ const checkbox=canToggle?'<input type=checkbox aria-label="Complete '+cleanAttr(item.name)+'" data-toggle="'+item.id+'" '+(done?'checked':'')+'>':''
+ return '<div class="planner-row planner-entry'+(done?' is-done':'')+'"'+drag+'>'+checkbox+plannerEntryBody(item)+'</div>'
+}
+const pRows=(items,empty='No items yet.')=>items.length?items.map(plannerRow).join(''):pEmpty(empty)
+const pAmount=value=>money(Math.round(Number(value||0)*100))
+const pProgress=(value,target)=>target>0?'<progress max="'+Number(target)+'" value="'+Math.min(Number(target),Math.max(0,Number(value||0)))+'"></progress>':''
+const pTotal=(items,key='value')=>items.reduce((sum,item)=>sum+Number(item[key]||0),0)
+const pRelated=(type,id)=>plannerItems(type).filter(x=>x.parent===id)
+const pPeriod=(day,cadence)=>cadence==='Monthly'?day.slice(0,7)+'-01':cadence==='Weekly'?habitMonday(day):day
+const routineDone=item=>(item.logs||[]).includes(pPeriod(plannerDate(),item.cadence))
+const pClassify=status=>pButton(status,'bucketmode:'+status,'aria-pressed="'+(bucketMode===status)+'"')
+const pStepList=(type,id,label)=>pRows(pRelated(type,id),'')+pInline(type,label,'',id)
+const pSelectedDay=()=>plannerDay||plannerDate()
+const pSelectDay=(label,day,action='day')=>pButton(label,action+':'+day,'class=planner-day-link aria-pressed="'+(pSelectedDay()===day)+'" aria-label="'+cleanAttr(dayLabel(day))+'"')
+function pCard(item,extra=''){
+ return '<article class=planner-card>'+pPhoto(item)+'<h3>'+pTitle(item)+'</h3>'+pChip(item.tag)+pChip(pDate(item.date))+
+  (item.note?'<p>'+esc(item.note)+'</p>':'')+extra+'</article>'
+}
+function pGallery(items,extra=()=>'',empty='Add an item to start this collection.'){
+ return items.length?pGrid(items.map(item=>pCard(item,extra(item))).join('')):pEmpty(empty)
+}
+function pFilters(items){
+ const tags=[...new Set(items.map(item=>item.tag).filter(Boolean))]
+ return '<div class=planner-toolbar>'+['',...tags].map(tag=>pButton(tag||'All','filter:'+tag,'aria-pressed="'+(tag===plannerFilter)+'"')).join('')+'</div>'
+}
+function pBar(values,action=''){
+ const maximum=Math.max(1,...values.map(x=>x[1]))
+ return '<div class=mini-bars>'+values.map(([label,value,key])=>{
+ const body='<span>'+esc(value)+'</span><i style="height:'+Math.round(value/maximum*57)+'px"></i>'+esc(label)
+ return '<div>'+(action?'<button type=button data-action="'+cleanAttr(action+':'+key)+'" aria-pressed="'+(pSelectedDay()===key)+'">'+body+'</button>':body)+'</div>'
+ }).join('')+'</div>'
+}
+function pWeek(){
+ const start=habitMonday(plannerDate())
+ return pWeekdays.map((_,index)=>habitShift(start,index))
+}
+function pDateNav(step=7){
+ return '<div class=planner-toolbar>'+pButton('‹','shift:-'+step,'aria-label="Previous period"')+
+ pChip(step===1?dayLabel(plannerDate()):pDate(pWeek()[0])+' – '+pDate(pWeek()[6]))+
+ pButton('›','shift:'+step,'aria-label="Next period"')+pButton('Today','today')+'</div>'
+}
+function pWeekly(type,rows=pItemsOnWeek(type)){
+ return '<div class=planner-week>'+pWeek().map((day,index)=>'<div data-plan-day="'+day+'"><section class=planner-panel>'+
+  pSelectDay(pWeekdays[index]+' '+day.slice(-2),day)+pRows(rows.filter(item=>item.date===day),'')+
+  pAdd(type,day,'','+ Add')+'</section></div>').join('')+'</div>'
+}
+function pItemsOnWeek(type){
+ const dates=pWeek()
+ return plannerItems(type).filter(item=>dates.includes(item.date))
+}
+const planColors={
+ work:'#d7dfeb',business:'#d7dfeb',routine:'#e6dbe7',health:'#e4e7d0',exercise:'#e4e7d0',
+ home:'#e9e1d3',meal:'#ebdfcd',personal:'#e9dfd7',money:'#e4e5cd',focus:'#d9e5de',job:'#e1ddd6'
+}
+function planColor(item){
+ const tag=String(item.tag||'').toLowerCase()
+ return Object.hasOwn(planColors,tag)?planColors[tag]:'#e6e1d7'
+}
+const planMinutes=time=>/^([01]\d|2[0-3]):[0-5]\d$/.test(time||'')?Number(time.slice(0,2))*60+Number(time.slice(3)):null
+const planTime=minute=>String(Math.floor(minute/60)).padStart(2,'0')+':'+String(minute%60).padStart(2,'0')
+const planDayTag=day=>'<div class=plan-day-head>'+
+ pButton(pWeekdays[(habitDate(day).getDay()+6)%7]+(day===plannerToday()?' ·':''),'day:'+day,'aria-label="'+cleanAttr(dayLabel(day))+'"')+
+ '<span>'+Number(day.slice(-2))+'</span></div>'
+function planToolbar(week){
+ const day=plannerDate()
+ const monthName=date=>habitFmt(date,{month:'long'})
+ const dayNumber=date=>Number(date.slice(-2))
+ const middle=plannerMode==='Day'?habitFmt(day,{weekday:'long'})+' '+dayNumber(day)+' '+monthName(day):
+  week[0].slice(0,7)===week[6].slice(0,7)?dayNumber(week[0])+' – '+dayNumber(week[6])+' '+monthName(week[6]):
+  dayNumber(week[0])+' '+monthName(week[0])+' – '+dayNumber(week[6])+' '+monthName(week[6])
+ const shift=plannerMode==='Day'?1:7
+ return '<div class=plan-toolbar><div class=plan-range>'+
+  pButton('‹','shift:-'+shift,'aria-label="Previous period"')+'<strong>'+esc(middle)+'</strong>'+
+  pButton('›','shift:'+shift,'aria-label="Next period"')+pButton('Today','today','class=plan-today')+'</div>'+
+  '<div class=plan-modes role=group aria-label="Plan view">'+['Week','Timeline','Day'].map(mode=>
+   pButton(mode,'mode:'+mode,'aria-pressed="'+(mode===plannerMode)+'"')).join('')+'</div></div>'
+}
+function planRow(item,{event=false,showTime=false,showTag=false,plain=false}={}){
+ const drag=item.type==='task'?' draggable=true data-task="'+cleanAttr(item.id)+'"':''
+ const title=(showTime&&item.time?'<span class=plan-row-time>'+esc(item.time)+'</span>':'')+
+  '<span class=plan-row-name>'+esc(item.name)+'</span>'+(showTag&&item.tag?'<span class=plan-row-tag>'+esc(item.tag)+'</span>':'')
+ return '<div class="plan-row'+(event||plain?' event':'')+(item.done?' is-done':'')+'"'+drag+
+  (event||plain?' style="--event-color:'+planColor(item)+'"':'')+'>'+
+  (event||plain?'':'<input type=checkbox data-toggle="'+cleanAttr(item.id)+'" aria-label="Complete '+cleanAttr(item.name)+'" '+(item.done?'checked':'')+'>')+
+  '<button type=button data-action="edit:'+cleanAttr(item.id)+'" aria-label="'+cleanAttr(item.name)+'">'+title+'</button></div>'
+}
+function planAdd(type,date,label,attrs=''){
+ return pButton(label,'add:'+type+':'+date+':','class=plan-add '+attrs)
+}
+function planWeek(dates,tasks){
+ return '<div class="planner-week plan-week">'+dates.map(day=>{
+  const entries=tasks.filter(item=>item.date===day)
+  const timed=entries.filter(item=>planMinutes(item.time)!==null).sort((a,b)=>a.time.localeCompare(b.time))
+  return '<section class=plan-day-column data-plan-day="'+day+'">'+planDayTag(day)+
+   timed.map(item=>planRow(item,{event:true,showTime:true})).join('')+
+   entries.filter(item=>planMinutes(item.time)===null).map(item=>planRow(item)).join('')+
+   planAdd('task',day,'+ Add','aria-label="Add task on '+day+'"')+'</section>'
+ }).join('')+'</div>'
+}
+function planPanel(title,content,extra=''){
+ return '<section class="plan-panel '+extra+'"><h3>'+esc(title)+'</h3>'+content+'</section>'
+}
+function planPriorities(day){
+ const priorities=plannerItems('priority').filter(item=>item.date===day)
+ const empty=Array.from({length:Math.max(0,3-priorities.length)},()=>
+  '<div class=plan-row><span class=plan-priority-dot aria-hidden=true></span>'+
+  pButton('Add a priority','add:priority:'+day+':','class=plan-priority-empty')+'</div>').join('')
+ return planPanel('Top priorities',priorities.map(item=>planRow(item)).join('')+empty+
+  (priorities.length>=3?planAdd('priority',day,'+ Add priority'):''))
+}
+function planHabitBody(dates){
+ if(!habitState)return pButton(habitBusy?'Loading habits…':'Load habits','plan-load-habits',habitBusy?'disabled':'')
+ const habits=habitState.habits.filter(item=>!item.archived)
+ if(!habits.length)return pButton('Add habits','page:4')
+ const locked=habitBusy||habitPending||habitConflict
+ const status=habitConflict?'Reload habits':habitPending&&!habitBusy?'Retry saving habits':''
+ return '<div class=plan-habits-overflow><table class=plan-habit-table><thead><tr><th scope=col><span class=sr-only>Habit</span></th>'+
+  dates.map(day=>'<th scope=col>'+pWeekdays[(habitDate(day).getDay()+6)%7][0]+'</th>').join('')+
+  '</tr></thead><tbody>'+habits.map(habit=>'<tr><th scope=row>'+esc(habit.name)+'</th>'+
+  dates.map(day=>'<td>'+pButton('','plan-habit:'+habit.id+':'+day,
+   'aria-label="'+cleanAttr(habit.name+', '+dayLabel(day))+'" aria-pressed="'+habitChecked(habit,day)+'" '+(locked||day>plannerToday()?'disabled':''))+'</td>').join('')+
+  '</tr>').join('')+'</tbody></table></div>'+(status?pButton(status,habitConflict?'plan-load-habits':'plan-save-habits'):'')
+}
+function refreshPlanHabits(){
+ const node=document.getElementById('planHabitBody')
+ if(activePage===7&&node)node.innerHTML=planHabitBody(plannerMode==='Day'?[plannerDate()]:pWeek())
+}
+function planEventLanes(events){
+ const active=[]
+ let cluster=[],clusterEnd=-1
+ for(const event of events){
+  if(event.start>=clusterEnd){
+   const count=active.length
+   for(const member of cluster)member.lanes=count
+   active.length=0
+   cluster=[]
+   clusterEnd=event.end
+  }
+  const free=active.findIndex(end=>end<=event.start)
+  event.lane=free===-1?active.length:free
+  active[event.lane]=event.end
+  cluster.push(event)
+  clusterEnd=Math.max(clusterEnd,event.end)
+ }
+ for(const member of cluster)member.lanes=active.length
+ return events
+}
+function planTimeline(dates,tasks){
+ const dayMode=dates.length===1
+ const scheduled=tasks.filter(item=>dates.includes(item.date)&&planMinutes(item.time)!==null).map(item=>{
+  const start=planMinutes(item.time)
+  const finish=planMinutes(item.end)
+  return {item,start,end:finish>start?finish:Math.min(start+30,1440)}
+ })
+ const firstHour=Math.min(6,...scheduled.map(event=>Math.floor(event.start/60)))
+ const lastHour=Math.max(22,...scheduled.map(event=>Math.ceil(event.end/60)))
+ const hours=Array.from({length:lastHour-firstHour},(_,i)=>firstHour+i)
+ const hourHeight=34
+ const offset=minutes=>(minutes-firstHour*60)/60*hourHeight
+ const now=new Date()
+ const minute=now.getHours()*60+now.getMinutes()
+ const allDay=tasks.filter(item=>dates.includes(item.date)&&planMinutes(item.time)===null)
+ const header=dayMode?'':'<div></div>'+dates.map(day=>'<div class=plan-timeline-head>'+planDayTag(day)+'</div>').join('')
+ const allDayRow=(!dayMode?'<div class=plan-all-label>All day</div>'+dates.map(day=>
+  '<div class=plan-all-day data-plan-day="'+day+'" data-slot="">'+allDay.filter(item=>item.date===day).map(item=>planRow(item,{plain:true})).join('')+
+  planAdd('task',day,'+ Add','aria-label="Add all-day task on '+day+'"')+'</div>').join(''):'')
+ return '<div class=plan-calendar-scroll><div class="plan-calendar'+(dayMode?' single':'')+'" style="--plan-days:'+dates.length+';--plan-hours:'+hours.length+';--plan-hour:'+hourHeight+'px">'+header+allDayRow+
+  '<div class=plan-hours>'+hours.map((hour,index)=>'<span class=plan-hour-label style="--plan-index:'+index+'">'+planTime(hour*60)+'</span>').join('')+'</div>'+
+  dates.map(day=>{
+   const daily=planEventLanes(scheduled.filter(event=>event.item.date===day).sort((a,b)=>a.start-b.start||b.end-a.end))
+   return '<div class=plan-time-column data-plan-day="'+day+'" data-plan-start="'+firstHour*60+'">'+hours.map(hour=>{
+    const time=planTime(hour*60)
+    return pButton('+','slot:'+day+':'+time,'class=plan-slot data-plan-day="'+day+'" data-slot="'+time+'" aria-label="Add task at '+time+' on '+day+'"')
+   }).join('')+daily.map(({item,start,end,lane,lanes})=>{
+    const endLabel=item.end?'–'+item.end:''
+    const compact=end-start<=45
+    const style='--event-top:'+offset(start)+'px;--event-height:'+Math.max(12,offset(end)-offset(start)-1)+
+     'px;--event-left:'+lane/lanes*100+'%;--event-width:calc('+100/lanes+'% - 2px);--event-color:'+planColor(item)
+    return '<button type=button class="plan-event'+(item.done?' done':'')+'" data-action="edit:'+cleanAttr(item.id)+'" draggable=true data-task="'+cleanAttr(item.id)+'" style="'+style+
+     '" title="'+cleanAttr(item.name+' · '+item.time+endLabel)+'" aria-label="'+cleanAttr(item.name+' · '+item.time+endLabel)+'">'+
+     (compact?'<span class=plan-event-name>'+ (dayMode?esc(item.time)+' · ':'')+esc(item.name)+(dayMode?'':' · '+esc(item.time))+'</span>':
+      (dayMode?'<span class=plan-event-time>'+esc(item.time+endLabel)+'</span>':'')+
+      '<span class=plan-event-name>'+esc(item.name)+'</span>'+
+      (dayMode?'':'<span class=plan-event-time>'+esc(item.time+endLabel)+'</span>'))+'</button>'
+   }).join('')+(day===plannerToday()&&minute>=firstHour*60&&minute<lastHour*60?'<span class=plan-now style="top:'+offset(minute)+'px"></span>':'')+'</div>'
+  }).join('')+'</div></div>'
+}
+function planView(week){
+ const day=plannerDate()
+ const tasks=plannerItems('task')
+ const checklist=tasks.filter(item=>item.view!=='Schedule only'||planMinutes(item.time)===null)
+ const habits=planPanel('Habits','<div id=planHabitBody>'+planHabitBody(plannerMode==='Day'?[day]:week)+'</div>','plan-habit-panel')
+ const unscheduled=tasks.filter(item=>!item.date&&!item.done)
+ const inbox='<details class="plan-panel plan-unscheduled"><summary>Unscheduled'+(unscheduled.length?' · '+unscheduled.length:'')+'</summary>'+
+  unscheduled.map(item=>planRow(item,{showTag:true})).join('')+planAdd('task','','+ Add a task')+'</details>'
+ let layout
+ if(plannerMode==='Timeline')layout=planTimeline(week,tasks)
+ else if(plannerMode==='Day')layout='<div class=plan-day-layout>'+
+  planPanel('The day’s schedule',planTimeline([day],tasks))+
+  '<div class=plan-day-details>'+planPriorities(day)+
+  planPanel('Tasks',checklist.filter(item=>item.date===day).map(item=>planRow(item,{showTag:true})).join('')+planAdd('task',day,'+ Add'))+'</div>'+
+  habits+'</div>'
+ else layout=planWeek(week,checklist)+'<div class=plan-support>'+planPriorities(day)+habits+'</div>'
+ return planToolbar(week)+layout+inbox
+}
+function pMonth(month,items,action=''){
+ const first=new Date(month+'-01T12:00:00'),last=new Date(first)
+ last.setMonth(last.getMonth()+1,0)
+ return '<div class=planner-scroll><div class=planner-calendar>'+pWeekdays.map(x=>'<strong>'+x+'</strong>').join('')+
+ '<span></span>'.repeat((first.getDay()+6)%7)+Array.from({length:last.getDate()},(_,i)=>{
+ const day=month+'-'+String(i+1).padStart(2,'0')
+ return '<div>'+(action?pSelectDay(String(i+1),day,action):'<small>'+(i+1)+'</small>')+items.filter(item=>item.date===day).map(plannerRow).join('')+'</div>'
+ }).join('')+'</div></div>'
+}
+function pHeat(days,end=plannerDate(),count=364){
+ const checked=new Set(days)
+ return '<div class=heat-grid aria-label="Check-in history">'+Array.from({length:count},(_,index)=>{
+ const day=habitShift(end,index-count+1)
+ return '<span title="'+day+(checked.has(day)?' · Done':'')+'" data-hit="'+checked.has(day)+'"></span>'
+ }).join('')+'</div>'
+}
+function pVision(){
+ const images=plannerItems('vision')
+ return pPanel('Vision board','<div class=vision-board>'+images.map(item=>'<div class=vision-tile><button type=button data-action="edit:'+cleanAttr(item.id)+'">'+pPhoto(item)+esc(item.name)+'</button></div>').join('')+'</div>'+pAdd('vision'))
+}
+const pBookPage=book=>book.finished&&book.target?Number(book.target):Math.min(book.target||Infinity,Number(book.value||0)+pTotal(pRelated('readlog',book.id)))
+function pReadingMonthNav(){
+ return '<div class=planner-toolbar>'+pButton('‹','reading-month:-1','aria-label="Previous reading month"')+
+ pChip(moneyMonthLabel(plannerDate().slice(0,7)))+pButton('›','reading-month:1','aria-label="Next reading month"')+'</div>'
+}
+function pReadingBody(){
+ const books=plannerItems('reading')
+ const selected=books.find(book=>book.id===plannerSelected)||books.find(book=>!book.finished)||books[0]
+ const sessions=selected?pRelated('readlog',selected.id):[]
+ const year=plannerToday().slice(0,4)
+ const finished=books.filter(book=>book.target>0&&pBookPage(book)>=book.target&&
+  (book.finished?.startsWith(year)||pRelated('readlog',book.id).some(log=>log.date?.startsWith(year)))).length
+ const readingGoal=plannerItems('readinggoal')[0]
+ const annualTarget=Number(readingGoal?.value||0)
+ return pGrid(pPanel('Reading now',selected?pPhoto(selected)+pTitle(selected)+pChip(selected.next)+
+   '<strong class=planner-metric>'+pBookPage(selected)+' / '+Number(selected.target||0)+' pages</strong>'+
+   pProgress(pBookPage(selected),selected.target)+pAdd('readlog',plannerToday(),selected.id,'+ Log pages or quote')+
+   pRows(sessions.slice(-5)):pEmpty('Add a book to track your reading.'),'planner-hero')+
+   pPanel('Reading days',pReadingMonthNav()+pMonth(plannerDate().slice(0,7),plannerItems('readlog'),'reading-day')+
+   '<div class=planner-agenda>'+pRows(plannerItems('readlog').filter(log=>log.date===pSelectedDay()),'No reading logged for this day.')+
+   (selected?pAdd('readlog',pSelectedDay(),selected.id,'+ Log for '+pDate(pSelectedDay())):'')+'</div>')+pMetric('Books finished this year',annualTarget?finished+' / '+annualTarget:String(finished),
+   pProgress(finished,annualTarget)+(readingGoal?pButton('Edit annual goal','edit:'+readingGoal.id):pAdd('readinggoal','','','+ Set annual goal'))+
+   pBar(Array.from({length:14},(_,index)=>{const day=habitShift(plannerToday(),index-13);return [day.slice(-2),pTotal(sessions.filter(session=>session.date===day))]}))))+
+   pAdd('reading')+'<div class=planner-toolbar>'+['All','In progress','Finished'].map(scope=>
+    pButton(scope,'readscope:'+scope,'aria-pressed="'+(scope===readingScope)+'"')).join('')+'</div>'+
+   pGallery(books.filter(book=>readingScope==='All'||Boolean(book.finished)===(readingScope==='Finished')),
+    book=>pProgress(pBookPage(book),book.target)+pButton('Reading now','select:'+book.id)+
+    pButton(book.finished?'Reopen book':'Finished it','finishbook:'+book.id))
+}
+function renderReading(){
+ readingPlanner.innerHTML=originalData?'<h2>Reading tracker</h2>'+pReadingBody():''
+}
+editBudget.onclick=()=>{
+ const selected=categoryFilter.value||Object.keys(limits)[0]||''
+ plannerEdit('budget',{}, {name:selected,value:(limits[selected]||0)/100})
+}
+const moneyMonthLabel=period=>new Intl.DateTimeFormat('en-SG',{month:'long',year:'numeric'}).format(new Date(period+'-01T12:00'))
+function moneyMonthAt(year,number){
+ const normalized=year*12+number-1
+ const selectedYear=Math.floor(normalized/12)
+ if(selectedYear<1900||selectedYear>9999)return ''
+ return selectedYear+'-'+String((normalized%12)+1).padStart(2,'0')
+}
+function setMoneyMonth(period){
+ if(!originalData||!/^(19\d{2}|[2-9]\d{3})-(0[1-9]|1[0-2])$/.test(period))return
+ moneyPeriod=period
+ choosePeriod('month',period)
+ filterChanged()
+}
+function moneyCard(title,body,extra=''){
+ return '<section class="money-card '+extra+'"><h2>'+esc(title)+'</h2>'+body+'</section>'
+}
+function moneyStat(label,amount,action='',attributes=''){
+ const body='<b>'+money(amount)+'</b><small>'+esc(label)+'</small>'
+ return action?'<button type=button data-action="'+action+'" '+attributes+'>'+body+'</button>':'<span>'+body+'</span>'
+}
+let moneyTrendEnd=''
+const chartDollars=new Intl.NumberFormat('en-SG',{maximumFractionDigits:0,notation:'compact'})
+function moneyTrend(period){
+ const [year,number]=(moneyTrendEnd||period).split('-').map(Number)
+ if(!moneyTrendEnd||period>moneyTrendEnd||period<moneyMonthAt(year,number-5))moneyTrendEnd=period
+ const [endYear,endNumber]=moneyTrendEnd.split('-').map(Number)
+ const recent=Array.from({length:6},(_,index)=>moneyMonthAt(endYear,endNumber+index-5)).filter(Boolean)
+ const totals=new Map(recent.map(value=>[value,0]))
+ for(const row of rows){
+  const start=row.date.slice(0,7)
+  if(row.type==='Expense'&&row.r[7]==='Posted'&&totals.has(start))totals.set(start,totals.get(start)-row.value)
+ }
+ const high=Math.max(1,...totals.values())
+ const bars=recent.map(value=>{
+  const total=totals.get(value)
+  const active=value===period
+  return '<button type=button data-action="money-month:'+value+'" aria-pressed="'+active+'" aria-label="'+moneyMonthLabel(value)+', '+money(total)+' spent"><span class=money-bar><i style="height:'+
+   Math.max(2,Math.round(total/high*90))+'px"></i></span><small>'+chartDollars.format(total/100)+'</small><span>'+months[Number(value.slice(5))-1]+'</span></button>'
+ }).join('')
+ return '<section class=money-chart><h3>Spent each month (SGD)</h3><div class=money-monthly>'+bars+'</div></section>'
+}
+function openMoneyTransactions(kind,category=''){
+ if(moneyDetail.open)moneyDetail.close()
+ page(1)
+ filter=kind
+ categoryFilter.value=category||''
+ if(calendarOpen)setLedgerView(false)
+ else filterChanged()
+}
+function openMoneyCategory(category){
+ moneyCategory=category
+ const total=rows.reduce((sum,row)=>sum+(row.type==='Expense'&&row.r[7]==='Posted'&&row.date.startsWith(month.value)&&row.cat===category?-row.value:0),0)
+ const cap=limits[category]||0
+ moneyDetailTitle.textContent=category
+ moneyDetailBody.innerHTML='<p class=money-description>'+moneyMonthLabel(month.value)+'</p>'+
+  '<div class=money-stats>'+moneyStat('Spent so far',total)+(cap?moneyStat('Monthly limit',cap)+moneyStat(total>cap?'Over budget':'Left in budget',Math.abs(cap-total)):'')+'</div>'+
+  '<div class=planner-actions>'+pButton('See transactions','money-category-entries')+pButton(cap?'Edit monthly limit':'Set monthly limit','money-limit')+'</div>'
+ moneyDetail.showModal()
+}
+closeMoneyDetail.onclick=()=>moneyDetail.close()
+moneyDetail.addEventListener('close',()=>{moneyCategory=null})
+moneySnapshot.addEventListener('change',event=>{
+ if(event.target.id==='moneyMonthPicker')setMoneyMonth(event.target.value)
+})
+function renderMoney(income,spent,groups){
+ if(activePage!==0||month.value.length!==7)return
+ const period=month.value
+ const [year,number]=period.split('-').map(Number)
+ const bills=plannerItems('bill').filter(item=>item.date?.startsWith(period)).sort((a,b)=>Number(Boolean(a.done))-Number(Boolean(b.done))||a.date.localeCompare(b.date))
+ const outstanding=bills.filter(item=>!item.done)
+ const due=Math.round(pTotal(outstanding)*100)
+ const left=income-spent-due
+ const remaining=period===plannerToday().slice(0,7)?new Date(year,number,0).getDate()-Number(plannerToday().slice(-2))+1:0
+ const used=income>0?Math.round(Math.max(0,Math.min(1,(spent+due)/income))*50):spent+due>0?50:0
+ const meter='<div class=money-gauge role=img aria-label="'+money(spent+due)+' spent or committed out of '+money(income)+'">'+Array.from({length:50},(_,index)=>'<span class="'+(index<used?(left<0?'over':'used'):'')+'"></span>').join('')+'</div>'
+ const planned=[...groups].sort(([nameA,valueA],[nameB,valueB])=>Number((limits[nameB]||0)>0)-Number((limits[nameA]||0)>0)||valueB-valueA||nameA.localeCompare(nameB))
+ const over=planned.filter(([category,value])=>limits[category]>0&&value>limits[category])
+ const budget=planned.map(([category,value])=>{
+  const cap=limits[category]||0
+  const exceeded=cap>0&&value>cap
+  const ratio=cap>0?Math.max(0,Math.min(100,value/cap*100)):0
+  const label=cap>0?money(Math.abs(cap-value))+(exceeded?' over':' left'):value?money(value)+' spent':'Set a limit'
+  return '<button type=button class=money-category data-action=money-category data-category="'+cleanAttr(category)+'" data-over="'+exceeded+'"><span class=line><b>'+esc(category)+'</b><small class="'+(cap?'':'money-unset')+'">'+label+'</small></span><span class=money-meter aria-hidden=true><i style="width:'+ratio+'%"></i></span></button>'
+ }).join('')
+ const balance=type=>{
+  const items=plannerItems('balance').filter(item=>item.tag===type)
+  return moneyCard(type,'<strong>'+pAmount(pTotal(items))+'</strong>'+pRows(items,'')+pAdd('balance','',type,'+ '+type+' balance'))
+ }
+ const currency=money(income)
+ moneySnapshot.innerHTML=
+  '<nav class=money-period aria-label="Money month">'+pButton('‹','money-shift:-1','aria-label="Previous budget month"')+
+  '<input id=moneyMonthPicker type=month aria-label="Budget month" min=1900-01 max=9999-12 value="'+period+'">'+
+  pButton('›','money-shift:1','aria-label="Next budget month"')+'</nav>'+
+  '<div class=money-layout><section class="money-card money-headline"><div><h2>Left to spend</h2><strong>'+money(left)+'</strong><small>of the '+currency+' that came in this month</small>'+
+  '<div class=money-stats>'+moneyStat('Spent so far',spent,'money-spending')+moneyStat('Bills still to pay',due,'money-bills','aria-controls=moneyBills')+'</div>'+
+  meter+(remaining?'<div class=money-gauge-foot><small>'+remaining+' '+(remaining===1?'day':'days')+' to go</small><small>Safe to spend today · '+money(Math.max(0,Math.floor(left/remaining)))+'</small></div>':'')+
+  pButton('See my spending →','money-spending','class=money-link')+'</div>'+moneyTrend(period)+'</section>'+
+  moneyCard('Money in','<strong>'+currency+'</strong>'+pButton('See income','money-income')+
+   '<details id=moneyBills '+(moneyBillsOpen?'open':'')+'><summary>Bills still to pay</summary>'+pRows(bills,'No bills this month.')+pAdd('bill',period+'-01')+'</details>')+'</div>'+
+  '<section class="money-card money-budget"><div class=money-budget-head><h2>Budget</h2>'+pButton('Manage limits','page:2')+'</div>'+
+  '<div class=money-budget-grid>'+budget+'</div>'+
+  (over.length?'<p class=money-warning>'+over.map(([category,value])=>esc(category)+' is '+money(value-limits[category])+' over').join(' · ')+'</p>':'')+
+  (planned.length?'':pEmpty('Add a limit to start your monthly budget.'))+'</section>'+
+  '<div class=money-balances>'+balance('Savings')+balance('Debt')+'</div>'
+ const details=document.getElementById('moneyBills')
+ details.ontoggle=()=>{moneyBillsOpen=details.open}
+}
+let moneyBillsOpen=false
+moneySnapshot.addEventListener('click',event=>{
+ if(!event.target.closest('[data-action=money-bills]'))return
+ const details=document.getElementById('moneyBills')
+ details.open=!details.open
+ if(details.open)details.querySelector('summary').focus()
+})
+function pPantry(recipes,meals){
+ const needed=recipes.filter(recipe=>meals.some(meal=>meal.recipeId?meal.recipeId===recipe.id:meal.name===recipe.name)).flatMap(recipe=>
+  (recipe.next||'').split(',').map(ingredient=>ingredient.trim()).filter(Boolean))
+ const existing=new Set(plannerItems('grocery').map(item=>item.name.toLowerCase()))
+ const pantry=new Set((originalData.planner?.pantry||[]).map(name=>name.toLowerCase()))
+ const missing=[...new Set(needed)].filter(ingredient=>!existing.has(ingredient.toLowerCase())&&!pantry.has(ingredient.toLowerCase()))
+ return missing.length?missing.map(ingredient=>'<div class=planner-row><span>'+esc(ingredient)+'</span>'+
+  pButton('Have it','pantry:'+ingredient)+pButton('Add to list','grocery:'+ingredient)+'</div>').join(''):pEmpty('No ingredients to check for today’s planned recipes.')
+}
+function renderPlanner(pageNumber){
+ currentPlannerPage=pageNumber
+ if(!originalData){plannerContent.innerHTML=pEmpty('Opening your workspace…');return}
+ const type=pageTypes[pageNumber],items=type?plannerItems(type):[]
+ const filtered=plannerFilter?items.filter(item=>item.tag===plannerFilter):items
+ const today=plannerDate(),week=pWeek(),itemsToday=typeName=>plannerItems(typeName).filter(item=>item.date===today)
+ const selected=filtered.find(item=>item.id===plannerSelected)||filtered[0]
+ let html=''
+ if(pageNumber===6){
+  html=pVision()+pDateNav(1)+pGrid(
+   pPanel(dayLabel(today),pRows(itemsToday('task'))+pInline('task','Add a task',today)+pRows(itemsToday('priority'))),
+   pPanel('This week',pButton('Open plan','page:7')+pRows(pItemsOnWeek('task').slice(0,6))),
+   pPanel('Goals',pRows(plannerItems('goal').slice(0,5))+pButton('Open goals','page:13')),
+   pPanel('Money',pButton('Open budget dashboard','page:0')))
+ }
+ if(pageNumber===7)html=planView(week)
+ if(pageNumber===8){
+  const byCadence=['Daily','Weekly','Monthly']
+  const logged=week.map((day,index)=>[pWeekdays[index],items.filter(item=>item.logs?.includes(pPeriod(day,item.cadence))).length,day])
+  html=pDateNav(1)+pAdd(type)+pGrid(byCadence.map(cadence=>pPanel('Every '+({Daily:'day',Weekly:'week',Monthly:'month'})[cadence],
+   pRows(items.filter(item=>item.cadence===cadence)))).join(''))+pPanel('This week',pBar(logged,'day'))
+ }
+ if(pageNumber===9){
+  html=pAdd(type)+pFilters(items)+pGallery(filtered,item=>{
+   const steps=pRelated('projectstep',item.id)
+   const planned=Number(item.target||0)+steps.length
+   const done=Number(item.value||0)+steps.filter(step=>step.done).length
+   return pChip(planned>0&&done>=planned?'Finished':done?'In progress':'Not started')+pProgress(done,planned)+
+    '<small class=planner-step-count>'+done+' of '+planned+' steps done</small>'+
+    (item.next?'<p>Next step · '+esc(item.next)+'</p>':'')+pStepList('projectstep',item.id,'Add a project step')
+  })
+ }
+ if(pageNumber===10){
+  const notes=filtered.filter(item=>[item.name,item.note,item.tag].some(value=>String(value||'').toLowerCase().includes(plannerQuery.toLowerCase())))
+   .sort((a,b)=>Number(Boolean(b.pinned))-Number(Boolean(a.pinned)))
+  const note=notes.find(item=>item.id===plannerSelected)||notes[0]
+  html=pAdd(type)+pFilters(items)+' <input id=plannerNoteSearch type=search aria-label="Search notes" placeholder="Search notes" value="'+cleanAttr(plannerQuery)+'">'+
+   '<div class=planner-columns>'+pPanel('Notes',notes.map(item=>pButton((item.pinned?'★ ':'')+item.name,'select:'+item.id)).join('')||pEmpty('No matching notes.'))+
+   (note?pPanel(note.name,pChip(note.tag)+'<form class=planner-note-body data-note="'+cleanAttr(note.id)+'"><textarea name=body maxlength=4000 aria-label="Note text">'+esc(note.note||'')+'</textarea><button class=planner-primary>Save note</button></form>'+
+    pButton('Edit details','edit:'+note.id)+pButton(note.pinned?'Unpin':'Pin','pin:'+note.id)):pPanel('Note',pEmpty('Choose or add a note.')))+'</div>'
+ }
+ if(pageNumber===11){
+  const previous=week.map(day=>habitShift(day,-7))
+  const last=plannerItems('task').filter(item=>previous.includes(item.date))
+  html=pDateNav()+pGrid(pPanel('Your reset',pRows(plannerItems('routine').filter(item=>item.cadence==='Weekly'))+pAdd('routine')),
+   pPanel('Empty your head',pRows(plannerItems('note').slice(-5))+pInline('note','Capture a thought')),
+   pMetric('Last week',last.filter(item=>item.done).length+' of '+last.length+' tasks done',
+    last.filter(item=>!item.done).map(item=>plannerRow(item)+'<form class=planner-inline data-move="'+cleanAttr(item.id)+'"><input type=date name=day aria-label="Pick a day for '+cleanAttr(item.name)+'" required value="'+today+'"><button>Reschedule</button></form>'+pButton('Let go','archive:'+item.id)).join('')),
+   pPanel('This week',pRows(pItemsOnWeek('priority'))+pAdd('priority',today)),pPanel('Habits',pButton('Review check-ins','page:4')))
+ }
+ if(pageNumber===12){
+  const year=today.slice(0,4)
+  html='<div class=planner-toolbar>'+pButton('‹','year:-1','aria-label="Previous year"')+pChip(year)+pButton('›','year:1','aria-label="Next year"')+pAdd('milestone',today)+'</div>'+
+   '<div class=planner-months>'+months.map((label,index)=>pPanel(label,pRows(plannerItems('milestone').filter(item=>item.date?.startsWith(year+'-'+String(index+1).padStart(2,'0'))),'')+
+    pAdd('milestone',year+'-'+String(index+1).padStart(2,'0')+'-01','','+ Milestone'))).join('')+'</div>'+
+   pPanel('Habit history',habitState?'<div class=planner-heat-controls>'+pButton('All habits','habit-history:',
+    'aria-pressed="'+!plannerHabit+'"')+habitState.habits.filter(habit=>!habit.archived).map(habit=>
+    pButton(habit.name,'habit-history:'+habit.id,'aria-pressed="'+(plannerHabit===habit.id)+'"')).join('')+'</div>'+
+    pHeat(plannerHabit?habitState.checks[plannerHabit]||[]:Object.values(habitState.checks).flat(),year+'-12-31',365):
+    pButton('Load habit history','loadhabits'))+
+   pPanel('Life wheel',pLifeWheel()+pAdd('wheel'))+pVision()
+ }
+ if(pageNumber===13){
+  const increments=selected?pRelated('contribution',selected.id):[]
+  const value=selected?Number(selected.value||0)+pTotal(increments):0
+  html=pAdd(type)+'<div class=planner-toolbar>'+items.map(item=>pButton(item.name,'select:'+item.id,'aria-pressed="'+(item===selected)+'"')).join('')+'</div>'+
+   (selected?pGrid(pPanel(selected.name,pPhoto(selected)+'<strong class=planner-metric>'+value+' / '+Number(selected.target||0)+' '+esc(selected.unit||'')+'</strong>'+
+    pProgress(value,selected.target)+pChip(pDate(selected.date))+'<p>'+esc(selected.next||'')+'</p>'+
+    pButton('Open goal','edit:'+selected.id)+pAdd('contribution',today,selected.id,'+ Progress')+
+    pStepList('goalstep',selected.id,'Add a next step')),
+    pPanel('Each month',pBar(months.map((name,index)=>[name,pTotal(increments.filter(item=>item.date?.slice(0,7)===today.slice(0,4)+'-'+String(index+1).padStart(2,'0')))]))+pRows(increments.slice(-4)))):'')+
+   pGallery(items,item=>pProgress(Number(item.value||0)+pTotal(pRelated('contribution',item.id)),item.target)+pRows([item]))
+ }
+ if(pageNumber===14)html=pAdd(type)+pFilters(items)+'<div class=planner-toolbar>'+['All','To do','Done'].map(pClassify).join('')+'</div>'+
+  pGallery(filtered.filter(item=>bucketMode==='All'||Boolean(item.done)===(bucketMode==='Done')),item=>
+   pChip(item.done?(item.finished?'Done '+pDate(item.finished):'Done'):'')+pRows([item]))
+ if(pageNumber===15||pageNumber===16){
+  const isWorkout=pageNumber===16
+  const weekly=filtered.filter(item=>week.includes(item.date)&&item.done)
+  html=pDateNav()+pAdd(type,today)+pFilters(items)+pGrid(
+   pPanel(dayLabel(pSelectedDay()),pRows(filtered.filter(item=>item.date===pSelectedDay()))+
+    pInline(type,isWorkout?'Add a workout':'Add a challenge action',pSelectedDay(),'',plannerFilter)),
+   pPanel(isWorkout?'Minutes moved':'Daily actions completed',pBar(week.map((day,index)=>[pWeekdays[index],
+    isWorkout?pTotal(weekly.filter(item=>item.date===day)):weekly.filter(item=>item.date===day).length,day]),'day')),
+   pMetric('This week',weekly.length+' done'))+
+   (isWorkout?pWeekly(type,filtered):pMonth(today.slice(0,7),filtered,'day'))
+ }
+ if(pageNumber===17){
+  const recipe=plannerItems('recipe')
+  const meals=items.filter(item=>item.date===pSelectedDay())
+  html=pDateNav()+pAdd('meal',today)+' '+pAdd('recipe')+
+   '<div class=planner-scroll><table class=planner-table><thead><tr><th>Meals</th>'+week.map((day,index)=>'<th>'+pSelectDay(pWeekdays[index]+' '+day.slice(-2),day)+'</th>').join('')+
+   '</tr></thead><tbody>'+['Breakfast','Lunch','Dinner','Snack'].map(tag=>'<tr><th>'+tag+'</th>'+week.map(day=>
+   '<td data-plan-day="'+day+'" data-meal="'+tag+'">'+items.filter(item=>item.date===day&&item.tag===tag).map(plannerRow).join('')+
+   pButton('+','meal-slot:'+day+':'+tag,'class=planner-cell-add aria-label="Plan '+tag.toLowerCase()+' on '+day+'"')+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>'+
+   pGrid(pPanel('Dinner · '+pDate(pSelectedDay()),pRows(meals.filter(item=>item.tag==='Dinner'))),
+    pPanel('Grocery list',pRows(plannerItems('grocery'))+pInline('grocery','Add a grocery item')),
+    pPanel('Cupboard check',pPantry(recipe,meals)))+
+   pGallery(recipe,item=>pChip(item.value?item.value+' min':'')+pChip(item.next)+pButton('Plan meal','recipe:'+item.id))
+ }
+ if(pageNumber===18)html=pGrid(pPanel('Practising',pAdd('practice')+pGallery(items,item=>
+   pHeat(item.logs||[],today,112)+pButton((item.logs||[]).includes(plannerToday())?'Undo today':'Log today','log:'+item.id))),
+   pPanel('Courses',pAdd('course')+pGallery(plannerItems('course'),item=>pProgress(item.value,item.target)+
+    '<small>'+Number(item.value||0)+' of '+Number(item.target||0)+' modules</small><p>'+esc(item.next||'')+'</p>'+
+    pButton('Complete a module','course-step:'+item.id,Number(item.value||0)>=Number(item.target||0)?'disabled':'')+
+    pButton('Undo a module','course-undo:'+item.id,Number(item.value||0)>0?'':'disabled'))))
+ if(pageNumber===19){
+  const expenses=selected?pRelated('tripcost',selected.id):[]
+  const tasks=selected?pRelated('triptask',selected.id):[]
+  const itinerary=selected?pRelated('itinerary',selected.id):[]
+  const countdown=selected?.date?Math.round((Date.parse(selected.date)-Date.parse(plannerToday()))/86400000):null
+  html=pAdd(type,today)+'<div class=planner-toolbar>'+items.map(item=>pButton(item.name,'select:'+item.id,'aria-pressed="'+(item===selected)+'"')).join('')+'</div>'+
+   (selected?pGrid(pPanel(selected.name,pPhoto(selected)+pChip(selected.tag)+pChip(pDate(selected.date)+' – '+pDate(selected.until))+
+    (countdown>=0&&countdown!==null?'<strong class=planner-metric>'+countdown+' days to go</strong>':'')+
+    '<p>'+esc(selected.next||'')+'</p><p>'+esc(selected.note||'')+'</p>'+pButton('Edit trip','edit:'+selected.id),'planner-hero'),
+    pMetric('Budget left',pAmount(Number(selected.target||0)-pTotal(expenses)),pProgress(pTotal(expenses),selected.target)),
+    pPanel('Spending',expenses.map(item=>plannerRow(item)+'<small>'+pAmount(item.value)+'</small>').join('')+pAdd('tripcost',today,selected.id)),
+    pPanel('To do',pRows(tasks.filter(item=>item.tag!=='Packing'))+pInline('triptask','Add a trip task','',selected.id,'To do')),
+    pPanel('Packing',pRows(tasks.filter(item=>item.tag==='Packing'))+pInline('triptask','Add a packing item','',selected.id,'Packing')))+
+    pPanel('Itinerary','<div class=planner-toolbar>'+['Days','Timeline'].map(mode=>
+     pButton(mode,'trip-mode:'+mode,'aria-pressed="'+(tripMode===mode)+'"')).join('')+
+     pAdd('itinerary',selected.date||today,selected.id)+'</div>'+pItinerary(itinerary)):pEmpty('Add a trip to plan its bookings, spending and packing.'))
+ }
+ if(pageNumber===20)html=pDateNav()+pWeekly(type)+pGrid(
+  pPanel('To do at home',pRows(items.filter(item=>!item.date))+pInline(type,'Add a chore')),
+  pPanel('Shopping',pRows(plannerItems('grocery'))+pInline('grocery','Add a shopping item')),
+  pPanel('Home projects',pRows(plannerItems('project').filter(item=>item.tag?.toLowerCase()==='home'))+pAdd('project')),
+  pPanel('Who to call',pRows(plannerItems('person'))+pAdd('person')))
+ if(pageNumber===21)html=pAdd(type)+pFilters(items)+pGallery(filtered,item=>{
+  const history=pRelated('contactlog',item.id).sort((a,b)=>(b.date||'').localeCompare(a.date||''))
+  return '<p>'+esc(item.next||'')+'</p>'+pChip(history[0]?.date?'Last contact '+pDate(history[0].date):'')+
+   '<details><summary>Contact history</summary>'+pRows(history)+'</details>'+pInline('contactlog','Log a contact',today,item.id)
+ })
+ plannerContent.innerHTML=html
+}
+function pItinerary(items){
+ const ordered=[...items].sort((a,b)=>((a.date||'')+(a.time||'')).localeCompare((b.date||'')+(b.time||'')))
+ if(tripMode==='Timeline')return ordered.map(item=>'<div class="planner-row planner-entry">'+plannerEntryBody(item,pDate(item.date))+'</div>').join('')||pEmpty('Add an itinerary entry.')
+ if(!ordered.length)return pEmpty('Add an itinerary entry.')
+ const days=[...new Set(ordered.map(item=>item.date||''))]
+ return pGrid(...days.map(day=>pPanel(day?dayLabel(day):'Undated',pRows(ordered.filter(item=>(item.date||'')===day)))))
+}
+function pLifeWheel(){
+ const areas=plannerItems('wheel').slice(0,12)
+ if(!areas.length)return pEmpty('Add life areas to compare current ratings and importance.')
+ const spokes=areas.map((item,index)=>{
+  const angle=index*2*Math.PI/areas.length-Math.PI/2
+  const point=scale=>[100+Math.cos(angle)*scale,100+Math.sin(angle)*scale].join(',')
+  return {item,edge:point(78),actual:point(7.8*Math.min(10,item.value||0)),target:point(7.8*Math.min(10,item.target||0))}
+ })
+ return '<svg viewBox="0 0 200 200" width="200" role="img" aria-label="Current ratings and importance"><circle cx="100" cy="100" r="78" fill="none" stroke="#a99e8e"/>'+
+ spokes.map(x=>'<polyline points="100,100 '+x.edge+'" stroke="#bfb5a7"/>').join('')+
+ '<polygon points="'+spokes.map(x=>x.actual).join(' ')+'" fill="#9eb9cf" fill-opacity=".65"/>'+
+ '<polygon points="'+spokes.map(x=>x.target).join(' ')+'" fill="none" stroke="#382920" stroke-dasharray="3 3"/></svg>'+
+ pRows(areas)
+}
+let plannerQuery=''
+function plannerMutate(change){
+ if(!originalData)return
+ originalData.planner??={items:[]}
+ change(originalData.planner.items)
+ queueSave()
+ if(!plannerPage.hidden)renderPlanner(currentPlannerPage)
+ if(!library.hidden)renderReading()
+ if(!scene.hidden)render()
+}
+function plannerEdit(type,item={},prefill={}){
+ plannerEditing={type,item,prefill}
+ const spec=plannerSpecs[type]
+ plannerDialogTitle.textContent=(item.id?'Edit ':'Add ')+spec[0].toLowerCase()
+ plannerFields.replaceChildren()
+ for(const field of ['name:Name',...spec.slice(1)]){
+  const [key,label,control='text',options='']=field.split(':')
+  const wrapper=document.createElement('label')
+  wrapper.textContent=label
+  const input=document.createElement(control==='textarea'?'textarea':control==='select'?'select':'input')
+  if(control==='select')for(const option of options.split('|'))input.add(new Option(option))
+  else if(control!=='textarea')input.type=control
+  input.name=key
+  input.required=key==='name'
+  if(control==='number'){input.min='0';input.max='999999999';input.step='0.01'}
+  if(control==='file')input.accept='image/jpeg,image/png,image/webp'
+  else if(control!=='select')input.maxLength=key==='note'?4000:120
+  const value=item[key]??prefill[key]
+  if(control!=='file'&&value!==undefined)input.value=value
+  wrapper.append(input)
+  plannerFields.append(wrapper)
+ }
+ plannerDelete.hidden=!item.id
+ plannerError.textContent=''
+ plannerModal.showModal()
+}
+plannerCancel.onclick=()=>plannerModal.close()
+plannerDelete.onclick=()=>{
+ const id=plannerEditing.item.id
+ if(!confirm('Delete this item and its linked entries?'))return
+ plannerModal.close()
+ plannerMutate(items=>{
+  for(let i=items.length-1;i>=0;i--)if(items[i].id===id||items[i].parent===id)items.splice(i,1)
+ })
+}
+function plannerPhoto(file){
+ return new Promise((resolve,reject)=>{
+  const url=URL.createObjectURL(file)
+  const image=new Image()
+  image.onload=()=>{
+   const canvas=document.createElement('canvas'),factor=Math.min(1,520/Math.max(image.width,image.height))
+   canvas.width=Math.max(1,Math.round(image.width*factor))
+   canvas.height=Math.max(1,Math.round(image.height*factor))
+   canvas.getContext('2d').drawImage(image,0,0,canvas.width,canvas.height)
+   URL.revokeObjectURL(url)
+   resolve(canvas.toDataURL('image/jpeg',.67))
+  }
+  image.onerror=()=>{URL.revokeObjectURL(url);reject(new Error('Could not read that photo.'))}
+  image.src=url
+ })
+}
+plannerForm.onsubmit=async event=>{
+ event.preventDefault()
+ const {type,item,prefill}=plannerEditing
+ const next={...prefill,...item,type,id:item.id||crypto.randomUUID()}
+ const form=new FormData(plannerForm)
+ plannerSave.disabled=true
+ try{
+  for(const [key,value] of form){
+   if(value instanceof File){
+    if(!value.size)continue
+    if(value.size>12000000)throw new Error('Choose a photo under 12 MB.')
+    next[key]=await plannerPhoto(value)
+    if(next[key].length>120000)throw new Error('Choose a smaller photo.')
+   }else next[key]=plannerForm.elements[key].type==='number'?Number(value||0):value.trim()
+  }
+  if(!next.name)throw new Error('Enter a name.')
+  if(type==='trip'&&next.date&&next.until&&next.until<next.date)throw new Error('Return date must be on or after departure.')
+  if(type==='task'||type==='itinerary'){
+   if(next.end&&(!next.time||next.end<=next.time))throw new Error('End time must be after the start time.')
+  }
+  if(type==='budget'){
+   if(next.name.length>60)throw new Error('Use a category name up to 60 characters.')
+   const updated=new Map(originalData.budgets)
+   updated.set(next.name,next.value)
+   originalData.budgets=[...updated]
+   plannerModal.close()
+   load(originalData)
+   queueSave()
+   return
+  }
+  if(!item.id&&plannerAll().length>=1500)throw new Error('The workspace has reached 1,500 items.')
+  if(JSON.stringify(plannerAll().filter(row=>row.id!==next.id)).length+JSON.stringify(next).length>2900000)throw new Error('The workspace is full.')
+  plannerModal.close()
+  plannerMutate(items=>{
+   const index=items.findIndex(row=>row.id===next.id)
+   if(index<0)items.push(next)
+   else items[index]=next
+  })
+ }catch(error){plannerError.textContent=error.message}
+ finally{plannerSave.disabled=false}
+}
+captureForm.onsubmit=event=>{
+ event.preventDefault()
+ const name=captureText.value.trim()
+ if(!name||!originalData)return
+ if(plannerAll().length>=1500){captureStatus.textContent='The workspace is full.';return}
+ plannerMutate(items=>items.push({id:crypto.randomUUID(),type:'note',name}))
+ captureText.value=''
+ captureStatus.textContent='Captured in Notes.'
+}
+for(const surface of [plannerContent,moneySnapshot,moneyDetailBody,readingPlanner]){
+ surface.addEventListener('click',event=>{
+  const button=event.target.closest('button[data-action]')
+  if(!button)return
+  const [action,key,...rest]=button.dataset.action.split(':')
+  const item=plannerItem(key)
+  if(action==='page'){page(Number(key));return}
+  if(action==='money-month'){
+   setMoneyMonth(key)
+   moneySnapshot.querySelector('[data-action="money-month:'+key+'"]')?.focus()
+   return
+  }
+  if(action==='money-shift'){
+   const [year,monthNumber]=month.value.split('-').map(Number)
+   setMoneyMonth(moneyMonthAt(year,monthNumber+Number(key)))
+   moneySnapshot.querySelector('[data-action="money-shift:'+key+'"]')?.focus()
+   return
+  }
+  if(action==='money-spending'){openMoneyTransactions('Expense');return}
+  if(action==='money-income'){openMoneyTransactions('Income');return}
+  if(action==='money-category'){openMoneyCategory(button.dataset.category);return}
+  if(action==='money-category-entries'){openMoneyTransactions('Expense',moneyCategory);return}
+  if(action==='money-limit'&&originalData){
+   const category=moneyCategory
+   moneyDetail.close()
+   plannerEdit('budget',{}, {name:category,value:(limits[category]||0)/100})
+   plannerForm.elements.name.readOnly=true
+   return
+  }
+  if(!originalData)return
+  if(action==='add'){
+   const [date,parent]=rest
+   plannerEdit(key,{}, {...(date?{date}:{}),...(parent?{parent}:{}),...(key==='readlog'&&parent?{name:plannerItem(parent)?.name}: {}),...(key==='balance'&&parent?{tag:parent,parent:undefined}:{})})
+  }
+  if(action==='edit'&&item)plannerEdit(item.type,item)
+  if(action==='day'){
+   plannerDay=key
+   plannerAnchor=key
+   if(currentPlannerPage===7)plannerMode='Day'
+   renderPlanner(currentPlannerPage)
+  }
+  if(action==='plan-load-habits')openHabits()
+  if(action==='plan-save-habits')saveHabits()
+  if(action==='plan-habit'){
+   const habit=habitState?.habits.find(entry=>entry.id===key)
+   if(habit&&rest[0]<=plannerToday())toggleHabit(habit,rest[0])
+  }
+  if(action==='slot')plannerEdit('task',{}, {date:key,time:rest.join(':')})
+  if(action==='meal-slot')plannerEdit('meal',{}, {date:key,tag:rest[0]})
+  if(action==='habit-history'){plannerHabit=key;renderPlanner(12)}
+  if(action==='bucketmode'){bucketMode=key;renderPlanner(14)}
+  if(action==='trip-mode'){tripMode=key;renderPlanner(19)}
+  if(action==='readscope'){readingScope=key;renderReading()}
+  if(action==='reading-day'){plannerDay=key;renderReading()}
+  if(action==='reading-month'){
+   const [year,number]=plannerDate().slice(0,7).split('-').map(Number)
+   const target=moneyMonthAt(year,number+Number(key))
+   if(target){plannerAnchor=target+'-01';plannerDay='';renderReading()}
+  }
+  if(item?.type==='course'&&(action==='course-step'||action==='course-undo'))plannerMutate(()=>{
+   const value=Number(item.value||0)+(action==='course-step'?1:-1)
+   item.value=Math.max(0,Math.min(Number(item.target||0),value))
+  })
+  if(action==='filter'){plannerFilter=[key,...rest].join(':');renderPlanner(currentPlannerPage)}
+  if(action==='select'){plannerSelected=key;if(surface===readingPlanner)renderReading();else renderPlanner(currentPlannerPage)}
+  if(action==='shift'||action==='today'||action==='year'){
+   const date=plannerDate()
+   const target=action==='today'?plannerToday():action==='year'?String(Number(date.slice(0,4))+Number(key))+'-01-01':habitShift(date,Number(key))
+   if(!/^\d{4}-\d{2}-\d{2}$/.test(target))return
+   plannerAnchor=target
+   plannerDay=''
+   renderPlanner(currentPlannerPage)
+  }
+  if(action==='mode'){plannerMode=key;renderPlanner(currentPlannerPage)}
+  if(action==='log'&&item)plannerMutate(()=>{
+   const today=plannerToday()
+   item.logs=(item.logs||[]).includes(today)?item.logs.filter(day=>day!==today):[...(item.logs||[]),today]
+  })
+  if(action==='finishbook'&&item)plannerMutate(()=>{
+   if(item.finished)delete item.finished
+   else item.finished=plannerToday()
+  })
+  if(action==='pin'&&item)plannerMutate(()=>{item.pinned=!item.pinned})
+  if(action==='archive'&&item)plannerMutate(()=>{item.date=''})
+  if(action==='recipe'&&item)plannerEdit('meal',{}, {name:item.name,tag:item.tag,date:pSelectedDay(),note:item.note,recipeId:item.id})
+  if(action==='pantry')plannerMutate(()=>{(originalData.planner.pantry??=[]).push([key,...rest].join(':'))})
+  if(action==='grocery'&&plannerAll().length<1500)plannerMutate(items=>items.push({id:crypto.randomUUID(),type:'grocery',name:[key,...rest].join(':'),tag:'Groceries'}))
+  if(action==='loadhabits')openHabits().then(()=>{if(currentPlannerPage===12&&!plannerPage.hidden)renderPlanner(12)})
+ })
+ surface.addEventListener('change',event=>{
+  const item=plannerItem(event.target.dataset.toggle)
+  if(!item)return
+  plannerMutate(()=>{
+   if(item.type==='routine'){
+    const day=pPeriod(plannerDate(),item.cadence)
+    item.logs=routineDone(item)?item.logs.filter(date=>date!==day):[...(item.logs||[]),day]
+   }else{
+    item.done=event.target.checked
+    if(item.type==='bucket'){
+     if(item.done)item.finished=plannerToday()
+     else delete item.finished
+    }
+   }
+  })
+  surface.querySelector('[data-toggle="'+CSS.escape(item.id)+'"]')?.focus({preventScroll:true})
+ })
+}
+plannerContent.addEventListener('submit',event=>{
+ const form=event.target
+ if(!form.matches('[data-create],[data-note],[data-move]'))return
+ event.preventDefault()
+ if(!originalData)return
+ const fields=new FormData(form)
+ if(form.dataset.note){
+  const note=plannerItem(form.dataset.note)
+  if(note){
+   plannerMutate(()=>{note.note=String(fields.get('body')||'').trim()})
+   plannerContent.querySelector('[data-note="'+CSS.escape(note.id)+'"] textarea')?.focus({preventScroll:true})
+  }
+  return
+ }
+ if(form.dataset.move){
+  const task=plannerItem(form.dataset.move),day=fields.get('day')
+  if(task&&day)plannerMutate(()=>{task.date=day})
+  return
+ }
+ const name=String(fields.get('title')||'').trim()
+ if(!name||plannerAll().length>=1500){
+  form.querySelector('output').textContent=name?'The workspace is full.':'Enter a name.'
+  return
+ }
+ const {create:type,date,parent,tag}=form.dataset
+ const item={id:crypto.randomUUID(),type,name}
+ if(date)item.date=date
+ if(parent)item.parent=parent
+ if(tag)item.tag=tag
+ const selector=['create','parent','date','tag'].map(key=>'[data-'+key+'="'+CSS.escape(form.dataset[key])+'"]').join('')
+ plannerMutate(items=>items.push(item))
+ plannerContent.querySelector(selector+' input')?.focus({preventScroll:true})
+})
+let draggedTask=''
+function plannerDropColumn(event){
+ const item=plannerItem(draggedTask)
+ const column=event.target.closest('[data-plan-day]')
+ if(!item||!column)return null
+ if(item.type==='meal')return currentPlannerPage===17?column:null
+ return ({task:7,workout:16,chore:20})[item.type]===currentPlannerPage?column:null
+}
+plannerContent.addEventListener('dragstart',event=>{
+ const row=event.target.closest('[data-task]')
+ if(!row)return
+ draggedTask=row.dataset.task
+ event.dataTransfer.setData('text/plain',draggedTask)
+ event.dataTransfer.effectAllowed='move'
+})
+plannerContent.addEventListener('dragover',event=>{
+ const column=plannerDropColumn(event)
+ if(!column)return
+ event.preventDefault()
+ plannerContent.querySelectorAll('.drag-over').forEach(element=>element.classList.toggle('drag-over',element===column))
+ column.classList.add('drag-over')
+})
+plannerContent.addEventListener('drop',event=>{
+ const column=plannerDropColumn(event),item=plannerItem(draggedTask)
+ if(!column||!item)return
+ event.preventDefault()
+ draggedTask=''
+ const timeline=column.closest('[data-plan-start]')
+ let slot=column.dataset.slot
+ if(timeline&&item.type==='task'){
+  const y=event.clientY-timeline.getBoundingClientRect().top
+  const hourHeight=parseFloat(getComputedStyle(timeline).getPropertyValue('--plan-hour'))
+  const minute=Number(timeline.dataset.planStart)+Math.floor(Math.max(0,y)/hourHeight*4)*15
+  if(Number.isFinite(minute)&&minute<1440)slot=planTime(minute)
+ }
+ plannerMutate(()=>{
+  item.date=column.dataset.planDay
+  if(item.type==='task'&&slot!==undefined){
+   const old=item.time
+   item.time=slot
+   if(!item.time)item.end=''
+   else if(old&&item.end&&item.time!==old){
+    const end=planMinutes(item.time)+planMinutes(item.end)-planMinutes(old)
+    item.end=end>planMinutes(item.time)&&end<1440?planTime(end):''
+   }
+  }
+  if(item.type==='meal'&&column.dataset.meal)item.tag=column.dataset.meal
+ })
+})
+plannerContent.addEventListener('dragend',()=>{
+ draggedTask=''
+ plannerContent.querySelectorAll('.drag-over').forEach(element=>element.classList.remove('drag-over'))
+})
+plannerContent.addEventListener('input',event=>{
+ if(event.target.id!=='plannerNoteSearch')return
+ plannerQuery=event.target.value
+ const position=event.target.selectionStart
+ renderPlanner(10)
+ const input=document.getElementById('plannerNoteSearch')
+ input.focus()
+ try{input.setSelectionRange(position,position)}catch{}
+})
+
+
+page(0)
 openLedger()
 </script></html>

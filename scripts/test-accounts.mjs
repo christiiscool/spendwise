@@ -15,7 +15,7 @@ const BUCKET={get:async k=>{
  records.set(k,obj)
  return obj
 }}
-await BUCKET.put('spendwise/ledger.json',JSON.stringify({owner:'owner@test',data:{rows:[['original']],budgets:[]}}),{onlyIf:{etagDoesNotMatch:'*'}})
+await BUCKET.put('spendwise/ledger.json',JSON.stringify({owner:'owner@test',data:{rows:[['original']],budgets:[['Groceries','420.50'],['Transport',180],['Other','']]}}),{onlyIf:{etagDoesNotMatch:'*'}})
 const request=(path,user='',body)=>app.fetch(new Request('https://example.test'+path,{method:body?'PUT':'GET',headers:{origin:'https://example.test','content-type':'application/json','oai-authenticated-user-id':user,'oai-authenticated-user-email':user+'@test'},body:JSON.stringify(body)}),{BUCKET})
 assert.match(await (await request('/')).text(),/Continue with ChatGPT/)
 assert.equal((await request('/ledger')).status,401)
@@ -30,12 +30,25 @@ assert.deepEqual((await read('owner')).data.rows,[['original']])
 assert.deepEqual((await read('another')).data.rows,[])
 // A legacy owner can also save with its original etag, without moving the ledger.
 const existing=await read('owner')
+assert.deepEqual(existing.data.budgets,[['Groceries','420.50'],['Transport',180],['Other','']])
 assert.equal((await request('/ledger','owner',{...existing,data:{...existing.data,rows:[]}})).status,400)
-const changed={...existing,data:{...existing.data,rows:[...existing.data.rows,['owner entry']]}}
+const changed={...existing,data:{...existing.data,rows:[...existing.data.rows,['owner entry']],planner:{items:[{id:'plan',type:'task',name:'Review budget'}]}}}
 assert.equal((await request('/ledger','owner',changed)).status,200)
 assert.deepEqual((await read('owner')).data.rows,[['original'],['owner entry']])
+assert.deepEqual((await read('owner')).data.budgets,existing.data.budgets)
 assert.equal((await request('/ledger','owner',changed)).status,409)
 assert.equal(records.has('spendwise/accounts/owner.json'),false)
 assert.deepEqual((await read('another')).data.rows,[])
+const plannerAccount=await read('planner-user')
+plannerAccount.data.planner={items:[{id:'trip',type:'trip',name:'Holiday',date:'2026-12-31'}]}
+assert.equal((await request('/ledger','planner-user',plannerAccount)).status,200)
+const legacyClient=await read('planner-user')
+delete legacyClient.data.planner
+assert.equal((await request('/ledger','planner-user',legacyClient)).status,200)
+const plannerReload=await read('planner-user')
+assert.deepEqual(plannerReload.data.planner,plannerAccount.data.planner)
+assert.equal((await read('another')).data.planner,undefined)
+plannerReload.data.planner.items.push({id:'orphan',type:'tripcost',name:'Expense',parent:'missing'})
+assert.equal((await request('/ledger','planner-user',plannerReload)).status,400)
 assert.equal((await request('/initialize')).status,404)
 console.log('Welcome, private ledgers, new account saves and owner access passed')
