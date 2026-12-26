@@ -587,6 +587,78 @@ body.money-open #financeStatus{min-height:0}
 .planner-pantry-list summary{padding:8px 0}
 .planner-panel .mini-bars button{border-radius:3px;padding:2px 0;width:100%;font-size:inherit}
 .planner-panel .mini-bars button[aria-pressed=true]{background:#dce9f1}
+
+/* Plan layouts based on the weekly checklist, timeline, and day views. */
+body.plan-open{--plan-card:#f6f3ec;--plan-row:#eeeae2;--plan-line:#e6e0d5;--plan-text:#443c33}
+.plan-open #pageEyebrow,.plan-open #syncText[data-saved=true]{display:none}
+.plan-open header{margin:26px 0 13px;padding:0;border:0}
+.plan-open h1{font-size:clamp(32px,3.2vw,46px);margin:0 0 5px}
+.plan-open #captureForm{max-width:390px}
+.plan-open #captureForm input{border-color:transparent;border-radius:4px;font-size:12px;padding:6px 9px}
+.plan-open #captureForm:not(:focus-within) button{display:none}
+.plan-open #statusText{display:none}
+#planSubtitle{color:var(--muted);margin:0;font-size:12px}
+.plan-toolbar{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+.plan-range,.plan-modes{display:flex;align-items:center;gap:3px}
+.plan-toolbar button{font-size:12px;padding:5px 8px;color:var(--plan-text)}
+.plan-toolbar .plan-today{color:var(--muted)}
+.plan-modes button[aria-pressed=true]{background:#f7f4ed;box-shadow:inset 0 0 0 1px #ded7cc}
+.plan-open .plan-week{min-width:0;grid-template-columns:repeat(7,minmax(120px,1fr));gap:5px;margin-bottom:6px}
+.plan-week .plan-day-column{min-height:338px;min-width:0;padding:6px;background:var(--plan-card);border:1px solid var(--plan-line);border-radius:7px}
+.plan-week .plan-day-column.drag-over,.plan-time-column.drag-over,.plan-all-day.drag-over{outline:2px solid #82a1b6;outline-offset:-2px}
+.plan-day-head{display:flex;align-items:center;justify-content:space-between;gap:4px;margin:0 0 4px;color:var(--plan-text);font-size:10px;font-weight:650}
+.plan-day-head button{text-transform:uppercase;padding:3px 2px;color:inherit;font-size:10px;font-weight:700;letter-spacing:.07em}
+.plan-day-head span{padding-right:1px}
+.plan-row{display:grid;grid-template-columns:13px minmax(0,1fr);align-items:start;gap:4px;margin:3px 0;padding:2px 4px;background:var(--plan-row);border-radius:3px;min-width:0}
+.plan-row button{min-width:0;padding:1px 0;text-align:left;color:var(--plan-text);font-size:11px;line-height:1.25;overflow-wrap:anywhere}
+.plan-row button:hover{background:transparent;color:#211813}
+.plan-row.event{grid-template-columns:minmax(0,1fr);background:var(--event-color,var(--plan-row))}
+.plan-row input,.plan-priority-dot{appearance:none;margin:2px 0 0;width:11px;height:11px;padding:0;border:1px solid #80786b;border-radius:50%;background:transparent}
+.plan-row input:checked{background:#382d24;border-color:#382d24}
+.plan-row input:checked::after{content:'✓';display:block;color:white;font-size:8px;line-height:9px;text-align:center}
+.plan-row.is-done .plan-row-name{text-decoration:line-through;color:#665d53}
+.plan-row-time{margin-right:4px;font-size:10px;white-space:nowrap}
+.plan-row-tag{margin-left:5px;font-size:9px;padding:0 3px;border-radius:2px;background:#e4e9ed;color:#57616a}
+.plan-add{font-size:10px;padding:4px 2px;text-align:left;color:var(--muted)}
+.plan-support{display:grid;grid-template-columns:1.1fr 1fr;gap:6px}
+.plan-panel{padding:9px;background:var(--plan-card);border:1px solid var(--plan-line);border-radius:6px;min-width:0}
+.plan-panel h3{margin:0 0 6px;font-size:10px;font-weight:700;letter-spacing:.08em;text-transform:uppercase}
+.plan-priority-empty{color:var(--muted)!important}
+.plan-habits-overflow{overflow:auto}
+.plan-habit-table{border-collapse:separate;border-spacing:3px 2px;width:100%;font-size:10px}
+.plan-habit-table th{text-align:left;font-weight:550;color:var(--plan-text);padding:0 4px 0 0}
+.plan-habit-table thead th:not(:first-child){text-align:center;font-size:9px}
+.plan-habit-table button{width:13px;height:13px;padding:0;border:1px solid #e1dbcf;border-radius:3px;background:#ece8df;display:block;margin:auto}
+.plan-habit-table button[aria-pressed=true]{background:#a1b7ce;border-color:#889db3}
+.plan-habit-table button:disabled{opacity:.65;cursor:default}
+.plan-calendar-scroll{overflow:auto;min-width:0}
+.plan-calendar{--plan-hour:34px;display:grid;grid-template-columns:42px repeat(var(--plan-days),minmax(114px,1fr));column-gap:4px;background:var(--plan-card);padding:6px;border-radius:6px;min-width:min-content}
+.plan-calendar.single{min-width:0;padding:0;grid-template-columns:35px minmax(0,1fr)}
+.plan-timeline-head{padding-left:2px}
+.plan-all-label,.plan-hour-label{font-size:9px;color:var(--muted)}
+.plan-all-label{align-self:center}
+.plan-all-day{min-height:40px;padding:2px 0 4px}
+.plan-all-day .plan-row{padding:1px 4px;margin:2px 0}
+.plan-calendar.single .plan-all-day{min-height:0}
+.plan-hours,.plan-time-column{position:relative;height:calc(var(--plan-hours) * var(--plan-hour));min-width:0}
+.plan-hour-label{position:absolute;top:calc(var(--plan-index)*var(--plan-hour));right:4px;line-height:1;white-space:nowrap}
+.plan-time-column{background:repeating-linear-gradient(to bottom,var(--plan-line) 0 1px,transparent 1px var(--plan-hour))}
+.plan-slot{display:block;width:100%;height:var(--plan-hour);padding:0;color:transparent;border-radius:0;font-size:11px}
+.plan-slot:hover,.plan-slot:focus-visible{color:var(--muted);background:#eee8db}
+.plan-event{position:absolute;z-index:1;display:flex;flex-direction:column;justify-content:flex-start;align-items:stretch;top:var(--event-top);height:var(--event-height);left:var(--event-left);width:var(--event-width);padding:3px 4px;overflow:hidden;background:var(--event-color);color:var(--plan-text);text-align:left;border-radius:3px;font-size:10px;line-height:1.15}
+.plan-event:hover,.plan-event:focus-visible{background:var(--event-color);filter:brightness(.97);z-index:2}
+.plan-event.done .plan-event-name{text-decoration:line-through}
+.plan-event-name{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.plan-event-time{display:block;font-size:9px;white-space:nowrap}
+.plan-now{position:absolute;z-index:2;left:0;right:0;border-top:1px solid #526272;pointer-events:none}
+.plan-now::before{content:'';display:block;position:absolute;left:0;top:-3px;width:5px;height:5px;border-radius:50%;background:#526272}
+.plan-day-layout{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr) minmax(105px,.58fr);gap:6px;align-items:start}
+.plan-day-details{display:grid;gap:6px;min-width:0}
+.plan-unscheduled{margin-top:8px}
+.plan-unscheduled summary{font-size:11px;padding:5px 0}
+@media(max-width:760px){.plan-day-layout{grid-template-columns:minmax(0,1.4fr) minmax(0,1fr)}.plan-day-layout>.plan-habit-panel{grid-column:1/-1}}
+@media(max-width:480px){.plan-day-layout,.plan-support{grid-template-columns:minmax(0,1fr)}}
+
 </style>
 <!-- Copyright 2014 The DM Sans Project Authors (https://github.com/googlefonts/dm-fonts) DMSans-Italic[opsz,wght].ttf: Copyright 2014 The DM Sans Project Authors (https://github.com/googlefonts/dm-fonts)
 
@@ -722,7 +794,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 <div class="workspace-body">
 <form id=captureForm><input id=captureText aria-label="Quick note" placeholder="Catch a thought" maxlength=120 required><button id=captureSave disabled>Capture</button></form>
 <div id=captureStatus role=status></div>
-<header><div><div class=eyebrow id=pageEyebrow>Personal budget · SGD</div><h1 id=title></h1><div id=coverage></div><p id=moneySubtitle hidden>What came in, what went out, what’s left, and what you’re saving for.</p></div>
+<header><div><div class=eyebrow id=pageEyebrow>Personal budget · SGD</div><h1 id=title></h1><div id=coverage></div><p id=moneySubtitle hidden>What came in, what went out, what’s left, and what you’re saving for.</p><p id=planSubtitle hidden>Everything for the week in one place. Drag a task onto a day.</p></div>
 <div class=controls id=financeControls><div id=periods><button data-mode=month>Month</button><button data-mode=year>Year</button><button data-mode=all>All history</button></div><select id=month aria-label="Select period"></select><button id=add hidden>Add transaction</button></div></header>
 <div role=status id=financeStatus><span id=syncText>Opening your account…</span><button hidden id=retry>Retry</button><button hidden id=resolveConflict>Load account copy</button></div><div id=notice hidden role=status><span id=noticeText></span> <button id=backupNow>Download backup</button><button onclick="notice.hidden=true">Dismiss</button></div>
 <div id=scene>
@@ -1079,6 +1151,9 @@ function page(i){
  if(activePage===0&&month.value.length===7)moneyPeriod=month.value
  activePage=i
  document.body.classList.toggle('money-open',i===0)
+ document.body.classList.toggle('plan-open',i===7)
+ planSubtitle.hidden=i!==7
+ captureText.placeholder=i===7?'Catch a thought – sort it later':'Catch a thought'
  moneySubtitle.hidden=i!==0
  if(i===0&&originalData){
   choosePeriod('month',moneyPeriod||month.value.slice(0,7)||plannerToday().slice(0,7))
@@ -1105,7 +1180,7 @@ function page(i){
  if(i===5)renderReading()
  pageEyebrow.textContent=i<4?'Finance':'Life planner'
  document.getElementById('title').textContent=document.querySelector('#workspaceNav [data-page="'+i+'"]').lastChild.textContent.trim()
- if(i===4)openHabits()
+ if(i===4||i===7&&!habitState)openHabits()
  if(i===1){resetFilters();filterChanged()}
  window.scrollTo(0,0)
 }
@@ -1310,7 +1385,7 @@ entry.onsubmit=e=>{
  queueSave()
 }
 let accountKey,version,dirty=false,inFlight=false,blocked=false
-function report(message){syncText.textContent=message;persistence.textContent=message}
+function report(message){syncText.dataset.saved=String(message==='Saved to account'||message==='Updated from account');syncText.textContent=message;persistence.textContent=message}
 function cacheLedger(){
  try{localStorage.setItem(accountKey,JSON.stringify({version,data:originalData,dirty}));return true}catch{return false}
 }
@@ -1481,10 +1556,10 @@ function renderHabits(){
 }
 async function openHabits(){
  if(habitBusy||habitPending)return
- habitBusy=true;renderHabits();habitEls.Status.textContent='Opening your habits…'
+ habitBusy=true;renderHabits();refreshPlanHabits();habitEls.Status.textContent='Opening your habits…'
  try{const res=await fetch('/habits',{cache:'no-store'});if(!res.ok)throw Error();const next=await res.json();habitState=next.data;habitVersion=next.version;habitConflict=false;habitEls.Status.textContent='Saved to your account';habitEls.Retry.hidden=true}
  catch{habitEls.Status.textContent='Could not open your habits. Retry when online.';habitEls.Retry.hidden=false}
- finally{habitBusy=false;renderHabits()}
+ finally{habitBusy=false;renderHabits();refreshPlanHabits()}
 }
 async function mutateHabits(change){
  if(habitBusy||!habitState||habitPending||habitConflict)return
@@ -1493,7 +1568,7 @@ async function mutateHabits(change){
 }
 async function saveHabits(){
  if(habitBusy||!habitPending)return
- habitBusy=true;renderHabits();habitEls.Status.textContent='Saving…';habitEls.Retry.hidden=true
+ habitBusy=true;renderHabits();refreshPlanHabits();habitEls.Status.textContent='Saving…';habitEls.Retry.hidden=true
  try{
    const response=await fetch('/habits',{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({version:habitVersion,data:habitPending})})
    if(response.status===409){habitPending=null;habitConflict=true;habitEls.Status.textContent='Another device updated your habits. Reload and try again.';habitEls.Retry.hidden=false;return}
@@ -1501,7 +1576,7 @@ async function saveHabits(){
    habitVersion=(await response.json()).version;habitState=habitPending;habitPending=null
    habitEls.Status.textContent='Saved to your account'
  }catch{habitEls.Status.textContent='Habit change not saved. Retry when online.';habitEls.Retry.hidden=false}
- finally{habitBusy=false;renderHabits()}
+ finally{habitBusy=false;renderHabits();refreshPlanHabits()}
 }
 function toggleHabit(x,d){
  const checked=habitChecked(x,d)
@@ -1532,7 +1607,7 @@ window.addEventListener('focus',()=>{if(!habitEls.Section.hidden&&!habitEls.Moda
 window.addEventListener('beforeunload',e=>{if(habitPending){e.preventDefault();e.returnValue=true}})
 
 const plannerSpecs={
- task:['Task','date:Day:date','time:Start time:time','end:End time:time','tag:Category','note:Notes:textarea'],
+ task:['Task','date:Day:date','time:Start time:time','end:End time:time','tag:Category','view:Show on:select:Week and schedule|Schedule only','note:Notes:textarea'],
  routine:['Routine step','tag:Routine','cadence:Frequency:select:Daily|Weekly|Monthly','note:Notes:textarea'],
  project:['Project','tag:Area','date:Deadline:date','target:Total steps:number','value:Steps done:number','next:Next step','note:Description:textarea','image:Cover photo:file'],
  note:['Note','tag:Tags','note:Note:textarea'],
@@ -1651,16 +1726,160 @@ function pItemsOnWeek(type){
  const dates=pWeek()
  return plannerItems(type).filter(item=>dates.includes(item.date))
 }
-function pTimeline(dates){
+const planColors={
+ work:'#d7dfeb',business:'#d7dfeb',routine:'#e6dbe7',health:'#e4e7d0',exercise:'#e4e7d0',
+ home:'#e9e1d3',meal:'#ebdfcd',personal:'#e9dfd7',money:'#e4e5cd',focus:'#d9e5de',job:'#e1ddd6'
+}
+function planColor(item){
+ const tag=String(item.tag||'').toLowerCase()
+ return Object.hasOwn(planColors,tag)?planColors[tag]:'#e6e1d7'
+}
+const planMinutes=time=>/^([01]\d|2[0-3]):[0-5]\d$/.test(time||'')?Number(time.slice(0,2))*60+Number(time.slice(3)):null
+const planTime=minute=>String(Math.floor(minute/60)).padStart(2,'0')+':'+String(minute%60).padStart(2,'0')
+const planDayTag=day=>'<div class=plan-day-head>'+
+ pButton(pWeekdays[(habitDate(day).getDay()+6)%7]+(day===plannerToday()?' ·':''),'day:'+day,'aria-label="'+cleanAttr(dayLabel(day))+'"')+
+ '<span>'+Number(day.slice(-2))+'</span></div>'
+function planToolbar(week){
+ const day=plannerDate()
+ const monthName=date=>habitFmt(date,{month:'long'})
+ const dayNumber=date=>Number(date.slice(-2))
+ const middle=plannerMode==='Day'?habitFmt(day,{weekday:'long'})+' '+dayNumber(day)+' '+monthName(day):
+  week[0].slice(0,7)===week[6].slice(0,7)?dayNumber(week[0])+' – '+dayNumber(week[6])+' '+monthName(week[6]):
+  dayNumber(week[0])+' '+monthName(week[0])+' – '+dayNumber(week[6])+' '+monthName(week[6])
+ const shift=plannerMode==='Day'?1:7
+ return '<div class=plan-toolbar><div class=plan-range>'+
+  pButton('‹','shift:-'+shift,'aria-label="Previous period"')+'<strong>'+esc(middle)+'</strong>'+
+  pButton('›','shift:'+shift,'aria-label="Next period"')+pButton('Today','today','class=plan-today')+'</div>'+
+  '<div class=plan-modes role=group aria-label="Plan view">'+['Week','Timeline','Day'].map(mode=>
+   pButton(mode,'mode:'+mode,'aria-pressed="'+(mode===plannerMode)+'"')).join('')+'</div></div>'
+}
+function planRow(item,{event=false,showTime=false,showTag=false,plain=false}={}){
+ const drag=item.type==='task'?' draggable=true data-task="'+cleanAttr(item.id)+'"':''
+ const title=(showTime&&item.time?'<span class=plan-row-time>'+esc(item.time)+'</span>':'')+
+  '<span class=plan-row-name>'+esc(item.name)+'</span>'+(showTag&&item.tag?'<span class=plan-row-tag>'+esc(item.tag)+'</span>':'')
+ return '<div class="plan-row'+(event||plain?' event':'')+(item.done?' is-done':'')+'"'+drag+
+  (event||plain?' style="--event-color:'+planColor(item)+'"':'')+'>'+
+  (event||plain?'':'<input type=checkbox data-toggle="'+cleanAttr(item.id)+'" aria-label="Complete '+cleanAttr(item.name)+'" '+(item.done?'checked':'')+'>')+
+  '<button type=button data-action="edit:'+cleanAttr(item.id)+'" aria-label="'+cleanAttr(item.name)+'">'+title+'</button></div>'
+}
+function planAdd(type,date,label,attrs=''){
+ return pButton(label,'add:'+type+':'+date+':','class=plan-add '+attrs)
+}
+function planWeek(dates,tasks){
+ return '<div class="planner-week plan-week">'+dates.map(day=>{
+  const entries=tasks.filter(item=>item.date===day)
+  const timed=entries.filter(item=>planMinutes(item.time)!==null).sort((a,b)=>a.time.localeCompare(b.time))
+  return '<section class=plan-day-column data-plan-day="'+day+'">'+planDayTag(day)+
+   timed.map(item=>planRow(item,{event:true,showTime:true})).join('')+
+   entries.filter(item=>planMinutes(item.time)===null).map(item=>planRow(item)).join('')+
+   planAdd('task',day,'+ Add','aria-label="Add task on '+day+'"')+'</section>'
+ }).join('')+'</div>'
+}
+function planPanel(title,content,extra=''){
+ return '<section class="plan-panel '+extra+'"><h3>'+esc(title)+'</h3>'+content+'</section>'
+}
+function planPriorities(day){
+ const priorities=plannerItems('priority').filter(item=>item.date===day)
+ const empty=Array.from({length:Math.max(0,3-priorities.length)},()=>
+  '<div class=plan-row><span class=plan-priority-dot aria-hidden=true></span>'+
+  pButton('Add a priority','add:priority:'+day+':','class=plan-priority-empty')+'</div>').join('')
+ return planPanel('Top priorities',priorities.map(item=>planRow(item)).join('')+empty+
+  (priorities.length>=3?planAdd('priority',day,'+ Add priority'):''))
+}
+function planHabitBody(dates){
+ if(!habitState)return pButton(habitBusy?'Loading habits…':'Load habits','plan-load-habits',habitBusy?'disabled':'')
+ const habits=habitState.habits.filter(item=>!item.archived)
+ if(!habits.length)return pButton('Add habits','page:4')
+ const locked=habitBusy||habitPending||habitConflict
+ const status=habitConflict?'Reload habits':habitPending&&!habitBusy?'Retry saving habits':''
+ return '<div class=plan-habits-overflow><table class=plan-habit-table><thead><tr><th scope=col><span class=sr-only>Habit</span></th>'+
+  dates.map(day=>'<th scope=col>'+pWeekdays[(habitDate(day).getDay()+6)%7][0]+'</th>').join('')+
+  '</tr></thead><tbody>'+habits.map(habit=>'<tr><th scope=row>'+esc(habit.name)+'</th>'+
+  dates.map(day=>'<td>'+pButton('','plan-habit:'+habit.id+':'+day,
+   'aria-label="'+cleanAttr(habit.name+', '+dayLabel(day))+'" aria-pressed="'+habitChecked(habit,day)+'" '+(locked||day>plannerToday()?'disabled':''))+'</td>').join('')+
+  '</tr>').join('')+'</tbody></table></div>'+(status?pButton(status,habitConflict?'plan-load-habits':'plan-save-habits'):'')
+}
+function refreshPlanHabits(){
+ const node=document.getElementById('planHabitBody')
+ if(activePage===7&&node)node.innerHTML=planHabitBody(plannerMode==='Day'?[plannerDate()]:pWeek())
+}
+function planEventLanes(events){
+ const active=[]
+ let cluster=[],clusterEnd=-1
+ for(const event of events){
+  if(event.start>=clusterEnd){
+   const count=active.length
+   for(const member of cluster)member.lanes=count
+   active.length=0
+   cluster=[]
+   clusterEnd=event.end
+  }
+  const free=active.findIndex(end=>end<=event.start)
+  event.lane=free===-1?active.length:free
+  active[event.lane]=event.end
+  cluster.push(event)
+  clusterEnd=Math.max(clusterEnd,event.end)
+ }
+ for(const member of cluster)member.lanes=active.length
+ return events
+}
+function planTimeline(dates,tasks){
+ const dayMode=dates.length===1
+ const scheduled=tasks.filter(item=>dates.includes(item.date)&&planMinutes(item.time)!==null).map(item=>{
+  const start=planMinutes(item.time)
+  const finish=planMinutes(item.end)
+  return {item,start,end:finish>start?finish:Math.min(start+30,1440)}
+ })
+ const firstHour=Math.min(6,...scheduled.map(event=>Math.floor(event.start/60)))
+ const lastHour=Math.max(22,...scheduled.map(event=>Math.ceil(event.end/60)))
+ const hours=Array.from({length:lastHour-firstHour},(_,i)=>firstHour+i)
+ const hourHeight=34
+ const offset=minutes=>(minutes-firstHour*60)/60*hourHeight
+ const now=new Date()
+ const minute=now.getHours()*60+now.getMinutes()
+ const allDay=tasks.filter(item=>dates.includes(item.date)&&planMinutes(item.time)===null)
+ const header=dayMode?'':'<div></div>'+dates.map(day=>'<div class=plan-timeline-head>'+planDayTag(day)+'</div>').join('')
+ const allDayRow=(!dayMode?'<div class=plan-all-label>All day</div>'+dates.map(day=>
+  '<div class=plan-all-day data-plan-day="'+day+'" data-slot="">'+allDay.filter(item=>item.date===day).map(item=>planRow(item,{plain:true})).join('')+
+  planAdd('task',day,'+ Add','aria-label="Add all-day task on '+day+'"')+'</div>').join(''):'')
+ return '<div class=plan-calendar-scroll><div class="plan-calendar'+(dayMode?' single':'')+'" style="--plan-days:'+dates.length+';--plan-hours:'+hours.length+';--plan-hour:'+hourHeight+'px">'+header+allDayRow+
+  '<div class=plan-hours>'+hours.map((hour,index)=>'<span class=plan-hour-label style="--plan-index:'+index+'">'+planTime(hour*60)+'</span>').join('')+'</div>'+
+  dates.map(day=>{
+   const daily=planEventLanes(scheduled.filter(event=>event.item.date===day).sort((a,b)=>a.start-b.start||b.end-a.end))
+   return '<div class=plan-time-column data-plan-day="'+day+'" data-plan-start="'+firstHour*60+'">'+hours.map(hour=>{
+    const time=planTime(hour*60)
+    return pButton('+','slot:'+day+':'+time,'class=plan-slot data-plan-day="'+day+'" data-slot="'+time+'" aria-label="Add task at '+time+' on '+day+'"')
+   }).join('')+daily.map(({item,start,end,lane,lanes})=>{
+    const endLabel=item.end?'–'+item.end:''
+    const compact=end-start<=45
+    const style='--event-top:'+offset(start)+'px;--event-height:'+Math.max(12,offset(end)-offset(start)-1)+
+     'px;--event-left:'+lane/lanes*100+'%;--event-width:calc('+100/lanes+'% - 2px);--event-color:'+planColor(item)
+    return '<button type=button class="plan-event'+(item.done?' done':'')+'" data-action="edit:'+cleanAttr(item.id)+'" draggable=true data-task="'+cleanAttr(item.id)+'" style="'+style+
+     '" title="'+cleanAttr(item.name+' · '+item.time+endLabel)+'" aria-label="'+cleanAttr(item.name+' · '+item.time+endLabel)+'">'+
+     (compact?'<span class=plan-event-name>'+ (dayMode?esc(item.time)+' · ':'')+esc(item.name)+(dayMode?'':' · '+esc(item.time))+'</span>':
+      (dayMode?'<span class=plan-event-time>'+esc(item.time+endLabel)+'</span>':'')+
+      '<span class=plan-event-name>'+esc(item.name)+'</span>'+
+      (dayMode?'':'<span class=plan-event-time>'+esc(item.time+endLabel)+'</span>'))+'</button>'
+   }).join('')+(day===plannerToday()&&minute>=firstHour*60&&minute<lastHour*60?'<span class=plan-now style="top:'+offset(minute)+'px"></span>':'')+'</div>'
+  }).join('')+'</div></div>'
+}
+function planView(week){
+ const day=plannerDate()
  const tasks=plannerItems('task')
- const allDay=day=>tasks.filter(item=>item.date===day&&!item.time)
- const hours=[...new Set(['06','07','08','09','10','11','12','13','14','15','16','17','18','19','20','21',...tasks.filter(x=>dates.includes(x.date)&&x.time).map(x=>x.time.slice(0,2))])].sort()
- return '<div class=planner-scroll><table class=planner-table><thead><tr><th>Time</th>'+
- dates.map(day=>'<th>'+pSelectDay(dayLabel(day),day)+'</th>').join('')+'</tr></thead><tbody>'+
- '<tr><th>All day</th>'+dates.map(day=>'<td data-plan-day="'+day+'" data-slot="">'+allDay(day).map(plannerRow).join('')+pButton('+','slot:'+day,'class=planner-cell-add aria-label="Add all-day task on '+day+'"')+'</td>').join('')+'</tr>'+
- hours.map(hour=>'<tr><th>'+hour+':00</th>'+dates.map(day=>'<td data-plan-day="'+day+'" data-slot="'+hour+':00">'+tasks.filter(item=>item.date===day&&item.time?.startsWith(hour)).map(plannerRow).join('')+
- pButton('+','slot:'+day+':'+hour+':00','class=planner-cell-add aria-label="Add task at '+hour+':00 on '+day+'"')+'</td>').join('')+'</tr>').join('')+
- '</tbody></table></div>'
+ const checklist=tasks.filter(item=>item.view!=='Schedule only'||planMinutes(item.time)===null)
+ const habits=planPanel('Habits','<div id=planHabitBody>'+planHabitBody(plannerMode==='Day'?[day]:week)+'</div>','plan-habit-panel')
+ const unscheduled=tasks.filter(item=>!item.date&&!item.done)
+ const inbox='<details class="plan-panel plan-unscheduled"><summary>Unscheduled'+(unscheduled.length?' · '+unscheduled.length:'')+'</summary>'+
+  unscheduled.map(item=>planRow(item,{showTag:true})).join('')+planAdd('task','','+ Add a task')+'</details>'
+ let layout
+ if(plannerMode==='Timeline')layout=planTimeline(week,tasks)
+ else if(plannerMode==='Day')layout='<div class=plan-day-layout>'+
+  planPanel('The day’s schedule',planTimeline([day],tasks))+
+  '<div class=plan-day-details>'+planPriorities(day)+
+  planPanel('Tasks',checklist.filter(item=>item.date===day).map(item=>planRow(item,{showTag:true})).join('')+planAdd('task',day,'+ Add'))+'</div>'+
+  habits+'</div>'
+ else layout=planWeek(week,checklist)+'<div class=plan-support>'+planPriorities(day)+habits+'</div>'
+ return planToolbar(week)+layout+inbox
 }
 function pMonth(month,items,action=''){
  const first=new Date(month+'-01T12:00:00'),last=new Date(first)
@@ -1856,15 +2075,7 @@ function renderPlanner(pageNumber){
    pPanel('Goals',pRows(plannerItems('goal').slice(0,5))+pButton('Open goals','page:13')),
    pPanel('Money',pButton('Open budget dashboard','page:0')))
  }
- if(pageNumber===7){
-  html=pDateNav(plannerMode==='Day'?1:7)+'<div class=planner-toolbar>'+
-   ['Week','Timeline','Day'].map(mode=>pButton(mode,'mode:'+mode,'aria-pressed="'+(mode===plannerMode)+'"')).join('')+pAdd('task',today)+'</div>'+
-   (plannerMode==='Week'?pWeekly('task'):pTimeline(plannerMode==='Day'?[today]:week))+
-   pGrid(pPanel('Top priorities',pRows(itemsToday('priority'))+pAdd('priority',today)),
-    pPanel('Tasks',pRows(itemsToday('task'))+pInline('task','Add a task',today)),
-    pPanel('Unscheduled',pRows(plannerItems('task').filter(task=>!task.date&&!task.done))+
-    pInline('task','Add an unscheduled task')),pPanel('Habits',pButton('Open check-in','page:4')))
- }
+ if(pageNumber===7)html=planView(week)
  if(pageNumber===8){
   const byCadence=['Daily','Weekly','Monthly']
   const logged=week.map((day,index)=>[pWeekdays[index],items.filter(item=>item.logs?.includes(pPeriod(day,item.cadence))).length,day])
@@ -2157,6 +2368,12 @@ for(const surface of [plannerContent,moneySnapshot,moneyDetailBody,readingPlanne
    if(currentPlannerPage===7)plannerMode='Day'
    renderPlanner(currentPlannerPage)
   }
+  if(action==='plan-load-habits')openHabits()
+  if(action==='plan-save-habits')saveHabits()
+  if(action==='plan-habit'){
+   const habit=habitState?.habits.find(entry=>entry.id===key)
+   if(habit&&rest[0]<=plannerToday())toggleHabit(habit,rest[0])
+  }
   if(action==='slot')plannerEdit('task',{}, {date:key,time:rest.join(':')})
   if(action==='meal-slot')plannerEdit('meal',{}, {date:key,tag:rest[0]})
   if(action==='habit-history'){plannerHabit=key;renderPlanner(12)}
@@ -2277,16 +2494,23 @@ plannerContent.addEventListener('drop',event=>{
  if(!column||!item)return
  event.preventDefault()
  draggedTask=''
+ const timeline=column.closest('[data-plan-start]')
+ let slot=column.dataset.slot
+ if(timeline&&item.type==='task'){
+  const y=event.clientY-timeline.getBoundingClientRect().top
+  const hourHeight=parseFloat(getComputedStyle(timeline).getPropertyValue('--plan-hour'))
+  const minute=Number(timeline.dataset.planStart)+Math.floor(Math.max(0,y)/hourHeight*4)*15
+  if(Number.isFinite(minute)&&minute<1440)slot=planTime(minute)
+ }
  plannerMutate(()=>{
   item.date=column.dataset.planDay
-  if(item.type==='task'&&'slot' in column.dataset){
+  if(item.type==='task'&&slot!==undefined){
    const old=item.time
-   item.time=column.dataset.slot
+   item.time=slot
    if(!item.time)item.end=''
    else if(old&&item.end&&item.time!==old){
-    const minutes=time=>Number(time.slice(0,2))*60+Number(time.slice(3))
-    const end=minutes(item.time)+minutes(item.end)-minutes(old)
-    item.end=end>minutes(item.time)&&end<1440?String(Math.floor(end/60)).padStart(2,'0')+':'+String(end%60).padStart(2,'0'):''
+    const end=planMinutes(item.time)+planMinutes(item.end)-planMinutes(old)
+    item.end=end>planMinutes(item.time)&&end<1440?planTime(end):''
    }
   }
   if(item.type==='meal'&&column.dataset.meal)item.tag=column.dataset.meal
