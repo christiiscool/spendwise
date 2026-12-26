@@ -659,6 +659,12 @@ body.plan-open{--plan-card:#f6f3ec;--plan-row:#eeeae2;--plan-line:#e6e0d5;--plan
 @media(max-width:760px){.plan-day-layout{grid-template-columns:minmax(0,1.4fr) minmax(0,1fr)}.plan-day-layout>.plan-habit-panel{grid-column:1/-1}}
 @media(max-width:480px){.plan-day-layout,.plan-support{grid-template-columns:minmax(0,1fr)}}
 
+
+#calendarDialog{width:min(520px,94vw)}
+#calendarDialog .calendar-actions{display:flex;flex-wrap:wrap;gap:5px;margin-top:10px}
+#calendarDialog ol{padding-left:20px}
+#calendarDialog li{margin:5px 0}
+#calendarDialog::backdrop{background:#251a1670}
 </style>
 <!-- Copyright 2014 The DM Sans Project Authors (https://github.com/googlefonts/dm-fonts) DMSans-Italic[opsz,wght].ttf: Copyright 2014 The DM Sans Project Authors (https://github.com/googlefonts/dm-fonts)
 
@@ -888,6 +894,24 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 <div class=line><button type=button id=habitArchive hidden>Archive</button><button type=button id=habitCancel>Cancel</button><button id=habitSave type=submit>Save habit</button></div>
 </form></dialog>
 
+<dialog id=calendarDialog aria-labelledby=calendarTitle>
+<div class=line><h2 id=calendarTitle>Google Calendar</h2><button type=button id=closeCalendarDialog aria-label="Close Google Calendar">×</button></div>
+<p>Send timed Plan tasks to a separate Spendwise Plan calendar. Titles and times sync about every 15 minutes.</p>
+<label>Plan time zone<input id=calendarZone required maxlength=80 placeholder="Asia/Singapore"></label>
+<p id=calendarStatus role=status></p>
+<div id=calendarSetup hidden>
+<ol>
+<li><a href="https://script.google.com/home/projects/create" target="_blank" rel="noopener noreferrer">Create a private Apps Script project</a> in the Google account you want to use.</li>
+<li>Under <strong>Services</strong>, add <strong>Google Calendar API</strong>. Paste the copied script into <code>Code.gs</code> and save.</li>
+<li>Run <code>connectSpendwiseCalendar</code> and approve Google’s permission prompt.</li>
+</ol>
+<div class=calendar-actions><button type=button id=copyCalendarScript>Copy script</button><button type=button id=downloadCalendarScript>Download script</button></div>
+</div>
+<div class=calendar-actions>
+<button type=button class=planner-primary id=createCalendarScript>Create setup script</button>
+<button type=button id=revokeCalendarScript hidden>Revoke connection key</button>
+</div>
+</dialog>
 <dialog id=moneyDetail aria-labelledby=moneyDetailTitle>
 <div class=line><h2 id=moneyDetailTitle></h2><button id=closeMoneyDetail type=button aria-label="Close category">×</button></div>
 <div id=moneyDetailBody></div>
@@ -1751,7 +1775,8 @@ function planToolbar(week){
   pButton('‹','shift:-'+shift,'aria-label="Previous period"')+'<strong>'+esc(middle)+'</strong>'+
   pButton('›','shift:'+shift,'aria-label="Next period"')+pButton('Today','today','class=plan-today')+'</div>'+
   '<div class=plan-modes role=group aria-label="Plan view">'+['Week','Timeline','Day'].map(mode=>
-   pButton(mode,'mode:'+mode,'aria-pressed="'+(mode===plannerMode)+'"')).join('')+'</div></div>'
+   pButton(mode,'mode:'+mode,'aria-pressed="'+(mode===plannerMode)+'"')).join('')+
+   pButton('Google Calendar','calendar-settings')+'</div></div>'
 }
 function planRow(item,{event=false,showTime=false,showTag=false,plain=false}={}){
  const drag=item.type==='task'?' draggable=true data-task="'+cleanAttr(item.id)+'"':''
@@ -2368,6 +2393,7 @@ for(const surface of [plannerContent,moneySnapshot,moneyDetailBody,readingPlanne
    if(currentPlannerPage===7)plannerMode='Day'
    renderPlanner(currentPlannerPage)
   }
+  if(action==='calendar-settings')openCalendarSettings()
   if(action==='plan-load-habits')openHabits()
   if(action==='plan-save-habits')saveHabits()
   if(action==='plan-habit'){
@@ -2530,6 +2556,79 @@ plannerContent.addEventListener('input',event=>{
  try{input.setSelectionRange(position,position)}catch{}
 })
 
+
+let calendarConfigScript='',calendarKeyConfigured=false,calendarWorking=false
+function updateCalendarSettings(state){
+ calendarKeyConfigured=state.configured
+ calendarZone.value=state.timeZone||calendarZone.value
+ createCalendarScript.textContent=state.configured?'Replace setup script':'Create setup script'
+ revokeCalendarScript.hidden=!state.configured
+}
+async function calendarSettingsRequest(method='GET',body){
+ const response=await fetch('/calendar-settings',{method,cache:'no-store',
+  ...(body?{headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}:{})})
+ if(!response.ok){
+  if(response.status===409)throw new Error('This connection changed on another device. Reopen setup and try again.')
+  if(response.status===400)throw new Error('Enter a valid time zone, such as Asia/Singapore.')
+  throw new Error('Could not update Google Calendar setup. Try again.')
+ }
+ return response.json()
+}
+async function calendarAction(action){
+ if(calendarWorking)return
+ calendarWorking=true
+ createCalendarScript.disabled=revokeCalendarScript.disabled=closeCalendarDialog.disabled=true
+ try{await action()}
+ catch(error){calendarStatus.textContent=error.message}
+ finally{
+  calendarWorking=false
+  createCalendarScript.disabled=revokeCalendarScript.disabled=closeCalendarDialog.disabled=false
+ }
+}
+function openCalendarSettings(){
+ calendarZone.value=Intl.DateTimeFormat().resolvedOptions().timeZone||'Asia/Singapore'
+ calendarStatus.textContent='Checking connection…'
+ calendarSetup.hidden=true
+ calendarDialog.showModal()
+ calendarAction(async()=>{
+  const state=await calendarSettingsRequest()
+  updateCalendarSettings(state)
+  calendarStatus.textContent=state.configured?'A setup key exists. Check your Apps Script runs to verify sync.':'Create a setup script to connect your Google account.'
+ })
+}
+closeCalendarDialog.onclick=()=>calendarDialog.close()
+calendarDialog.oncancel=event=>{if(calendarWorking)event.preventDefault()}
+calendarDialog.onclose=()=>{calendarConfigScript='';calendarSetup.hidden=true}
+createCalendarScript.onclick=()=>calendarAction(async()=>{
+ if(!calendarZone.reportValidity())return
+ if(calendarKeyConfigured&&!confirm('Replace the connection key? Your existing script will stop syncing until you paste the replacement.'))return
+ const state=await calendarSettingsRequest('POST',{timeZone:calendarZone.value.trim()})
+ updateCalendarSettings(state)
+ calendarConfigScript=state.script
+ calendarSetup.hidden=false
+ calendarStatus.textContent='Setup script ready. Keep its connection key private.'
+})
+revokeCalendarScript.onclick=()=>calendarAction(async()=>{
+ if(!confirm('Revoke the connection key and stop future sync? Events already on Google Calendar will remain.'))return
+ updateCalendarSettings(await calendarSettingsRequest('DELETE'))
+ calendarConfigScript=''
+ calendarSetup.hidden=true
+ calendarStatus.textContent='Connection key revoked.'
+})
+copyCalendarScript.onclick=async()=>{
+ if(!calendarConfigScript)return
+ try{await navigator.clipboard.writeText(calendarConfigScript);calendarStatus.textContent='Setup script copied.'}
+ catch{calendarStatus.textContent='Clipboard unavailable. Use Download script.'}
+}
+downloadCalendarScript.onclick=()=>{
+ if(!calendarConfigScript)return
+ const url=URL.createObjectURL(new Blob([calendarConfigScript],{type:'text/plain;charset=utf-8'}))
+ const link=document.createElement('a')
+ link.href=url
+ link.download='SpendwiseCalendar.gs'
+ link.click()
+ setTimeout(()=>URL.revokeObjectURL(url),30000)
+}
 
 page(0)
 openLedger()

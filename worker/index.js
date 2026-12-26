@@ -97,6 +97,62 @@ function validPlanner(planner){
  }
  return planner.items.every(item=>item.parent===undefined||ids.has(item.parent))
 }
+const calendarConnectionKey=user=>'spendwise/calendar/'+encodeURIComponent(user)+'.json'
+const syncTime=value=>typeof value==='string'&&/^([01]\d|2[0-3]):[0-5]\d$/.test(value)
+const tokenDigest=async token=>Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(token))),n=>n.toString(16).padStart(2,'0')).join('')
+function calendarTasks(state){
+ return (state?.data?.planner?.items||[]).flatMap(item=>{
+  if(item.type!=='task'||!validDay(item.date)||!syncTime(item.time))return []
+  return [{id:item.id,title:item.name,date:item.date,start:item.time,end:syncTime(item.end)&&item.end>item.time?item.end:null}]
+ })
+}
+async function calendarFeed(req,bucket){
+ if(req.method!=='GET')return reply({},405)
+ const match=/^Bearer ([a-f0-9]{64})\.([^\s]{1,512})$/.exec(req.headers.get('authorization')||'')
+ if(!match)return reply({},401)
+ let user
+ try{user=decodeURIComponent(match[2])}catch{return reply({},401)}
+ const object=await bucket.get(calendarConnectionKey(user))
+ const connection=object?await object.json():null
+ if(!connection?.digest||connection.digest!==await tokenDigest(match[1]))return reply({},401)
+ const data=await bucket.get(connection.ledger)
+ if(!data)return reply({},503)
+ const state=await data.json()
+ if(state.user!==user&&(state.user||!connection.owner||connection.owner!==state.owner))return reply({},403)
+ return reply({version:1,timeZone:connection.timeZone,tasks:calendarTasks(state)})
+}
+async function calendarSettings(req,url,bucket,user,ledger,state){
+ const key=calendarConnectionKey(user)
+ const current=await bucket.get(key)
+ if(req.method==='GET'){
+  const connection=current?await current.json():null
+  return reply({configured:Boolean(connection?.digest),timeZone:connection?.timeZone||null})
+ }
+ if(req.headers.get('origin')!==url.origin)return reply({},403)
+ const onlyIf=current?{etagMatches:current.etag}:{etagDoesNotMatch:'*'}
+ if(req.method==='DELETE'){
+  if(!current)return reply({configured:false})
+  // Write a revocation marker with an etag check so concurrent rotations remain atomic.
+  const saved=await bucket.put(key,JSON.stringify({revoked:true}),{onlyIf})
+  return saved?reply({configured:false}):reply({},409)
+ }
+ if(req.method!=='POST'||req.headers.get('content-type')!=='application/json')return reply({},400)
+ let timeZone
+ try{
+  const input=await req.json()
+  if(typeof input?.timeZone!=='string'||input.timeZone.length>80)return reply({},400)
+  timeZone=new Intl.DateTimeFormat('en',{timeZone:input.timeZone}).resolvedOptions().timeZone
+ }catch{return reply({},400)}
+ const secret=Array.from(crypto.getRandomValues(new Uint8Array(32)),n=>n.toString(16).padStart(2,'0')).join('')
+ const connection={digest:await tokenDigest(secret),ledger,owner:state.owner||null,timeZone}
+ const saved=await bucket.put(key,JSON.stringify(connection),{onlyIf})
+ if(!saved)return reply({},409)
+ const script=calendarScript.replace('__SPENDWISE_CALENDAR_CONFIGURATION__',()=>JSON.stringify({
+  url:new URL('/calendar-feed',url).href,key:secret+'.'+encodeURIComponent(user)
+ }))
+ return reply({configured:true,timeZone,script})
+}
+
 export default {async fetch(req,env){
  const url=new URL(req.url)
  const user=req.headers.get('oai-authenticated-user-id')
@@ -106,8 +162,9 @@ export default {async fetch(req,env){
  if(Object.hasOwn(icons,url.pathname))return new Response(Uint8Array.from(atob(icons[url.pathname]),c=>c.charCodeAt(0)),{headers:{'Content-Type':'image/png'}})
  if(url.pathname==='/')return new Response(user ? html : welcome,{headers:{...headers,'Content-Type':'text/html; charset=utf-8','Content-Security-Policy':"default-src 'self'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; font-src data:; img-src 'self' data: blob:; object-src 'none'; base-uri 'none'; form-action 'none'"}})
  if(url.pathname==='/sheet-sync')return syncSheet(req,env)
+ if(url.pathname==='/calendar-feed')return calendarFeed(req,bucket)
  if(url.pathname==='/habits')return habits(req,url,bucket,user)
- if(!['/ledger','/sheet-setup'].includes(url.pathname))return reply({},404)
+ if(!['/ledger','/sheet-setup','/calendar-settings'].includes(url.pathname))return reply({},404)
  if(!user)return reply({error:'Sign in required'},401)
  let key='spendwise/accounts/'+encodeURIComponent(user)+'.json'
  let obj=await bucket.get(key)
@@ -126,6 +183,7 @@ export default {async fetch(req,env){
  }
  state=state??{user,data:{rows:[],budgets:['Food & Drink','Groceries','Shopping','Transport','Travel','Health','Other'].map(name=>[name,''])}}
  if(state.user && state.user!==user)return reply({},403)
+ if(url.pathname==='/calendar-settings')return calendarSettings(req,url,bucket,user,key,state)
  if(url.pathname==='/sheet-setup'){
    if(key!=='spendwise/ledger.json'||!env.SHEET_SYNC_KEY)return reply({},403)
    return new Response('Spendwise · Google Sheets setup\n\n1. Open the Spendwise master spreadsheet, then Extensions → Apps Script. Add a new script file.\n2. Paste the code below, save, and run setupSpendwiseSync. Approve the Google prompt.\n3. Return to the spreadsheet when prompted and paste this private connection key: '+env.SHEET_SYNC_KEY+'\n\n'+sheetScript,{headers:{...headers,'Content-Type':'text/plain; charset=utf-8'}})
