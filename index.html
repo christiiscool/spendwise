@@ -421,7 +421,7 @@ aside{width:208px;background:#221915;color:#f8f4ec;border:0;padding:18px 12px;ga
 .workspace-brand>span{background:#cce0f1;color:#251a16}
 .workspace-brand small,#records{color:#d3c6bc}
 .workspace-body{margin-left:208px;padding:20px clamp(16px,3vw,46px) 0}
-#workspaceNav{align-items:stretch;gap:2px}
+#workspaceNav{align-items:stretch;grid-template-columns:minmax(0,1fr);gap:2px}
 #workspaceNav button{color:#f7f1e7;min-height:31px;font-size:13px;padding:4px 8px}
 #workspaceNav button:hover{background:#3e3229}
 #workspaceNav button.active{background:#cce0f1;color:#201912}
@@ -493,6 +493,67 @@ aside{width:208px;background:#221915;color:#f8f4ec;border:0;padding:18px 12px;ga
  .nav-group{display:none}
  .planner-columns{grid-template-columns:minmax(0,1fr)}
 }
+
+
+/* Money workspace */
+body.money-open main,body.money-open #periods,body.money-open #month,body.money-open #coverage,body.money-open #pageEyebrow{display:none}
+body.money-open header{align-items:center;border:0;margin:25px 0 10px;padding:0}
+body.money-open h1{font-size:clamp(37px,4vw,56px);margin:0 0 4px}
+body.money-open #financeStatus{min-height:0}
+#moneySubtitle{margin:0;color:var(--muted)}
+#moneySnapshot{max-width:1300px}
+.money-period{display:flex;align-items:center;gap:3px;margin-bottom:10px}
+.money-period button{padding:6px 9px}
+.money-period input{background:transparent;border:0;font-weight:600;padding:6px 8px;max-width:100%}
+.money-layout{display:grid;grid-template-columns:minmax(0,3fr) minmax(15rem,1fr);gap:10px;align-items:stretch;margin-bottom:10px}
+.money-headline{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:19px}
+.money-card{background:#f8f6ef;border:1px solid #dfd9cd;border-radius:8px;padding:15px 17px;min-width:0}
+.money-card h2,.money-card h3{font:650 10px/1.45 'DM Sans',system-ui,sans-serif;letter-spacing:.085em;text-transform:uppercase;margin:0 0 7px}
+.money-card p{margin:4px 0 8px}
+.money-card strong{font:500 clamp(22px,3.1vw,39px)/1.1 Georgia,serif;display:block;overflow-wrap:anywhere}
+.money-stats{display:flex;gap:8px 15px;align-items:start;flex-wrap:wrap;margin:10px 0 2px}
+.money-stats button{text-align:left;padding:5px 0}
+.money-stats b{display:block;font-size:16px;color:var(--pp-ink)}
+.money-stats small{display:block}
+.money-gauge{display:grid;grid-template-columns:repeat(50,minmax(0,1fr));gap:2px;margin:12px 0 3px;height:21px}
+.money-gauge span{border-radius:2px;background:#e1dacf}
+.money-gauge span.used{background:#382920}
+.money-gauge span.over{background:#986049}
+.money-gauge-foot{display:flex;justify-content:space-between;flex-wrap:wrap;gap:2px 8px}
+.money-gauge-foot small{font-size:11px}
+.money-link{margin-top:10px;padding:7px 10px;background:#382920;color:#fffdf6}
+.money-link:hover{background:#554134;color:#fffdf6}
+.money-chart{min-width:0;display:flex;flex-direction:column}
+.money-monthly{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px;align-items:end;min-height:122px;margin-top:auto}
+.money-monthly button{padding:2px 0;display:grid;gap:3px;justify-items:center;min-width:0;font-size:11px}
+.money-monthly button[aria-pressed=true],.money-monthly button:hover{background:#ece6d9}
+.money-bar{height:90px;width:100%;display:flex;align-items:end}
+.money-bar i{display:block;width:100%;background:#c8bea8;border-radius:5px 5px 1px 1px}
+.money-monthly button[aria-pressed=true] i{background:#382920}
+.money-monthly small{font-size:clamp(8px,1vw,11px);white-space:nowrap;letter-spacing:-.02em}
+.money-budget{margin-bottom:10px}
+.money-budget-head{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:4px}
+.money-budget-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px 21px}
+.money-category{width:100%;padding:7px 4px;text-align:left;color:var(--pp-ink)}
+.money-category .line{gap:6px}
+.money-category .line b{overflow-wrap:anywhere}
+.money-category small{white-space:nowrap;font-size:10px;padding:2px 5px;border-radius:4px;background:#e6ead9;color:#454e33}
+.money-category[data-over=true] small{background:#f0dfd2;color:#743a28}
+.money-category .money-unset{background:#eee8de;color:var(--muted)}
+.money-meter{display:block;height:6px;border-radius:4px;background:#e7e0d5;overflow:hidden;margin-top:6px}
+.money-meter i{display:block;height:100%;background:#a5bac8;border-radius:4px}
+.money-category[data-over=true] .money-meter i{background:#bc916e}
+.money-warning{background:#f0e8dc;border-radius:5px;padding:6px 8px;font-size:12px}
+.money-balances{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.money-card details summary{padding:6px 0}
+.money-card details summary::before{content:'›';display:inline-block;margin-right:6px}
+.money-card details[open] summary::before{transform:rotate(90deg)}
+#moneyDetail{border:1px solid var(--line);padding:18px;max-height:85vh;overflow:auto}
+#moneyDetail .line{align-items:start}
+#moneyDetail::backdrop{background:#251a1670}
+.money-description{color:var(--muted);font-size:12px}
+@media(max-width:1040px){.money-layout{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:700px){.money-headline,.money-budget-grid,.money-balances{grid-template-columns:minmax(0,1fr)}.money-card{padding:12px}.money-monthly small{font-size:10px}}
 
 </style>
 <!-- Copyright 2014 The DM Sans Project Authors (https://github.com/googlefonts/dm-fonts) DMSans-Italic[opsz,wght].ttf: Copyright 2014 The DM Sans Project Authors (https://github.com/googlefonts/dm-fonts)
@@ -625,17 +686,12 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 <div class="workspace-body">
 <form id=captureForm><input id=captureText aria-label="Quick note" placeholder="Catch a thought" maxlength=120 required><button id=captureSave disabled>Capture</button></form>
 <div id=captureStatus role=status></div>
-<header><div><div class=eyebrow id=pageEyebrow>Personal budget · SGD</div><h1 id=title></h1><div id=coverage></div></div>
+<header><div><div class=eyebrow id=pageEyebrow>Personal budget · SGD</div><h1 id=title></h1><div id=coverage></div><p id=moneySubtitle hidden>What came in, what went out, what’s left, and what you’re saving for.</p></div>
 <div class=controls id=financeControls><div id=periods><button data-mode=month>Month</button><button data-mode=year>Year</button><button data-mode=all>All history</button></div><select id=month aria-label="Select period"></select><button id=add hidden>Add transaction</button></div></header>
 <div role=status id=financeStatus><span id=syncText>Opening your account…</span><button hidden id=retry>Retry</button><button hidden id=resolveConflict>Load account copy</button></div><div id=notice hidden role=status><span id=noticeText></span> <button id=backupNow>Download backup</button><button onclick="notice.hidden=true">Dismiss</button></div>
 <div id=scene>
 <section id=moneySnapshot aria-label="Cash available"></section>
-<section class="pp-budget-summary" id=stats></section>
-<div class=charts>
-<article><h2 id=trendLabel></h2><div class=key><span></span>Income &nbsp; <span></span>Spending</div>
-<div class=graph><div id=axis></div><div id=plot></div></div><em id=chartNote></em></article>
-<article><h2>Spending by category</h2><div class=distribution><div id=ring role=img></div><div id=legend></div></div></article>
-</div></div>
+</div>
 <article id="library" hidden>
 <form id="libraryForm">
 <label>Type<select name="kind"><option>Book</option><option>Video</option><option>Article</option><option>Podcast</option><option>Other</option></select></label>
@@ -669,7 +725,13 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 <div role=status id=feedback></div><button id=foldAll>Collapse days</button><div id=list></div>
 <section id=transactionCalendar hidden aria-label="Transaction calendar"></section>
 </article>
-<article id=budgets><div class=line><h2>Category budgets</h2><button type=button id=editBudget disabled>Edit limits</button></div><em id=caption></em><div id=categories></div></article>
+<article id=budgets><div class=line><h2>Category budgets</h2><button type=button id=editBudget disabled>Edit limits</button></div><em id=caption></em><div id=categories></div><details><summary>Cash flow and category charts</summary><section class="pp-budget-summary" id=stats></section>
+<div class=charts>
+<article><h2 id=trendLabel></h2><div class=key><span></span>Income &nbsp; <span></span>Spending</div>
+<div class=graph><div id=axis></div><div id=plot></div><em id=chartNote></em></article>
+<article><h2>Spending by category</h2><div class=distribution><div id=ring role=img></div><div id=legend></div></div></article>
+</div>
+</details></article>
 <article id=review hidden><h2>Review classifications</h2>
 <p>Across all months, tap a category to change it. Tap Needs review to confirm, or Confirmed to flag it again. Only bank posting status affects totals.</p>
 <button id=expenseQueue onclick="showQueue('expenses')"></button>
@@ -718,6 +780,10 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 <div class=line><button type=button id=habitArchive hidden>Archive</button><button type=button id=habitCancel>Cancel</button><button id=habitSave type=submit>Save habit</button></div>
 </form></dialog>
 
+<dialog id=moneyDetail aria-labelledby=moneyDetailTitle>
+<div class=line><h2 id=moneyDetailTitle></h2><button id=closeMoneyDetail type=button aria-label="Close category">×</button></div>
+<div id=moneyDetailBody></div>
+</dialog>
 <dialog id=plannerModal aria-labelledby=plannerDialogTitle>
 <form id=plannerForm>
 <h2 id=plannerDialogTitle></h2>
@@ -732,7 +798,8 @@ const money=n=>(n<0?'−':'')+'S$'+(Math.abs(n)/100).toLocaleString('en-SG',{min
 const cents=s=>Math.round(Number(String(s||0).replace('(','-').replace(/[^0-9.-]/g,''))*100)
 const palette = ['#afdcc7', '#bbc9f6', '#f4c2aa', '#d9c4ed', '#f0bcd3', '#efdc96']
 let categoryColors
-let rows=[],limits={},filter='All'
+let rows=[],limits=Object.create(null),filter='All'
+let activePage=0,moneyPeriod='',moneyCategory=null
 let changes={},historyStack=[],originalData
 function restoreChanges(data){
  originalData=data
@@ -847,7 +914,7 @@ clearFilters.onclick=()=>{resetFilters();filterChanged()}
 const months='Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec'.split(' ')
 const periodButtons=Array.from(periods.querySelectorAll('button'))
 function choosePeriod(mode,target){
- const dates=[...new Set(rows.map(x=>x.date.slice(0,7)))].sort().reverse()
+ const dates=[...new Set([...rows.map(x=>x.date.slice(0,7)),...(mode==='month'&&target?[target]:[])])].sort().reverse()
  const years=[...new Set(dates.map(x=>x.slice(0,4)))]
  const current=target??month.value
  const latest=rows.find(x=>x.r[7]==='Posted'&&x.date.startsWith(current.slice(0,4)))?.date.slice(0,7)||dates[0]||''
@@ -967,6 +1034,15 @@ libraryForm.onsubmit=event=>{
 shelfFilter.onchange=drawShelf
 
 function page(i){
+ if(activePage===0&&month.value.length===7)moneyPeriod=month.value
+ activePage=i
+ document.body.classList.toggle('money-open',i===0)
+ moneySubtitle.hidden=i!==0
+ if(i===0&&originalData){
+  choosePeriod('month',moneyPeriod||month.value.slice(0,7)||plannerToday().slice(0,7))
+  moneyPeriod=month.value
+  filterChanged()
+ }
  document.body.classList.toggle("libraryOpen",i===5);library.hidden=i!==5; if(i===5)drawShelf()
  document.querySelectorAll('#workspaceNav button').forEach(button=>{
   const j=Number(button.dataset.page)
@@ -995,11 +1071,13 @@ function load(data){
 
 add.hidden=false
 rows=data.rows.filter(r=>r[0]).map(r=>({date:r[0],type:r[13]||r[4],cat:r[12]||r[5],value:cents(r[3]),r})).sort((a,b)=>b.date.localeCompare(a.date))
-limits=Object.fromEntries(data.budgets.map(([k,v])=>[k,cents(v)]))
+limits=Object.assign(Object.create(null),Object.fromEntries(data.budgets.map(([k,v])=>[k,cents(v)])))
 const names=[...new Set([...Object.keys(limits),...rows.filter(x=>x.type==='Expense').map(x=>x.cat)])]
 categoryColors=new Map(names.map((name,index)=>[name,palette[index] ?? `hsl(${(index * 137.5) % 360} 52% 76%)`]))
 restoreChanges(data)
-choosePeriod(periodButtons.find(button=>button.getAttribute('aria-pressed')==='true')?.dataset.mode||'month')
+const periodMode=periodButtons.find(button=>button.getAttribute('aria-pressed')==='true')?.dataset.mode||'month'
+const target=activePage===0?moneyPeriod||rows[0]?.date.slice(0,7)||plannerToday().slice(0,7):month.value
+choosePeriod(activePage===0?'month':periodMode,periodMode==='month'?target:undefined)
 entry.elements.account.innerHTML=[...new Set(rows.map(x=>x.r[1]))].map(a=>'<option>'+esc(a)+'</option>').join('')
 fields.account.add(new Option('New account…','__new'))
 statusText.textContent=rows.length+' records · Private account · Totals exclude pending entries, transfers and investments.'
@@ -1020,7 +1098,7 @@ allQueue.textContent=rows.filter(x=>x.review).length+' total to review'
 pending.textContent=rows.filter(x=>x.r[7]=='Pending').length+' pending transactions'
 stats.innerHTML=[['Income',income],['Spending',spent],['Net cash flow',income-spent]].map(([k,v])=>'<div><p>'+k+'</p><strong>'+money(v)+'</strong><small>'+({'Income':'Posted income','Spending':'Net of refunds','Net cash flow':'Before investments'})[k]+'</small></div>').join('')
 charts(selected,groups,spent)
-renderMoney(income,spent)
+renderMoney(income,spent,groups)
 caption.textContent=month.value.length===7 && Object.values(limits).some(Boolean)?'Share of budget or total spending':'Share of total spending'
 categories.innerHTML=[...groups].sort((a,b)=>b[1]-a[1]).map(([k,v],i)=>{
 let cap=month.value.length===7&&limits[k]
@@ -1163,7 +1241,8 @@ function finishEntry(data,persisted){
  undoEdit.disabled=true
  resetFilters()
  load(data)
- choosePeriod('month',date.slice(0,7))
+ moneyPeriod=date.slice(0,7)
+ choosePeriod('month',moneyPeriod)
  page(0)
  filterChanged()
  notice.hidden=false
@@ -1262,13 +1341,13 @@ downloadCopy.onclick=()=>{
 window.addEventListener('online',flush)
 window.addEventListener('beforeunload',e=>{if(dirty||inFlight){e.preventDefault();e.returnValue=true}})
 async function refreshLedger(){
- if(!version||dirty||inFlight||libraryForm.contains(document.activeElement)||modal.open||plannerModal.open||document.hidden)return
+ if(!version||dirty||inFlight||libraryForm.contains(document.activeElement)||modal.open||plannerModal.open||moneyDetail.open||document.hidden)return
  const current=version
  try{
  const response=await fetch('/ledger',{cache:'no-store'})
  if(!response.ok)return
  const next=await response.json()
- if(version!==current||dirty||inFlight||libraryForm.contains(document.activeElement)||modal.open||plannerModal.open||next.version===current||accountKey!=='spendwise:'+next.user)return
+ if(version!==current||dirty||inFlight||libraryForm.contains(document.activeElement)||modal.open||plannerModal.open||moneyDetail.open||next.version===current||accountKey!=='spendwise:'+next.user)return
  version=next.version
  displayLedger(next.data);cacheLedger();report('Updated from account')
  }catch{}
@@ -1562,26 +1641,120 @@ editBudget.onclick=()=>{
  const selected=categoryFilter.value||Object.keys(limits)[0]||''
  plannerEdit('budget',{}, {name:selected,value:(limits[selected]||0)/100})
 }
-function renderMoney(income,spent){
+const moneyMonthLabel=period=>new Intl.DateTimeFormat('en-SG',{month:'long',year:'numeric'}).format(new Date(period+'-01T12:00'))
+function moneyMonthAt(year,number){
+ const normalized=year*12+number-1
+ const selectedYear=Math.floor(normalized/12)
+ if(selectedYear<1900||selectedYear>9999)return ''
+ return selectedYear+'-'+String((normalized%12)+1).padStart(2,'0')
+}
+function setMoneyMonth(period){
+ if(!originalData||!/^(19\d{2}|[2-9]\d{3})-(0[1-9]|1[0-2])$/.test(period))return
+ moneyPeriod=period
+ choosePeriod('month',period)
+ filterChanged()
+}
+function moneyCard(title,body,extra=''){
+ return '<section class="money-card '+extra+'"><h2>'+esc(title)+'</h2>'+body+'</section>'
+}
+function moneyStat(label,amount,action='',attributes=''){
+ const body='<b>'+money(amount)+'</b><small>'+esc(label)+'</small>'
+ return action?'<button type=button data-action="'+action+'" '+attributes+'>'+body+'</button>':'<span>'+body+'</span>'
+}
+let moneyTrendEnd=''
+const chartDollars=new Intl.NumberFormat('en-SG',{maximumFractionDigits:0,notation:'compact'})
+function moneyTrend(period){
+ const [year,number]=(moneyTrendEnd||period).split('-').map(Number)
+ if(!moneyTrendEnd||period>moneyTrendEnd||period<moneyMonthAt(year,number-5))moneyTrendEnd=period
+ const [endYear,endNumber]=moneyTrendEnd.split('-').map(Number)
+ const recent=Array.from({length:6},(_,index)=>moneyMonthAt(endYear,endNumber+index-5)).filter(Boolean)
+ const totals=new Map(recent.map(value=>[value,0]))
+ for(const row of rows){
+  const start=row.date.slice(0,7)
+  if(row.type==='Expense'&&row.r[7]==='Posted'&&totals.has(start))totals.set(start,totals.get(start)-row.value)
+ }
+ const high=Math.max(1,...totals.values())
+ const bars=recent.map(value=>{
+  const total=totals.get(value)
+  const active=value===period
+  return '<button type=button data-action="money-month:'+value+'" aria-pressed="'+active+'" aria-label="'+moneyMonthLabel(value)+', '+money(total)+' spent"><span class=money-bar><i style="height:'+
+   Math.max(2,Math.round(total/high*90))+'px"></i></span><small>'+chartDollars.format(total/100)+'</small><span>'+months[Number(value.slice(5))-1]+'</span></button>'
+ }).join('')
+ return '<section class=money-chart><h3>Spent each month (SGD)</h3><div class=money-monthly>'+bars+'</div></section>'
+}
+function openMoneyTransactions(kind,category=''){
+ if(moneyDetail.open)moneyDetail.close()
+ page(1)
+ filter=kind
+ categoryFilter.value=category||''
+ if(calendarOpen)setLedgerView(false)
+ else filterChanged()
+}
+function openMoneyCategory(category){
+ moneyCategory=category
+ const total=rows.reduce((sum,row)=>sum+(row.type==='Expense'&&row.r[7]==='Posted'&&row.date.startsWith(month.value)&&row.cat===category?-row.value:0),0)
+ const cap=limits[category]||0
+ moneyDetailTitle.textContent=category
+ moneyDetailBody.innerHTML='<p class=money-description>'+moneyMonthLabel(month.value)+'</p>'+
+  '<div class=money-stats>'+moneyStat('Spent so far',total)+(cap?moneyStat('Monthly limit',cap)+moneyStat(total>cap?'Over budget':'Left in budget',Math.abs(cap-total)):'')+'</div>'+
+  '<div class=planner-actions>'+pButton('See transactions','money-category-entries')+pButton(cap?'Edit monthly limit':'Set monthly limit','money-limit')+'</div>'
+ moneyDetail.showModal()
+}
+closeMoneyDetail.onclick=()=>moneyDetail.close()
+moneyDetail.addEventListener('close',()=>{moneyCategory=null})
+moneySnapshot.addEventListener('change',event=>{
+ if(event.target.id==='moneyMonthPicker')setMoneyMonth(event.target.value)
+})
+function renderMoney(income,spent,groups){
+ if(activePage!==0||month.value.length!==7)return
  const period=month.value
- const bills=plannerItems('bill')
- const outstanding=bills.filter(item=>!item.done&&item.date?.startsWith(period))
+ const [year,number]=period.split('-').map(Number)
+ const bills=plannerItems('bill').filter(item=>item.date?.startsWith(period)).sort((a,b)=>Number(Boolean(a.done))-Number(Boolean(b.done))||a.date.localeCompare(b.date))
+ const outstanding=bills.filter(item=>!item.done)
  const due=Math.round(pTotal(outstanding)*100)
  const left=income-spent-due
- const monthly=period.length===7
- const current=period===plannerToday().slice(0,7)
- const end=monthly?new Date(period+'-01T12:00:00'):null
- if(end)end.setMonth(end.getMonth()+1,0)
- const remaining=current?end.getDate()-Number(plannerToday().slice(-2))+1:0
- const balances=plannerItems('balance')
- moneySnapshot.innerHTML=pGrid(
-  pPanel('Left to spend','<strong class=planner-metric>'+money(left)+'</strong><small>'+money(income)+' income · '+money(spent)+' spent so far</small>'+
-   (remaining?'<p>'+remaining+' days left · '+money(Math.max(0,Math.floor(left/remaining)))+' safe to spend today</p>':'')+
-   pButton('See spending','page:1'),'planner-hero')+
-  pMetric('Bills still to pay',money(due),pRows(outstanding,'No unpaid bills in this period.')+pAdd('bill',plannerToday()))+
-  pMetric('Savings',pAmount(pTotal(balances.filter(item=>item.tag==='Savings'))),pRows(balances.filter(item=>item.tag==='Savings'),'')+pAdd('balance','','','+ Balance'))+
-  pMetric('Debt',pAmount(pTotal(balances.filter(item=>item.tag==='Debt'))),pRows(balances.filter(item=>item.tag==='Debt'),'')+pAdd('balance','','','+ Balance')))
+ const remaining=period===plannerToday().slice(0,7)?new Date(year,number,0).getDate()-Number(plannerToday().slice(-2))+1:0
+ const used=income>0?Math.round(Math.max(0,Math.min(1,(spent+due)/income))*50):spent+due>0?50:0
+ const meter='<div class=money-gauge role=img aria-label="'+money(spent+due)+' spent or committed out of '+money(income)+'">'+Array.from({length:50},(_,index)=>'<span class="'+(index<used?(left<0?'over':'used'):'')+'"></span>').join('')+'</div>'
+ const planned=[...groups].sort(([nameA,valueA],[nameB,valueB])=>Number((limits[nameB]||0)>0)-Number((limits[nameA]||0)>0)||valueB-valueA||nameA.localeCompare(nameB))
+ const over=planned.filter(([category,value])=>limits[category]>0&&value>limits[category])
+ const budget=planned.map(([category,value])=>{
+  const cap=limits[category]||0
+  const exceeded=cap>0&&value>cap
+  const ratio=cap>0?Math.max(0,Math.min(100,value/cap*100)):0
+  const label=cap>0?money(Math.abs(cap-value))+(exceeded?' over':' left'):value?money(value)+' spent':'Set a limit'
+  return '<button type=button class=money-category data-action=money-category data-category="'+cleanAttr(category)+'" data-over="'+exceeded+'"><span class=line><b>'+esc(category)+'</b><small class="'+(cap?'':'money-unset')+'">'+label+'</small></span><span class=money-meter aria-hidden=true><i style="width:'+ratio+'%"></i></span></button>'
+ }).join('')
+ const balance=type=>{
+  const items=plannerItems('balance').filter(item=>item.tag===type)
+  return moneyCard(type,'<strong>'+pAmount(pTotal(items))+'</strong>'+pRows(items,'')+pAdd('balance','',type,'+ '+type+' balance'))
+ }
+ const currency=money(income)
+ moneySnapshot.innerHTML=
+  '<nav class=money-period aria-label="Money month">'+pButton('‹','money-shift:-1','aria-label="Previous budget month"')+
+  '<input id=moneyMonthPicker type=month aria-label="Budget month" min=1900-01 max=9999-12 value="'+period+'">'+
+  pButton('›','money-shift:1','aria-label="Next budget month"')+'</nav>'+
+  '<div class=money-layout><section class="money-card money-headline"><div><h2>Left to spend</h2><strong>'+money(left)+'</strong><small>of the '+currency+' that came in this month</small>'+
+  '<div class=money-stats>'+moneyStat('Spent so far',spent,'money-spending')+moneyStat('Bills still to pay',due,'money-bills','aria-controls=moneyBills')+'</div>'+
+  meter+(remaining?'<div class=money-gauge-foot><small>'+remaining+' '+(remaining===1?'day':'days')+' to go</small><small>Safe to spend today · '+money(Math.max(0,Math.floor(left/remaining)))+'</small></div>':'')+
+  pButton('See my spending →','money-spending','class=money-link')+'</div>'+moneyTrend(period)+'</section>'+
+  moneyCard('Money in','<strong>'+currency+'</strong>'+pButton('See income','money-income')+
+   '<details id=moneyBills '+(moneyBillsOpen?'open':'')+'><summary>Bills still to pay</summary>'+pRows(bills,'No bills this month.')+pAdd('bill',period+'-01')+'</details>')+'</div>'+
+  '<section class="money-card money-budget"><div class=money-budget-head><h2>Budget</h2>'+pButton('Manage limits','page:2')+'</div>'+
+  '<div class=money-budget-grid>'+budget+'</div>'+
+  (over.length?'<p class=money-warning>'+over.map(([category,value])=>esc(category)+' is '+money(value-limits[category])+' over').join(' · ')+'</p>':'')+
+  (planned.length?'':pEmpty('Add a limit to start your monthly budget.'))+'</section>'+
+  '<div class=money-balances>'+balance('Savings')+balance('Debt')+'</div>'
+ const details=document.getElementById('moneyBills')
+ details.ontoggle=()=>{moneyBillsOpen=details.open}
 }
+let moneyBillsOpen=false
+moneySnapshot.addEventListener('click',event=>{
+ if(!event.target.closest('[data-action=money-bills]'))return
+ const details=document.getElementById('moneyBills')
+ details.open=!details.open
+ if(details.open)details.querySelector('summary').focus()
+})
 function pPantry(recipes,meals){
  const needed=recipes.filter(recipe=>meals.some(meal=>meal.name===recipe.name)).flatMap(recipe=>
   (recipe.next||'').split(',').map(ingredient=>ingredient.trim()).filter(Boolean))
@@ -1827,17 +2000,39 @@ captureForm.onsubmit=event=>{
  captureText.value=''
  captureStatus.textContent='Captured in Notes.'
 }
-for(const surface of [plannerContent,moneySnapshot,readingPlanner]){
+for(const surface of [plannerContent,moneySnapshot,moneyDetailBody,readingPlanner]){
  surface.addEventListener('click',event=>{
   const button=event.target.closest('button[data-action]')
   if(!button)return
   const [action,key,...rest]=button.dataset.action.split(':')
   const item=plannerItem(key)
   if(action==='page'){page(Number(key));return}
+  if(action==='money-month'){
+   setMoneyMonth(key)
+   moneySnapshot.querySelector('[data-action="money-month:'+key+'"]')?.focus()
+   return
+  }
+  if(action==='money-shift'){
+   const [year,monthNumber]=month.value.split('-').map(Number)
+   setMoneyMonth(moneyMonthAt(year,monthNumber+Number(key)))
+   moneySnapshot.querySelector('[data-action="money-shift:'+key+'"]')?.focus()
+   return
+  }
+  if(action==='money-spending'){openMoneyTransactions('Expense');return}
+  if(action==='money-income'){openMoneyTransactions('Income');return}
+  if(action==='money-category'){openMoneyCategory(button.dataset.category);return}
+  if(action==='money-category-entries'){openMoneyTransactions('Expense',moneyCategory);return}
+  if(action==='money-limit'&&originalData){
+   const category=moneyCategory
+   moneyDetail.close()
+   plannerEdit('budget',{}, {name:category,value:(limits[category]||0)/100})
+   plannerForm.elements.name.readOnly=true
+   return
+  }
   if(!originalData)return
   if(action==='add'){
    const [date,parent]=rest
-   plannerEdit(key,{}, {...(date?{date}:{}),...(parent?{parent}:{}),...(key==='readlog'&&parent?{name:plannerItem(parent)?.name}: {})})
+   plannerEdit(key,{}, {...(date?{date}:{}),...(parent?{parent}:{}),...(key==='readlog'&&parent?{name:plannerItem(parent)?.name}: {}),...(key==='balance'&&parent?{tag:parent,parent:undefined}:{})})
   }
   if(action==='edit'&&item)plannerEdit(item.type,item)
   if(action==='filter'){plannerFilter=[key,...rest].join(':');renderPlanner(currentPlannerPage)}
@@ -1915,6 +2110,6 @@ workspaceNav.addEventListener('click',event=>{
  if(!plannerPage.hidden)renderPlanner(currentPlannerPage)
 })
 
-page(6)
+page(0)
 openLedger()
 </script></html>
