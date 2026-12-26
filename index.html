@@ -449,6 +449,13 @@ aside{width:208px;background:#221915;color:#f8f4ec;border:0;padding:18px 12px;ga
 .planner-row .item-title{flex:1;min-width:0;text-align:left;overflow-wrap:anywhere;padding:4px}
 .planner-row .done,.planner-row.is-done .item-title{text-decoration:line-through}
 .planner-row input{margin:0 4px}
+.planner-entry{display:grid;grid-template-columns:minmax(0,1fr);align-items:start;gap:2px 5px}
+.planner-entry:has(>input){grid-template-columns:auto minmax(0,1fr)}
+.planner-entry>input{margin:6px 2px 0}
+.planner-entry-body{display:contents}
+.planner-entry-body .item-title{display:block;width:100%}
+.planner-entry-meta{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:3px;padding:0 4px 3px}
+.planner-entry-meta .planner-chip{max-width:100%;margin:0;overflow-wrap:anywhere;font-size:10px}
 .planner-week{display:grid;grid-template-columns:repeat(7,minmax(117px,1fr));gap:6px;overflow:auto;margin-bottom:12px}
 .planner-week .planner-panel{padding:8px;height:100%}
 .planner-week [data-plan-day].drag-over .planner-panel{outline:2px solid #779ebd;outline-offset:-2px}
@@ -1584,11 +1591,18 @@ const pDate=day=>day?habitFmt(day,{month:'short',day:'numeric'}):''
 const pWeekdays=['Mon','Tue','Wed','Thu','Fri','Sat','Sun']
 const pPhoto=item=>/^data:image\/(jpeg|png|webp);base64,[a-z0-9+/=]+$/i.test(item.image||'')?
  '<img src="'+item.image+'" alt="">':''
+function plannerEntryBody(item,day=''){
+ const time=item.time?(item.time+(item.end?'–'+item.end:'')):''
+ const metadata=pChip(day)+pChip(time)+pChip(item.tag)
+ return '<div class=planner-entry-body>'+pTitle(item)+
+  (metadata?'<div class=planner-entry-meta>'+metadata+'</div>':'')+'</div>'
+}
 function plannerRow(item){
  const canToggle=['task','routine','bucket','challenge','workout','grocery','triptask','chore','bill','priority','projectstep','goalstep'].includes(item.type)
  const done=item.type==='routine'?routineDone(item):item.done
- return '<div class=planner-row '+(item.done?'is-done':'')+' '+(['task','meal','workout','chore'].includes(item.type)?'draggable=true data-task="'+item.id+'"':'')+'>'+ (canToggle?'<input type=checkbox aria-label="Complete '+cleanAttr(item.name)+'" data-toggle="'+item.id+'" '+(done?'checked':'')+'>':'')+
- pTitle(item)+pChip(item.time?(item.time+(item.end?'–'+item.end:'')):'')+pChip(item.tag)+'</div>'
+ const drag=['task','meal','workout','chore'].includes(item.type)?' draggable=true data-task="'+item.id+'"':''
+ const checkbox=canToggle?'<input type=checkbox aria-label="Complete '+cleanAttr(item.name)+'" data-toggle="'+item.id+'" '+(done?'checked':'')+'>':''
+ return '<div class="planner-row planner-entry'+(done?' is-done':'')+'"'+drag+'>'+checkbox+plannerEntryBody(item)+'</div>'
 }
 const pRows=(items,empty='No items yet.')=>items.length?items.map(plannerRow).join(''):pEmpty(empty)
 const pAmount=value=>money(Math.round(Number(value||0)*100))
@@ -1972,8 +1986,7 @@ function renderPlanner(pageNumber){
 }
 function pItinerary(items){
  const ordered=[...items].sort((a,b)=>((a.date||'')+(a.time||'')).localeCompare((b.date||'')+(b.time||'')))
- if(tripMode==='Timeline')return ordered.map(item=>'<div class=planner-row>'+pChip(pDate(item.date))+
-  pChip(item.time)+pTitle(item)+pChip(item.tag)+'</div>').join('')||pEmpty('Add an itinerary entry.')
+ if(tripMode==='Timeline')return ordered.map(item=>'<div class="planner-row planner-entry">'+plannerEntryBody(item,pDate(item.date))+'</div>').join('')||pEmpty('Add an itinerary entry.')
  if(!ordered.length)return pEmpty('Add an itinerary entry.')
  const days=[...new Set(ordered.map(item=>item.date||''))]
  return pGrid(...days.map(day=>pPanel(day?dayLabel(day):'Undated',pRows(ordered.filter(item=>(item.date||'')===day)))))
