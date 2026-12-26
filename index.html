@@ -418,7 +418,10 @@ article,dialog {border-radius:11px}
 /* Life planner workspace */
 body{--pp-paper:#e9e5dc;--pp-white:#f8f6f0;--pp-ink:#29231f;--pp-muted:#625b51;--pp-line:#ded8ce;--pp-sage:#382920;--pp-wash:#e2eaf1}
 aside{width:208px;background:#221915;color:#f8f4ec;border:0;padding:18px 12px;gap:18px}
-.workspace-brand>span{background:#cce0f1;color:#251a16}
+.workspace-brand>span{background:#cce0f1;color:#251a16;flex:none}
+.workspace-brand svg{width:22px;height:22px}
+#workspaceNav .lifestyle-icon{width:20px;height:16px;flex:none}
+@media(max-width:650px){.workspace-brand svg{width:17px;height:17px}#workspaceNav .lifestyle-icon{width:14px;height:14px}}
 .workspace-brand small,#records{color:#d3c6bc}
 .workspace-body{margin-left:208px;padding:20px clamp(16px,3vw,46px) 0}
 #workspaceNav{align-items:stretch;grid-template-columns:minmax(0,1fr);gap:2px}
@@ -673,7 +676,11 @@ FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM
 OTHER DEALINGS IN THE FONT SOFTWARE.
  -->
 <aside aria-label="Workspace">
-<div class="workspace-brand"><span aria-hidden="true">S</span><div>Spendwise<small>Personal workspace</small></div></div>
+<div class="workspace-brand"><span aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" focusable="false">
+<path d="M4.5 15.5 9 7.7a1.5 1.5 0 0 1 2.6 0l3 5.2a1.5 1.5 0 0 0 2.6 0l2.3-4" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M5 19h14" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>
+<circle cx="19.5" cy="5" r="1.35" fill="currentColor"/>
+</svg></span><div>Spendwise<small>Personal workspace</small></div></div>
 <nav id="workspaceNav" aria-label="Pages">
 <button data-page=6 onclick="page(6)"><span aria-hidden=true>⌂</span>Home</button>
 <div class=nav-group>Productivity</div>
@@ -692,12 +699,12 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 <button data-page=16 onclick="page(16)"><span aria-hidden=true>↗</span>Workouts</button>
 <button data-page=17 onclick="page(17)"><span aria-hidden=true>♧</span>Meals</button>
 <div class=nav-group>Lifestyle</div>
-<button data-page=0 onclick="page(0)"><span aria-hidden=true>◇</span>Money</button>
-<button data-page=5 onclick="page(5)"><span aria-hidden=true>▤</span>Library</button>
-<button data-page=18 onclick="page(18)"><span aria-hidden=true>◫</span>Learning</button>
-<button data-page=19 onclick="page(19)"><span aria-hidden=true>↗</span>Travel</button>
-<button data-page=20 onclick="page(20)"><span aria-hidden=true>⌂</span>Household</button>
-<button data-page=21 onclick="page(21)"><span aria-hidden=true>♙</span>People</button>
+<button data-page=0 onclick="page(0)"><svg class="lifestyle-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M19 8V6a2 2 0 0 0-2-2H6a3 3 0 0 0 0 6h13a2 2 0 0 1 2 2v6a2 2 0 0 1-2 2H6a3 3 0 0 1-3-3V7"/><path d="M21 13h-5a2 2 0 0 0 0 4h5"/></svg>Money</button>
+<button data-page=5 onclick="page(5)"><svg class="lifestyle-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="3.5" y="4" width="4" height="16" rx="1"/><rect x="9.5" y="4" width="4" height="16" rx="1"/><path d="m15.5 5 3.8-1 4 15-3.8 1z"/></svg>Library</button>
+<button data-page=18 onclick="page(18)"><svg class="lifestyle-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M2.5 9 12 4.5 21.5 9 12 13.5 2.5 9zM6.5 11v5a9 9 0 0 0 11 0v-5M21.5 9v6"/></svg>Learning</button>
+<button data-page=19 onclick="page(19)"><svg class="lifestyle-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m21 3-6 18-3.5-8.5L3 9l18-6ZM21 3l-9.5 9.5"/></svg>Travel</button>
+<button data-page=20 onclick="page(20)"><svg class="lifestyle-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m3 10 9-7 9 7M5 9v11h14V9M9.5 20v-6h5v6"/></svg>Household</button>
+<button data-page=21 onclick="page(21)"><svg class="lifestyle-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="9" cy="7.5" r="3"/><path d="M3 20v-2a4.5 4.5 0 0 1 4.5-4.5h3A4.5 4.5 0 0 1 15 18v2M16 4.7a3 3 0 0 1 0 5.6m5 9.7v-2a4.5 4.5 0 0 0-3.5-4.4"/></svg>People</button>
 <div class=nav-group>Finance</div>
 <button data-page=1 onclick="page(1)"><span aria-hidden=true>≡</span>Transactions</button>
 <button data-page=2 onclick="page(2)"><span aria-hidden=true>◫</span>Budgets</button>
@@ -1090,7 +1097,7 @@ function page(i){
  if(i>=6)renderPlanner(i)
  if(i===5)renderReading()
  pageEyebrow.textContent=i<4?'Finance':'Life planner'
- document.getElementById('title').textContent=document.querySelector('#workspaceNav [data-page="'+i+'"]').textContent.trim().slice(1)
+ document.getElementById('title').textContent=document.querySelector('#workspaceNav [data-page="'+i+'"]').lastChild.textContent.trim()
  if(i===4)openHabits()
  if(i===1){resetFilters();filterChanged()}
  window.scrollTo(0,0)
