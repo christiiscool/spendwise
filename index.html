@@ -23,7 +23,7 @@ small,em,footer,label{font:inherit;color:var(--muted);font-size:13px}
 main{display:grid;grid-template-columns:1.85fr 1fr;gap:22px;align-items:start}
 main article{min-width:0}
 main.focus{display:block}
-main.focus article:not(.current){display:none}
+main.focus>article:not(.current){display:none}
 nav{justify-content:start;gap:5px;flex-wrap:wrap;margin:20px 0 7px}
 nav button{font-size:13px;padding:6px 10px}
 nav .active,#add,#save{background:var(--pp-sage);color:white}
@@ -506,7 +506,13 @@ aside{width:208px;background:#221915;color:#f8f4ec;border:0;padding:18px 12px;ga
 
 
 /* Money workspace */
-body.money-open main,body.money-open #periods,body.money-open #month,body.money-open #coverage,body.money-open #pageEyebrow{display:none}
+body.money-open main,body.money-open #coverage,body.money-open #pageEyebrow{display:none}
+body.money-open #periods:has([data-mode=month][aria-pressed=true])+#month{display:none}
+#moneyTrends .charts{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr)}
+#moneyTrends #plot button{flex:1 0 24px;min-width:24px}
+#moneyTrends #chartNote{overflow-wrap:anywhere}
+@media(max-width:1050px){#moneyTrends .charts{grid-template-columns:minmax(0,1fr)}}
+#moneyTrends[hidden],#moneySnapshot[hidden]{display:none}
 body.money-open header{align-items:center;border:0;margin:25px 0 10px;padding:0}
 body.money-open h1{font-size:clamp(37px,4vw,56px);margin:0 0 4px}
 body.money-open #financeStatus{min-height:0}
@@ -921,6 +927,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 <div role=status id=financeStatus><span id=syncText>Opening your account…</span><button hidden id=retry>Retry</button><button hidden id=resolveConflict>Load account copy</button><button hidden type=button id=deviceSettings>Install &amp; offline</button><a id=cloudSignIn hidden target="_top" href="/signin-with-chatgpt?return_to=%2Fapp">Sign in to sync</a></div><div id=notice hidden role=status><span id=noticeText></span> <button id=backupNow>Download backup</button><button onclick="notice.hidden=true">Dismiss</button></div>
 <div id=scene>
 <section id=moneySnapshot aria-label="Cash available"></section>
+<section id=moneyTrends aria-label="Cash flow overview" hidden></section>
 </div>
 <article id="library" hidden>
 <form id="libraryForm">
@@ -955,13 +962,13 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 <div role=status id=feedback></div><button id=foldAll>Collapse days</button><div id=list></div>
 <section id=transactionCalendar hidden aria-label="Transaction calendar"></section>
 </article>
-<article id=budgets><div class=line><h2>Category budgets</h2><button type=button id=editBudget disabled>Edit limits</button></div><em id=caption></em><div id=categories></div><details><summary>Cash flow and category charts</summary><section class="pp-budget-summary" id=stats></section>
+<article id=budgets><div class=line><h2>Category budgets</h2><button type=button id=editBudget disabled>Edit limits</button></div><em id=caption></em><div id=categories></div><details id=budgetTrends><summary>Cash flow and category charts</summary><div id=financeCharts><section class="pp-budget-summary" id=stats></section>
 <div class=charts>
 <article><h2 id=trendLabel></h2><div class=key><span></span>Income &nbsp; <span></span>Spending</div>
 <div class=graph><div id=axis></div><div id=plot></div><em id=chartNote></em></article>
 <article><h2>Spending by category</h2><div class=distribution><div id=ring role=img></div><div id=legend></div></div></article>
 </div>
-</details></article>
+</div></details></article>
 <article id=review hidden><h2>Review classifications</h2>
 <p>Across all months, tap a category to change it. Tap Needs review to confirm, or Confirmed to flag it again. Only bank posting status affects totals.</p>
 <button id=expenseQueue onclick="showQueue('expenses')"></button>
@@ -1053,7 +1060,7 @@ const cents=s=>Math.round(Number(String(s||0).replace('(','-').replace(/[^0-9.-]
 const palette = ['#afdcc7', '#bbc9f6', '#f4c2aa', '#d9c4ed', '#f0bcd3', '#efdc96']
 let categoryColors
 let rows=[],limits=Object.create(null),filter='All'
-let activePage=0,moneyPeriod='',moneyCategory=null
+let activePage=0,moneyMode='month',moneyPeriod='',moneyYear='',moneyCategory=null
 let changes={},historyStack=[],originalData
 function restoreChanges(data){
  originalData=data
@@ -1168,10 +1175,15 @@ clearFilters.onclick=()=>{resetFilters();filterChanged()}
 const months='Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec'.split(' ')
 const periodButtons=Array.from(periods.querySelectorAll('button'))
 function choosePeriod(mode,target){
- const dates=[...new Set([...rows.map(x=>x.date.slice(0,7)),...(mode==='month'&&target?[target]:[])])].sort().reverse()
- const years=[...new Set(dates.map(x=>x.slice(0,4)))]
+ const dates=[...new Set([...rows.map(x=>x.date.slice(0,7)),...(mode==='month'&&/^\d{4}-\d{2}$/.test(target||'')?[target]:[])])].sort().reverse()
+ const years=[...new Set([...dates.map(x=>x.slice(0,4)),...(mode==='year'&&/^\d{4}$/.test(target||'')?[target]:[])])].sort().reverse()
  const current=target??month.value
- const latest=rows.find(x=>x.r[7]==='Posted'&&x.date.startsWith(current.slice(0,4)))?.date.slice(0,7)||dates[0]||''
+ const yearPrefix=current.slice(0,4)
+ const matching=rows.find(x=>x.r[7]==='Posted'&&x.date.startsWith(yearPrefix))?.date.slice(0,7)||
+  dates.find(value=>value.startsWith(yearPrefix))
+ const emptyYear=mode==='month'&&/^\d{4}$/.test(current)&&!matching?current+'-01':''
+ if(emptyYear){dates.push(emptyYear);dates.sort().reverse()}
+ const latest=matching||emptyYear||dates[0]||''
  const values=mode==='year'?years:mode==='month'?dates:[]
  month.replaceChildren(new Option('All history',''),...values.map(v=>new Option(v.length===4?v:months[+v.slice(5)-1]+' '+v.slice(0,4),v)))
  month.options[0].hidden=!!values.length
@@ -1179,7 +1191,18 @@ function choosePeriod(mode,target){
  month.value=mode==='year'?(years.includes(current.slice(0,4))?current.slice(0,4):years[0]||''):mode==='month'?(dates.includes(current)?current:latest):''
  periodButtons.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.mode===mode)))
 }
-periodButtons.forEach(b=>b.onclick=()=>{choosePeriod(b.dataset.mode);filterChanged()})
+const selectedPeriodMode=()=>periodButtons.find(button=>button.getAttribute('aria-pressed')==='true')?.dataset.mode||'month'
+periodButtons.forEach(b=>b.onclick=()=>{
+ const mode=b.dataset.mode
+ const from=selectedPeriodMode()
+ const preferred=activePage===0
+  ?mode==='year'?(month.value.slice(0,4)||moneyYear||plannerToday().slice(0,4))
+   :mode==='month'?(from==='year'&&moneyPeriod.slice(0,4)!==month.value?month.value:moneyPeriod)
+   :undefined
+  :undefined
+ choosePeriod(mode,preferred)
+ filterChanged()
+})
 function charts(selected,groups,spent){
  const period=month.value
  const monthly=period.length===7
@@ -1228,7 +1251,7 @@ function charts(selected,groups,spent){
  legend.replaceChildren(...parts.map(([name,v])=>{
    const b=document.createElement('button')
    b.innerHTML='<span style="background:'+categoryColors.get(name)+'"></span>'+esc(name)+'<b>'+money(v)+'</b><small>'+(100*v/total).toFixed(1)+'%</small>'
-   b.onclick=()=>{page(1);filter='Expense';categoryFilter.value=name;filterChanged()}
+   b.onclick=()=>openMoneyTransactions('Expense',name)
    return b
  }))
  if(!total)legend.textContent='No posted spending in this period.'
@@ -1294,7 +1317,6 @@ function page(i){
   plannerDay=''
   plannerAnchor=''
  }
- if(activePage===0&&month.value.length===7)moneyPeriod=month.value
  activePage=i
  document.body.classList.toggle('money-open',i===0)
  document.body.classList.toggle('plan-open',i===7)
@@ -1304,8 +1326,7 @@ function page(i){
  captureText.placeholder=i===7?'Catch a thought – sort it later':'Catch a thought'
  moneySubtitle.hidden=i!==0
  if(i===0&&originalData){
-  choosePeriod('month',moneyPeriod||month.value.slice(0,7)||plannerToday().slice(0,7))
-  moneyPeriod=month.value
+  choosePeriod(moneyMode,moneySelection())
   filterChanged()
  }
  document.body.classList.toggle("libraryOpen",i===5);library.hidden=i!==5; if(i===5)drawShelf()
@@ -1330,6 +1351,7 @@ function page(i){
  document.getElementById('title').textContent=document.querySelector('#workspaceNav [data-page="'+i+'"]').lastChild.textContent.trim()
  if(i===4||i===7&&!habitState)openHabits()
  if(i===1){resetFilters();filterChanged()}
+ if(i===2&&financeCharts.parentElement!==budgetTrends)budgetTrends.append(financeCharts)
  window.scrollTo(0,0)
 }
 function load(data){
@@ -1340,9 +1362,7 @@ limits=Object.assign(Object.create(null),Object.fromEntries(data.budgets.map(([k
 const names=[...new Set([...Object.keys(limits),...rows.filter(x=>x.type==='Expense').map(x=>x.cat)])]
 categoryColors=new Map(names.map((name,index)=>[name,palette[index] ?? `hsl(${(index * 137.5) % 360} 52% 76%)`]))
 restoreChanges(data)
-const periodMode=periodButtons.find(button=>button.getAttribute('aria-pressed')==='true')?.dataset.mode||'month'
-const target=activePage===0?moneyPeriod||rows[0]?.date.slice(0,7)||plannerToday().slice(0,7):month.value
-choosePeriod(activePage===0?'month':periodMode,periodMode==='month'?target:undefined)
+choosePeriod(activePage===0?moneyMode:selectedPeriodMode(),activePage===0?moneySelection():month.value)
 entry.elements.account.innerHTML=[...new Set(rows.map(x=>x.r[1]))].map(a=>'<option>'+esc(a)+'</option>').join('')
 fields.account.add(new Option('New account…','__new'))
 statusText.textContent=rows.length+' records · Private account · Totals exclude pending entries, transfers and investments.'
@@ -1352,7 +1372,23 @@ function badge(kind){
  if(!['Pending','Income','Investment','Transfer'].includes(kind)) return esc(kind)
  return '<span class="status" data-kind="'+kind+'">'+kind+'</span>'
 }
+function moneySelection(){
+ const latest=rows[0]?.date.slice(0,7)||plannerToday().slice(0,7)
+ if(moneyMode==='month')return moneyPeriod||latest
+ if(moneyMode==='year')return moneyYear||latest.slice(0,4)
+}
 function render(){
+const moneyOpen=activePage===0
+if(moneyOpen){
+ moneyMode=selectedPeriodMode()
+ if(moneyMode==='month'&&month.value.length===7)moneyPeriod=month.value
+ if(moneyMode==='year'&&month.value.length===4)moneyYear=month.value
+}
+const overview=moneyOpen&&moneyMode!=='month'
+moneyTrends.hidden=!overview
+moneySnapshot.hidden=overview
+const chartsHost=overview?moneyTrends:budgetTrends
+if(financeCharts.parentElement!==chartsHost)chartsHost.append(financeCharts)
 let selected=rows.filter(x=>x.date.startsWith(month.value)),income=0,spent=0,groups=new Map(Object.keys(limits).map(k=>[k,0]))
 for(let x of selected)if(x.r[7]=='Posted'){
 if(x.type=='Income')income+=x.value
@@ -1506,6 +1542,7 @@ function finishEntry(data,persisted){
  undoEdit.disabled=true
  resetFilters()
  load(data)
+ moneyMode='month'
  moneyPeriod=date.slice(0,7)
  choosePeriod('month',moneyPeriod)
  page(0)
