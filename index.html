@@ -481,7 +481,7 @@ aside{width:208px;background:#221915;color:#f8f4ec;border:0;padding:18px 12px;ga
 .planner-columns{display:grid;grid-template-columns:minmax(190px,1fr) minmax(0,2fr);gap:10px;margin-bottom:12px}
 .planner-section{margin:10px 0 6px;font-size:11px;text-transform:uppercase;letter-spacing:.08em}
 .vision-board{display:grid;grid-template-columns:repeat(auto-fit,minmax(125px,1fr));gap:6px;margin-bottom:12px}
-.vision-board img:nth-child(2n){aspect-ratio:1.2}
+.vision-tile:nth-child(2n) img{aspect-ratio:1.2}
 #plannerModal{max-height:90vh;overflow:auto}
 #plannerModal textarea{display:block;width:100%;min-height:75px;margin:5px 0 12px;font:inherit;border:1px solid var(--line);border-radius:6px;padding:8px}
 #plannerStatus:empty{display:none}
@@ -578,9 +578,23 @@ body.money-open #financeStatus{min-height:0}
 .planner-month .planner-panel{min-height:100px}
 .planner-heat-controls{display:flex;gap:4px;flex-wrap:wrap}
 .planner-heat-controls [aria-pressed=true]{background:#dce9f1}
-.vision-tile{min-width:0}
-.vision-tile button:has(img){padding:0;width:100%;text-align:left}
-.vision-tile img{margin-bottom:2px}
+.vision-drop{border:1px dashed #d2c7b9;border-radius:7px;padding:8px;min-height:74px}
+.vision-drop.vision-over{background:#e7eef3;border-color:#779ebd}
+.vision-board:empty{margin:0}
+.vision-board{grid-template-columns:repeat(auto-fill,minmax(min(100%,125px),1fr))}
+.vision-tile{position:relative;min-width:0;border-radius:6px;background:#efebe3;padding:4px;cursor:grab}
+.vision-tile.vision-dragging{opacity:.45}
+.vision-tile.vision-before{box-shadow:-3px 0 0 #779ebd}
+.vision-tile.vision-after{box-shadow:3px 0 0 #779ebd}
+.vision-tile .vision-photo{display:block;padding:0;width:100%;text-align:left;overflow-wrap:anywhere}
+.vision-tile .vision-photo span{display:block;padding:2px 4px}
+.vision-tile img{margin-bottom:2px;pointer-events:none}
+.vision-order,.vision-upload{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.vision-order button{padding:1px 8px;font-size:14px;line-height:1.4}
+.vision-upload button{padding:4px 8px;background:#e3dacb;color:#382920}
+.vision-upload span,[data-vision-status]{font-size:11px;color:var(--muted)}
+[data-vision-status]{margin-top:3px}
+[data-vision-status]:empty{display:none}
 .planner-step-count{display:block;margin:3px 0}
 .planner-note-body textarea{display:block;resize:vertical;width:100%;min-height:150px;padding:8px;background:#fffdf8;border:1px solid var(--line);border-radius:6px;font:inherit}
 .planner-note-body button{margin-top:6px}
@@ -1783,7 +1797,7 @@ const pTitle=x=>pButton(x.name,'edit:'+x.id,'class="item-title'+(x.done?' done':
 const pDate=day=>day?habitFmt(day,{month:'short',day:'numeric'}):''
 const pWeekdays=['Mon','Tue','Wed','Thu','Fri','Sat','Sun']
 const pPhoto=item=>/^data:image\/(jpeg|png|webp);base64,[a-z0-9+/=]+$/i.test(item.image||'')?
- '<img src="'+item.image+'" alt="">':''
+ '<img src="'+item.image+'" alt="" draggable=false>':''
 function plannerEntryBody(item,day=''){
  const time=item.time?(item.time+(item.end?'–'+item.end:'')):''
  const metadata=pChip(day)+pChip(time)+pChip(item.tag)
@@ -2018,10 +2032,160 @@ function pHeat(days,end=plannerDate(),count=364){
  return '<span title="'+day+(checked.has(day)?' · Done':'')+'" data-hit="'+checked.has(day)+'"></span>'
  }).join('')+'</div>'
 }
+let visionUploading=false,visionMessage='',visionDragged=''
 function pVision(){
  const images=plannerItems('vision')
- return pPanel('Vision board','<div class=vision-board>'+images.map(item=>'<div class=vision-tile><button type=button data-action="edit:'+cleanAttr(item.id)+'">'+pPhoto(item)+esc(item.name)+'</button></div>').join('')+'</div>'+pAdd('vision'))
+ const tiles=images.map((item,index)=>{
+  const name=cleanAttr(item.name),id=cleanAttr(item.id)
+  return '<div class=vision-tile draggable=true data-vision-id="'+id+'">'+
+   '<button type=button class=vision-photo data-action="edit:'+id+'" aria-label="Edit '+name+'">'+pPhoto(item)+'<span>'+esc(item.name)+'</span></button>'+
+   '<div class=vision-order>'+
+   '<button type=button data-vision-move="-1" aria-label="Move '+name+' earlier" '+(index===0?'disabled':'')+'>‹</button>'+
+   '<button type=button data-vision-move="1" aria-label="Move '+name+' later" '+(index===images.length-1?'disabled':'')+'>›</button></div></div>'
+ }).join('')
+ return pPanel('Vision board','<div class=vision-drop data-vision-board>'+
+  '<div class=vision-board>'+tiles+'</div>'+
+  '<div class=vision-upload><button type=button data-vision-pick '+(visionUploading?'disabled':'')+'>Add photos</button>'+
+  '<input type=file data-vision-files accept="image/jpeg,image/png,image/webp" multiple hidden>'+
+  '<span>Drop photos here'+(images.length?' or drag tiles to rearrange them':'')+'.</span></div>'+
+  '<div data-vision-status role=status aria-live=polite>'+esc(visionMessage)+'</div></div>','vision-panel')
 }
+function visionStatus(message){
+ visionMessage=message
+ const node=plannerContent.querySelector('[data-vision-status]')
+ if(node)node.textContent=message
+ const button=plannerContent.querySelector('[data-vision-pick]')
+ if(button)button.disabled=visionUploading
+}
+function visionReorder(id,index){
+ const ordered=plannerItems('vision')
+ const from=ordered.findIndex(item=>item.id===id)
+ if(from===-1||index<0||index>=ordered.length||from===index)return
+ const [item]=ordered.splice(from,1)
+ ordered.splice(index,0,item)
+ visionMessage=item.name+' moved to position '+(index+1)+' of '+ordered.length+'.'
+ plannerMutate(items=>{
+  let at=0
+  for(let i=0;i<items.length;i++)if(items[i].type==='vision')items[i]=ordered[at++]
+ })
+}
+async function addVisionFiles(files){
+ if(!files.length||!originalData||visionUploading)return
+ const owner=accountKey
+ visionUploading=true
+ visionStatus('Preparing photos…')
+ const entries=[]
+ let skipped=0
+ try{
+  for(const file of files){
+   if(!['image/jpeg','image/png','image/webp'].includes(file.type)||file.size>12000000){
+    skipped++
+    continue
+   }
+   if(plannerAll().length+entries.length>=1500){skipped+=files.length-entries.length-skipped;break}
+   try{
+    const image=await plannerPhoto(file)
+    if(image.length>120000){skipped++;continue}
+    const name=file.name.replace(/\.[^.]+$/,'').trim().slice(0,120)||'Photo'
+    entries.push({id:crypto.randomUUID(),type:'vision',name,image})
+   }catch{skipped++}
+  }
+  if(accountKey!==owner){visionStatus('Your account changed. Add the photos again.');return}
+  let bytes=JSON.stringify(originalData.planner||{items:[]}).length
+  const accepted=[]
+  for(const entry of entries){
+   const cost=JSON.stringify(entry).length+1
+   if(bytes+cost>2900000||plannerAll().length+accepted.length>=1500){skipped++;continue}
+   bytes+=cost
+   accepted.push(entry)
+  }
+  visionUploading=false
+  const count=accepted.length
+  visionStatus((count?'Added '+count+(count===1?' photo.':' photos.'):'No photos added.')+
+   (skipped?' '+skipped+' skipped. Use JPG, PNG or WebP under 12 MB, and check that the workspace has room.':''))
+  if(count)plannerMutate(items=>items.push(...accepted))
+ }finally{
+  visionUploading=false
+  visionStatus(visionMessage)
+ }
+}
+plannerContent.addEventListener('click',event=>{
+ const board=event.target.closest('[data-vision-board]')
+ if(!board)return
+ if(event.target.closest('[data-vision-pick]'))board.querySelector('[data-vision-files]').click()
+ const move=event.target.closest('[data-vision-move]')
+ if(!move)return
+ const id=move.closest('[data-vision-id]').dataset.visionId
+ const ordered=plannerItems('vision')
+ const next=ordered.findIndex(item=>item.id===id)+Number(move.dataset.visionMove)
+ visionReorder(id,next)
+ const tile=plannerContent.querySelector('[data-vision-id="'+CSS.escape(id)+'"]')
+ const control=tile?.querySelector('[data-vision-move="'+move.dataset.visionMove+'"]:not(:disabled)')||tile?.querySelector('.vision-photo')
+ control?.focus({preventScroll:true})
+})
+plannerContent.addEventListener('change',event=>{
+ if(!event.target.matches('[data-vision-files]'))return
+ const files=Array.from(event.target.files)
+ event.target.value=''
+ addVisionFiles(files)
+})
+function clearVisionDrop(){
+ for(const node of plannerContent.querySelectorAll('.vision-over,.vision-before,.vision-after')){
+  node.classList.remove('vision-over','vision-before','vision-after')
+ }
+}
+function visionAfter(event,tile){
+ const bounds=tile.getBoundingClientRect()
+ const single=getComputedStyle(tile.parentElement).gridTemplateColumns.split(' ').length===1
+ return single?event.clientY>bounds.top+bounds.height/2:event.clientX>bounds.left+bounds.width/2
+}
+plannerContent.addEventListener('dragstart',event=>{
+ const tile=event.target.closest('[data-vision-id]')
+ if(!tile||event.target.closest('[data-vision-move]'))return
+ visionDragged=tile.dataset.visionId
+ event.dataTransfer.setData('text/plain',visionDragged)
+ event.dataTransfer.effectAllowed='move'
+ tile.classList.add('vision-dragging')
+})
+plannerContent.addEventListener('dragover',event=>{
+ const board=event.target.closest('[data-vision-board]')
+ if(!board)return
+ const files=event.dataTransfer.types.includes('Files')
+ if(!files&&!visionDragged)return
+ event.preventDefault()
+ event.dataTransfer.dropEffect=files?'copy':'move'
+ clearVisionDrop()
+ const tile=event.target.closest('[data-vision-id]')
+ if(!files&&tile&&tile.dataset.visionId!==visionDragged)tile.classList.add(visionAfter(event,tile)?'vision-after':'vision-before')
+ else if(files||!tile)board.classList.add('vision-over')
+})
+plannerContent.addEventListener('dragleave',event=>{
+ const board=event.target.closest('[data-vision-board]')
+ if(board&&!board.contains(event.relatedTarget))clearVisionDrop()
+})
+plannerContent.addEventListener('drop',event=>{
+ const board=event.target.closest('[data-vision-board]')
+ if(!board||(!event.dataTransfer.files.length&&!visionDragged))return
+ event.preventDefault()
+ clearVisionDrop()
+ if(event.dataTransfer.files.length){
+  addVisionFiles(Array.from(event.dataTransfer.files))
+  return
+ }
+ const id=visionDragged
+ visionDragged=''
+ board.querySelector('.vision-dragging')?.classList.remove('vision-dragging')
+ const tile=event.target.closest('[data-vision-id]')
+ if(tile?.dataset.visionId===id)return
+ const images=plannerItems('vision').filter(item=>item.id!==id)
+ const index=tile?images.findIndex(item=>item.id===tile.dataset.visionId)+(visionAfter(event,tile)?1:0):images.length
+ visionReorder(id,index)
+})
+plannerContent.addEventListener('dragend',()=>{
+ visionDragged=''
+ plannerContent.querySelector('.vision-dragging')?.classList.remove('vision-dragging')
+ clearVisionDrop()
+})
 const pBookPage=book=>book.finished&&book.target?Number(book.target):Math.min(book.target||Infinity,Number(book.value||0)+pTotal(pRelated('readlog',book.id)))
 function pReadingMonthNav(){
  return '<div class=planner-toolbar>'+pButton('‹','reading-month:-1','aria-label="Previous reading month"')+
