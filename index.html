@@ -692,6 +692,95 @@ body.plan-open{--plan-card:#f6f3ec;--plan-row:#eeeae2;--plan-line:#e6e0d5;--plan
 #deviceDialog{width:min(460px,94vw)}
 #deviceDialog .device-actions{display:flex;flex-wrap:wrap;gap:5px}
 #cloudSignIn{color:var(--green);margin-left:6px}
+
+.plan-week .plan-day-column{background:#f7f4ee}
+.plan-day-head .plan-today-number{display:grid;place-items:center;min-width:18px;height:18px;padding:0;border-radius:50%;background:#dce9f1;color:#2d465a}
+.plan-row.event{grid-template-columns:13px minmax(0,1fr)}
+.plan-row button,.plan-event-edit{font-weight:550}
+.plan-quick-add{margin-top:4px}
+.plan-quick-add .plan-add{display:block;width:100%;padding:5px 4px;border-radius:4px}
+.plan-quick-add .plan-add:hover,.plan-quick-add .plan-add[aria-expanded=true]{background:#ede8df}
+.plan-quick-add .planner-inline{margin-top:2px;flex-wrap:wrap}
+.plan-quick-add .planner-inline input{flex:1 1 74px}
+.plan-quick-add .planner-inline output:empty{display:none}
+.plan-quick-add .planner-inline button{padding:4px 6px;font-size:11px}
+.plan-quick-add [data-plan-quick-form][hidden]{display:none}
+.plan-calendar:not(.single){border:1px solid #ddd7cd;background:#f8f5ee;padding:8px}
+.plan-calendar:not(.single) .plan-timeline-head{padding:2px 3px 5px}
+.plan-time-column{box-shadow:inset 1px 0 #e9e4db;border-radius:2px}
+.plan-time-column.is-today{background-color:#edf3f357}
+.plan-all-day{background:#f0ebe37a;border-radius:4px;margin:0 0 5px;padding:3px}
+.plan-all-day .plan-row-name{white-space:normal}
+.plan-event{display:grid;grid-template-columns:13px minmax(0,1fr);align-items:start;gap:3px;padding:2px 3px;border:1px solid #30251d10}
+.plan-event:focus-within{filter:brightness(.98);z-index:2}
+.plan-event-edit{display:block;min-width:0;width:100%;padding:0;background:transparent;color:inherit;text-align:left;font-size:inherit;line-height:inherit;border-radius:2px}
+.plan-event-edit:hover{background:transparent;color:inherit}
+.plan-event.done .plan-event-name{text-decoration:line-through;color:#655c51}
+.plan-check{appearance:none;width:11px;height:11px;padding:0;margin:0;border:1px solid #80786b;border-radius:50%;background:transparent;cursor:pointer}
+.plan-check:checked{background:#382d24;border-color:#382d24}
+.plan-check:checked::after{content:'✓';display:block;color:white;font-size:8px;line-height:9px;text-align:center}
+.plan-event-resize{height:6px;left:17px}
+.plan-day-details .plan-panel{background:#f7f4ee}
+.plan-calendar-add{padding:4px 8px;margin:0 0 6px;color:var(--plan-text);font-size:11px}
+.plan-calendar-add:hover{background:#ede8df}
+
+.notes-open #pageEyebrow,.notes-open #syncText[data-saved=true],.notes-open #statusText{display:none}
+.notes-open header{margin:26px 0 14px;padding:0;border:0}
+.notes-open h1{font-size:clamp(32px,3.2vw,46px);margin:0 0 5px}
+#notesSubtitle{margin:0;color:var(--muted);font-size:12px}
+:is(.plan-open,.notes-open) .workspace-body{position:relative}
+:is(.plan-open,.notes-open) #financeStatus:has(#syncText[data-saved=true]) #deviceSettings{position:absolute;top:20px;right:clamp(16px,3vw,46px);font-size:11px;padding:5px 7px}
+.notes-open #captureForm{max-width:390px}
+.notes-open #captureForm input{border-color:transparent;border-radius:4px;font-size:12px;padding:6px 9px}
+.notes-open #captureForm:not(:focus-within) button{display:none}
+@media(max-width:650px){
+ :is(.plan-open,.notes-open) #captureForm{max-width:calc(100% - 106px)}
+ :is(.plan-open,.notes-open) #financeStatus:has(#syncText[data-saved=true]) #deviceSettings{top:12px;right:10px}
+}
+.notes-layout{display:grid;grid-template-columns:minmax(205px,1fr) minmax(0,2.25fr);gap:9px;align-items:stretch}
+.notes-sidebar,.notes-editor{min-width:0;border:1px solid #ddd7cd;border-radius:8px;background:#f8f5ef}
+.notes-sidebar{padding:9px;min-height:460px}
+.notes-tools{display:flex;gap:4px;align-items:center}
+.notes-search{display:flex;align-items:center;gap:3px;flex:1;min-width:0;border-radius:5px;background:#eee9de;padding-left:6px;color:#6a6054}
+.notes-search svg{width:14px;height:14px;flex:none}
+.notes-search input{width:100%;min-width:0;border:0;border-radius:5px;background:none;font-size:12px;padding:7px 4px}
+.notes-tools>button{padding:6px;font-size:11px;white-space:nowrap}
+.notes-filters{display:flex;align-items:center;flex-wrap:wrap;gap:3px;margin-top:7px}
+.notes-tag{font-size:10px;line-height:1.4;padding:2px 6px;border-radius:4px;background:#e7ebec;color:#334f5e;overflow-wrap:anywhere}
+.notes-tag:nth-child(3n+2){background:#eae7db;color:#625542}
+.notes-tag:nth-child(3n+3){background:#e9e2eb;color:#654f68}
+button.notes-tag[aria-pressed=true]{background:#cddce5;color:#294456}
+.notes-list{display:grid;gap:3px;margin-top:7px;max-height:540px;overflow:auto}
+.notes-list button{display:block;width:100%;text-align:left;padding:7px 6px;border-radius:5px;min-width:0;color:#342b24}
+.notes-list button:hover{background:#eee9df}
+.notes-list button[aria-pressed=true]{background:#e8e2d7;box-shadow:inset 2px 0 #9b8876}
+.notes-list-title{display:flex;align-items:center;gap:5px}
+.notes-list-title strong,.notes-excerpt{white-space:nowrap;text-overflow:ellipsis;overflow:hidden;min-width:0}
+.notes-list-title strong{font-size:12px;font-weight:650}
+.notes-pin{width:11px;height:11px;flex:none;color:#96533e}
+.notes-excerpt{display:block;margin:2px 0;color:#625950;font-size:11px}
+.notes-list-tags{display:flex;gap:3px;flex-wrap:wrap;margin-top:3px}
+.notes-editor{padding:15px 17px}
+.notes-editor-head{display:flex;justify-content:space-between;align-items:flex-start;gap:5px;flex-wrap:wrap}
+.notes-editor h2{font:600 clamp(18px,2vw,25px)/1.2 'DM Sans',system-ui,sans-serif;letter-spacing:-.025em;max-width:100%;margin:0;overflow-wrap:anywhere}
+.notes-editor-actions{display:flex;gap:3px;flex-wrap:wrap}
+.notes-editor-actions button{font-size:11px;padding:3px 6px}
+.notes-tag-line{display:flex;gap:4px;align-items:center;flex-wrap:wrap;margin:8px 0}
+.notes-add-tag{padding:2px 6px;border:1px solid #d5cbbd;border-radius:8px;font-size:11px}
+.notes-tag-form{display:flex;align-items:center;gap:4px;flex-wrap:wrap;margin:0 0 7px}
+.notes-tag-form[hidden]{display:none}
+.notes-tag-form input{max-width:100%;font-size:12px;padding:4px 6px}
+.notes-tag-form button{padding:4px 6px;font-size:11px}
+.notes-tag-form output{font-size:11px;color:#844b3a}
+.notes-editor .planner-note-body textarea{min-height:360px;margin:0;padding:12px;border-color:#e5dfd4;background:#fbf9f4;font-size:13px;line-height:1.6;resize:vertical}
+.notes-editor .planner-note-body button{padding:6px 10px;font-size:12px}
+.notes-empty{color:var(--muted);font-size:12px;padding:6px}
+.calendar-grid{background:#f7f3eb;border:1px solid var(--line);border-radius:8px;padding:6px}
+.calendar-grid button{background:var(--pp-white);border-color:#e6dfd3}
+.calendar-grid button:hover:not(:disabled),.calendar-grid [aria-pressed=true]{background:#dce9f1;color:#293e4d;border-color:#aebfcc}
+.calendar-grid button:disabled{background:#f2eee5;opacity:.65}
+@media(max-width:650px){.notes-layout{grid-template-columns:minmax(0,1fr)}.notes-sidebar{min-height:0}.notes-list{max-height:210px}.notes-editor{padding:12px}.notes-editor .planner-note-body textarea{min-height:250px}}
+
 </style>
 <!-- Copyright 2014 The DM Sans Project Authors (https://github.com/googlefonts/dm-fonts) DMSans-Italic[opsz,wght].ttf: Copyright 2014 The DM Sans Project Authors (https://github.com/googlefonts/dm-fonts)
 
@@ -827,7 +916,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 <div class="workspace-body">
 <form id=captureForm><input id=captureText aria-label="Quick note" placeholder="Catch a thought" maxlength=120 required><button id=captureSave disabled>Capture</button></form>
 <div id=captureStatus role=status></div>
-<header><div><div class=eyebrow id=pageEyebrow>Personal budget · SGD</div><h1 id=title></h1><div id=coverage></div><p id=moneySubtitle hidden>What came in, what went out, what’s left, and what you’re saving for.</p><p id=planSubtitle hidden>Everything for the week in one place. Drag a task onto a day.</p></div>
+<header><div><div class=eyebrow id=pageEyebrow>Personal budget · SGD</div><h1 id=title></h1><div id=coverage></div><p id=moneySubtitle hidden>What came in, what went out, what’s left, and what you’re saving for.</p><p id=planSubtitle hidden>Everything for the week in one place. Drag a task onto a day.</p><p id=notesSubtitle hidden>Lists, ideas and anything you want to keep.</p></div>
 <div class=controls id=financeControls><div id=periods><button data-mode=month>Month</button><button data-mode=year>Year</button><button data-mode=all>All history</button></div><select id=month aria-label="Select period"></select><button id=add hidden>Add transaction</button></div></header>
 <div role=status id=financeStatus><span id=syncText>Opening your account…</span><button hidden id=retry>Retry</button><button hidden id=resolveConflict>Load account copy</button><button hidden type=button id=deviceSettings>Install &amp; offline</button><a id=cloudSignIn hidden target="_top" href="/signin-with-chatgpt?return_to=%2Fapp">Sign in to sync</a></div><div id=notice hidden role=status><span id=noticeText></span> <button id=backupNow>Download backup</button><button onclick="notice.hidden=true">Dismiss</button></div>
 <div id=scene>
@@ -1210,6 +1299,8 @@ function page(i){
  document.body.classList.toggle('money-open',i===0)
  document.body.classList.toggle('plan-open',i===7)
  planSubtitle.hidden=i!==7
+ notesSubtitle.hidden=i!==10
+ document.body.classList.toggle('notes-open',i===10)
  captureText.placeholder=i===7?'Catch a thought – sort it later':'Catch a thought'
  moneySubtitle.hidden=i!==0
  if(i===0&&originalData){
@@ -1870,7 +1961,7 @@ const planMinutes=time=>/^([01]\d|2[0-3]):[0-5]\d$/.test(time||'')?Number(time.s
 const planTime=minute=>String(Math.floor(minute/60)).padStart(2,'0')+':'+String(minute%60).padStart(2,'0')
 const planDayTag=day=>'<div class=plan-day-head>'+
  pButton(pWeekdays[(habitDate(day).getDay()+6)%7]+(day===plannerToday()?' ·':''),'day:'+day,'aria-label="'+cleanAttr(dayLabel(day))+'"')+
- '<span>'+Number(day.slice(-2))+'</span></div>'
+ '<span'+(day===plannerToday()?' class=plan-today-number':'')+'>'+Number(day.slice(-2))+'</span></div>'
 function planToolbar(week){
  const day=plannerDate()
  const monthName=date=>habitFmt(date,{month:'long'})
@@ -1886,17 +1977,24 @@ function planToolbar(week){
    pButton(mode,'mode:'+mode,'aria-pressed="'+(mode===plannerMode)+'"')).join('')+
    pButton('Google Calendar','calendar-settings')+'</div></div>'
 }
+function planCheckbox(item){
+ return '<input class=plan-check type=checkbox data-toggle="'+cleanAttr(item.id)+'" aria-label="Complete '+cleanAttr(item.name)+'" '+(item.done?'checked':'')+'>'
+}
 function planRow(item,{event=false,showTime=false,showTag=false,plain=false}={}){
  const drag=item.type==='task'?' draggable=true data-task="'+cleanAttr(item.id)+'"':''
  const title=(showTime&&item.time?'<span class=plan-row-time>'+esc(item.time)+'</span>':'')+
   '<span class=plan-row-name>'+esc(item.name)+'</span>'+(showTag&&item.tag?'<span class=plan-row-tag>'+esc(item.tag)+'</span>':'')
  return '<div class="plan-row'+(event||plain?' event':'')+(item.done?' is-done':'')+'"'+drag+
   (event||plain?' style="--event-color:'+planColor(item)+'"':'')+'>'+
-  (event||plain?'':'<input type=checkbox data-toggle="'+cleanAttr(item.id)+'" aria-label="Complete '+cleanAttr(item.name)+'" '+(item.done?'checked':'')+'>')+
+  planCheckbox(item)+
   '<button type=button data-action="edit:'+cleanAttr(item.id)+'" aria-label="'+cleanAttr(item.name)+'">'+title+'</button></div>'
 }
 function planAdd(type,date,label,attrs=''){
  return pButton(label,'add:'+type+':'+date+':','class=plan-add '+attrs)
+}
+function planTaskAdd(day,label){
+ return '<div class=plan-quick-add>'+pButton('+ Add','plan-inline','class=plan-add aria-expanded=false aria-label="'+cleanAttr(label)+'"')+
+  '<div data-plan-quick-form hidden>'+pInline('task','Task name',day)+'</div></div>'
 }
 function planWeek(dates,tasks){
  return '<div class="planner-week plan-week">'+dates.map(day=>{
@@ -1905,7 +2003,7 @@ function planWeek(dates,tasks){
   return '<section class=plan-day-column data-plan-day="'+day+'">'+planDayTag(day)+
    timed.map(item=>planRow(item,{event:true,showTime:true})).join('')+
    entries.filter(item=>planMinutes(item.time)===null).map(item=>planRow(item)).join('')+
-   planAdd('task',day,'+ Add','aria-label="Add task on '+day+'"')+'</section>'
+   planTaskAdd(day,'Add task on '+day)+'</section>'
  }).join('')+'</div>'
 }
 function planPanel(title,content,extra=''){
@@ -1973,26 +2071,27 @@ function planTimeline(dates,tasks){
  const header=dayMode?'':'<div></div>'+dates.map(day=>'<div class=plan-timeline-head>'+planDayTag(day)+'</div>').join('')
  const allDayRow=(!dayMode?'<div class=plan-all-label>All day</div>'+dates.map(day=>
   '<div class=plan-all-day data-plan-day="'+day+'" data-slot="">'+allDay.filter(item=>item.date===day).map(item=>planRow(item,{plain:true})).join('')+
-  planAdd('task',day,'+ Add','aria-label="Add all-day task on '+day+'"')+'</div>').join(''):'')
+  planTaskAdd(day,'Add all-day task on '+day)+'</div>').join(''):'')
  return '<div class=plan-calendar-scroll><div class="plan-calendar'+(dayMode?' single':'')+'" style="--plan-days:'+dates.length+';--plan-hours:'+hours.length+';--plan-hour:'+hourHeight+'px">'+header+allDayRow+
   '<div class=plan-hours>'+hours.map((hour,index)=>'<span class=plan-hour-label style="--plan-index:'+index+'">'+planTime(hour*60)+'</span>').join('')+'</div>'+
   dates.map(day=>{
    const daily=planEventLanes(scheduled.filter(event=>event.item.date===day).sort((a,b)=>a.start-b.start||b.end-a.end))
-   return '<div class=plan-time-column data-plan-day="'+day+'" data-plan-start="'+firstHour*60+'">'+hours.map(hour=>{
+   return '<div class="plan-time-column'+(day===plannerToday()?' is-today':'')+'" data-plan-day="'+day+'" data-plan-start="'+firstHour*60+'">'+hours.map(hour=>{
     const time=planTime(hour*60)
     return pButton('+','slot:'+day+':'+time,'class=plan-slot data-plan-day="'+day+'" data-slot="'+time+'" aria-label="Add task at '+time+' on '+day+'"')
    }).join('')+daily.map(({item,start,end,lane,lanes})=>{
     const endLabel=item.end?'–'+item.end:''
     const compact=end-start<=45
-    const style='--event-top:'+offset(start)+'px;--event-height:'+Math.max(12,offset(end)-offset(start)-1)+
+    const style='--event-top:'+offset(start)+'px;--event-height:'+Math.max(16,offset(end)-offset(start)-1)+
      'px;--event-left:'+lane/lanes*100+'%;--event-width:calc('+100/lanes+'% - 2px);--event-color:'+planColor(item)
-    return '<button type=button class="plan-event'+(item.done?' done':'')+'" data-action="edit:'+cleanAttr(item.id)+'" data-task="'+cleanAttr(item.id)+'" style="'+style+
-     '" title="'+cleanAttr(item.name+' · '+item.time+endLabel)+'" aria-label="'+cleanAttr(item.name+' · '+item.time+endLabel)+'">'+
+    const label=cleanAttr(item.name+' · '+item.time+endLabel)
+    return '<div class="plan-event'+(item.done?' done':'')+'" data-task="'+cleanAttr(item.id)+'" style="'+style+'" title="'+label+'">'+
+     planCheckbox(item)+'<button type=button class=plan-event-edit data-action="edit:'+cleanAttr(item.id)+'" aria-label="'+label+'">'+
      (compact?'<span class=plan-event-name>'+ (dayMode?esc(item.time)+' · ':'')+esc(item.name)+(dayMode?'':' · '+esc(item.time))+'</span>':
       (dayMode?'<span class=plan-event-time>'+esc(item.time+endLabel)+'</span>':'')+
       '<span class=plan-event-name>'+esc(item.name)+'</span>'+
       (dayMode?'':'<span class=plan-event-time>'+esc(item.time+endLabel)+'</span>'))+
-     '<span class=plan-event-resize aria-hidden=true></span></button>'
+     '<span class=plan-event-resize aria-hidden=true></span></button></div>'
    }).join('')+(day===plannerToday()&&minute>=firstHour*60&&minute<lastHour*60?'<span class=plan-now style="top:'+offset(minute)+'px"></span>':'')+'</div>'
   }).join('')+'</div></div>'
 }
@@ -2009,12 +2108,13 @@ function planView(week){
  let layout
  if(plannerMode==='Timeline')layout=planTimeline(week,tasks)
  else if(plannerMode==='Day')layout='<div class=plan-day-layout>'+
-  planPanel('The day’s schedule',planTimeline([day],tasks))+
+  planPanel('The day’s schedule',pButton('+ Add','slot:'+day+':09:00','class=plan-calendar-add aria-label="Add scheduled task"')+planTimeline([day],tasks))+
   '<div class=plan-day-details>'+planPriorities(day)+
-  planPanel('Tasks',checklist.filter(item=>item.date===day).map(item=>planRow(item,{showTag:true})).join('')+planAdd('task',day,'+ Add'))+'</div>'+
+  planPanel('Tasks',checklist.filter(item=>item.date===day).map(item=>planRow(item,{showTag:true})).join('')+planTaskAdd(day,'Add task for this day'))+'</div>'+
   habits+'</div>'
  else layout=planWeek(week,checklist)+'<div class=plan-support>'+planPriorities(day)+habits+'</div>'
- return planToolbar(week)+(agenda?'<p class=plan-gesture-help>Drag a time range to add a task. Drag a task to move it, or its bottom edge to resize.</p>'+inbox+layout:layout+inbox)
+ return planToolbar(week)+(agenda?'<p class=plan-gesture-help>Drag a time range to add a task. Drag a task to move it, or its bottom edge to resize.</p>':'')+
+  (agenda&&unscheduled.length?inbox+layout:layout+inbox)
 }
 function pMonth(month,items,action=''){
  const first=new Date(month+'-01T12:00:00'),last=new Date(first)
@@ -2377,15 +2477,7 @@ function renderPlanner(pageNumber){
     (item.next?'<p>Next step · '+esc(item.next)+'</p>':'')+pStepList('projectstep',item.id,'Add a project step')
   })
  }
- if(pageNumber===10){
-  const notes=filtered.filter(item=>[item.name,item.note,item.tag].some(value=>String(value||'').toLowerCase().includes(plannerQuery.toLowerCase())))
-   .sort((a,b)=>Number(Boolean(b.pinned))-Number(Boolean(a.pinned)))
-  const note=notes.find(item=>item.id===plannerSelected)||notes[0]
-  html=pAdd(type)+pFilters(items)+' <input id=plannerNoteSearch type=search aria-label="Search notes" placeholder="Search notes" value="'+cleanAttr(plannerQuery)+'">'+
-   '<div class=planner-columns>'+pPanel('Notes',notes.map(item=>pButton((item.pinned?'★ ':'')+item.name,'select:'+item.id)).join('')||pEmpty('No matching notes.'))+
-   (note?pPanel(note.name,pChip(note.tag)+'<form class=planner-note-body data-note="'+cleanAttr(note.id)+'"><textarea name=body maxlength=4000 aria-label="Note text">'+esc(note.note||'')+'</textarea><button class=planner-primary>Save note</button></form>'+
-    pButton('Edit details','edit:'+note.id)+pButton(note.pinned?'Unpin':'Pin','pin:'+note.id)):pPanel('Note',pEmpty('Choose or add a note.')))+'</div>'
- }
+ if(pageNumber===10)html=notesView(items)
  if(pageNumber===11){
   const previous=week.map(day=>habitShift(day,-7))
   const last=plannerItems('task').filter(item=>previous.includes(item.date))
@@ -2480,6 +2572,40 @@ function renderPlanner(pageNumber){
  })
  plannerContent.innerHTML=html
 }
+const noteDrafts=new Map()
+const noteTags=note=>String(note.tag||'').split(',').map(tag=>tag.trim()).filter(Boolean)
+function notesTagLabel(tag){
+ return '<span class=notes-tag>'+esc(tag)+'</span>'
+}
+function notesView(items){
+ const tags=[...new Set(items.flatMap(noteTags))].sort((a,b)=>a.localeCompare(b))
+ const query=plannerQuery.trim().toLowerCase()
+ const notes=items.filter(item=>(!plannerFilter||noteTags(item).includes(plannerFilter))&&
+  [item.name,item.note,item.tag].some(value=>String(value||'').toLowerCase().includes(query)))
+  .sort((a,b)=>Number(Boolean(b.pinned))-Number(Boolean(a.pinned)))
+ const note=notes.find(item=>item.id===plannerSelected)||notes[0]
+ const pin='<svg class=notes-pin viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden=true><path d="m6 10-3 3m2-5 3-1 2-4 3 3-4 2-1 3z"/></svg>'
+ const search='<div class=notes-tools><label class=notes-search><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden=true><circle cx="8.5" cy="8.5" r="4.5"/><path d="m12 12 4 4"/></svg>'+
+  '<input id=plannerNoteSearch type=search aria-label="Search notes" placeholder="Search notes" value="'+cleanAttr(plannerQuery)+'"></label>'+
+  pButton('+ Note','add:note::','aria-label="Add note"')+'</div>'
+ const filters=tags.length?'<div class=notes-filters role=group aria-label="Filter notes">'+['',...tags].map(tag=>
+  pButton(tag||'All','notes-filter:'+tag,'class=notes-tag aria-pressed="'+(tag===plannerFilter)+'"')).join('')+'</div>':''
+ const list=notes.map(item=>'<button type=button data-action="select:'+cleanAttr(item.id)+'" aria-label="'+cleanAttr(item.name)+'" aria-pressed="'+(note===item)+'">'+
+  '<span class=notes-list-title>'+(item.pinned?pin:'')+'<strong>'+esc(item.name)+'</strong></span>'+
+  (item.note?'<span class=notes-excerpt>'+esc(item.note.trim().split('\n').find(line=>line.trim())||'')+'</span>':'')+
+  '<span class=notes-list-tags>'+noteTags(item).slice(0,3).map(notesTagLabel).join('')+'</span></button>').join('')
+ const editor=note?'<div class=notes-editor-head><h2>'+esc(note.name)+'</h2><div class=notes-editor-actions>'+
+  pButton(note.pinned?'Unpin':'Pin','pin:'+note.id,'aria-pressed="'+Boolean(note.pinned)+'"')+
+  pButton('Edit details','edit:'+note.id)+'</div></div>'+
+  '<div class=notes-tag-line>'+noteTags(note).map(notesTagLabel).join('')+pButton('+ Add a tag','note-show-tags','class=notes-add-tag aria-expanded=false')+'</div>'+
+  '<form class=notes-tag-form data-note-tag="'+cleanAttr(note.id)+'" hidden><input name=tag aria-label="New tag" maxlength=60 required placeholder="New tag"><button class=planner-primary>Add tag</button><output role=status></output></form>'+
+  '<form class=planner-note-body data-note="'+cleanAttr(note.id)+'"><textarea name=body maxlength=4000 aria-label="Note text" placeholder="Start writing…">'+
+  esc(noteDrafts.get(note.id)??note.note??'')+'</textarea><button class=planner-primary>Save note</button></form>':
+  '<p class=notes-empty>'+ (items.length?'Select a note to start writing.':'Add a note to start writing.')+'</p>'
+ return '<div class=notes-layout><section class=notes-sidebar aria-label="Note list">'+search+filters+
+  '<div class=notes-list>'+(list||'<p class=notes-empty>No matching notes.</p>')+'</div></section>'+
+  '<section class=notes-editor aria-label="Note editor">'+editor+'</section></div>'
+}
 function pItinerary(items){
  const ordered=[...items].sort((a,b)=>((a.date||'')+(a.time||'')).localeCompare((b.date||'')+(b.time||'')))
  if(tripMode==='Timeline')return ordered.map(item=>'<div class="planner-row planner-entry">'+plannerEntryBody(item,pDate(item.date))+'</div>').join('')||pEmpty('Add an itinerary entry.')
@@ -2512,6 +2638,7 @@ function plannerMutate(change){
  if(!scene.hidden)render()
 }
 function plannerEdit(type,item={},prefill={}){
+ if(type==='note'&&noteDrafts.has(item.id))item={...item,note:noteDrafts.get(item.id)}
  plannerEditing={type,item,prefill}
  const spec=plannerSpecs[type]
  plannerDialogTitle.textContent=(item.id?'Edit ':'Add ')+spec[0].toLowerCase()
@@ -2594,6 +2721,7 @@ plannerForm.onsubmit=async event=>{
   }
   if(!item.id&&plannerAll().length>=1500)throw new Error('The workspace has reached 1,500 items.')
   if(JSON.stringify(plannerAll().filter(row=>row.id!==next.id)).length+JSON.stringify(next).length>2900000)throw new Error('The workspace is full.')
+  if(type==='note')noteDrafts.delete(next.id)
   plannerModal.close()
   plannerMutate(items=>{
    const index=items.findIndex(row=>row.id===next.id)
@@ -2653,6 +2781,19 @@ for(const surface of [plannerContent,moneySnapshot,moneyDetailBody,readingPlanne
    if(currentPlannerPage===7)plannerMode='Day'
    renderPlanner(currentPlannerPage)
   }
+  if(action==='plan-inline'){
+   const form=button.closest('.plan-quick-add').querySelector('[data-plan-quick-form]')
+   form.hidden=!form.hidden
+   button.setAttribute('aria-expanded',String(!form.hidden))
+   if(!form.hidden)form.querySelector('input').focus()
+  }
+  if(action==='note-show-tags'){
+   const form=surface.querySelector('[data-note-tag]')
+   form.hidden=!form.hidden
+   button.setAttribute('aria-expanded',String(!form.hidden))
+   if(!form.hidden)form.querySelector('input').focus()
+  }
+  if(action==='notes-filter'){plannerFilter=[key,...rest].join(':');renderPlanner(10)}
   if(action==='calendar-settings')openCalendarSettings()
   if(action==='plan-load-habits')retryHabits()
   if(action==='plan-save-habits')saveHabits()
@@ -2680,7 +2821,17 @@ for(const surface of [plannerContent,moneySnapshot,moneyDetailBody,readingPlanne
    item.value=Math.max(0,Math.min(Number(item.target||0),value))
   })
   if(action==='filter'){plannerFilter=[key,...rest].join(':');renderPlanner(currentPlannerPage)}
-  if(action==='select'){plannerSelected=key;if(surface===readingPlanner)renderReading();else renderPlanner(currentPlannerPage)}
+  if(action==='select'){
+   plannerSelected=key
+   if(surface===readingPlanner)renderReading()
+   else{
+    renderPlanner(currentPlannerPage)
+    if(currentPlannerPage===10){
+     const selector=innerWidth<=650?'.notes-editor textarea':'.notes-list [aria-pressed=true]'
+     surface.querySelector(selector)?.focus()
+    }
+   }
+  }
   if(action==='shift'||action==='today'||action==='year'){
    const date=plannerDate()
    const target=action==='today'?plannerToday():action==='year'?String(Number(date.slice(0,4))+Number(key))+'-01-01':habitShift(date,Number(key))
@@ -2725,14 +2876,28 @@ for(const surface of [plannerContent,moneySnapshot,moneyDetailBody,readingPlanne
 }
 plannerContent.addEventListener('submit',event=>{
  const form=event.target
- if(!form.matches('[data-create],[data-note],[data-move]'))return
+ if(!form.matches('[data-create],[data-note],[data-note-tag],[data-move]'))return
  event.preventDefault()
  if(!originalData)return
  const fields=new FormData(form)
+ if(form.dataset.noteTag){
+  const note=plannerItem(form.dataset.noteTag),tag=String(fields.get('tag')||'').trim()
+  if(!note||!tag)return
+  const tags=noteTags(note)
+  if(tag.includes(',')||tags.some(value=>value.toLowerCase()===tag.toLowerCase())){
+   form.querySelector('output').textContent='Enter one new tag.'
+   return
+  }
+  const updated=[...tags,tag].join(', ')
+  if(updated.length>120){form.querySelector('output').textContent='These tags exceed the note’s tag limit.';return}
+  plannerMutate(()=>{note.tag=updated})
+  return
+ }
  if(form.dataset.note){
   const note=plannerItem(form.dataset.note)
   if(note){
-   plannerMutate(()=>{note.note=String(fields.get('body')||'').trim()})
+   noteDrafts.delete(note.id)
+   plannerMutate(()=>{note.note=String(fields.get('body')||'')})
    plannerContent.querySelector('[data-note="'+CSS.escape(note.id)+'"] textarea')?.focus({preventScroll:true})
   }
   return
@@ -2753,8 +2918,15 @@ plannerContent.addEventListener('submit',event=>{
  if(parent)item.parent=parent
  if(tag)item.tag=tag
  const selector=['create','parent','date','tag'].map(key=>'[data-'+key+'="'+CSS.escape(form.dataset[key])+'"]').join('')
+ const quick=Boolean(form.closest('.plan-quick-add'))
  plannerMutate(items=>items.push(item))
- plannerContent.querySelector(selector+' input')?.focus({preventScroll:true})
+ const input=plannerContent.querySelector(selector+' input')
+ if(input&&quick){
+  const container=input.closest('.plan-quick-add')
+  container.querySelector('[data-plan-quick-form]').hidden=false
+  container.querySelector('.plan-add').setAttribute('aria-expanded','true')
+ }
+ input?.focus({preventScroll:true})
 })
 let draggedTask=''
 function plannerDropColumn(event){
@@ -2845,11 +3017,11 @@ function paintPlanGesture(gesture,column,range){
 }
 plannerContent.addEventListener('pointerdown',event=>{
  ignorePlanClick=false
- if(event.button!==0||!event.isPrimary)return
+ if(event.button!==0||!event.isPrimary||event.target.closest('input'))return
  const block=event.target.closest('.plan-event')
  const slot=event.target.closest('.plan-slot')
  if(!block&&!slot||(!block&&event.pointerType==='touch'))return
- const control=block||slot
+ const control=block?event.target.closest('button')||block:slot
  const column=control.closest('.plan-time-column')
  const item=block?plannerItem(block.dataset.task):null
  if(block&&!item)return
@@ -2908,7 +3080,24 @@ plannerContent.addEventListener('click',event=>{
  event.preventDefault()
  event.stopImmediatePropagation()
 },true)
+plannerContent.addEventListener('keydown',event=>{
+ const quick=event.target.closest('[data-plan-quick-form]')
+ if(quick&&event.key==='Escape'){
+  quick.hidden=true
+  const button=quick.parentElement.querySelector('.plan-add')
+  button.setAttribute('aria-expanded','false')
+  button.focus()
+  return
+ }
+ const editor=event.target.closest('.planner-note-body')
+ if(editor&&(event.metaKey||event.ctrlKey)&&event.key==='Enter'){
+  event.preventDefault()
+  editor.requestSubmit()
+ }
+})
 plannerContent.addEventListener('input',event=>{
+ const note=event.target.closest('[data-note]')
+ if(note&&event.target.matches('textarea'))noteDrafts.set(note.dataset.note,event.target.value)
  if(event.target.id!=='plannerNoteSearch')return
  plannerQuery=event.target.value
  const position=event.target.selectionStart
