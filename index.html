@@ -787,6 +787,7 @@ button.notes-tag[aria-pressed=true]{background:#cddce5;color:#294456}
 .calendar-grid button:disabled{background:#f2eee5;opacity:.65}
 @media(max-width:650px){.notes-layout{grid-template-columns:minmax(0,1fr)}.notes-sidebar{min-height:0}.notes-list{max-height:210px}.notes-editor{padding:12px}.notes-editor .planner-note-body textarea{min-height:250px}}
 
+/* YEAR_PLANNER_STYLE */
 </style>
 <!-- Copyright 2014 The DM Sans Project Authors (https://github.com/googlefonts/dm-fonts) DMSans-Italic[opsz,wght].ttf: Copyright 2014 The DM Sans Project Authors (https://github.com/googlefonts/dm-fonts)
 
@@ -978,10 +979,11 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
   <div class=habit-toolbar><div><h2 id=habitWeek></h2><small>Weekly habit targets</small></div><div class=habit-actions><button id=habitPrev aria-label="Previous week">‹</button><button id=habitCurrent>This week</button><button id=habitNext aria-label="Next week">›</button><button id=habitAdd class=habit-primary disabled>+ Add habit</button></div></div>
   <div id=habitStatus role=status>Opening your habits…</div>
   <div id=habitContent hidden>
-    <section class=habit-card id=habitMonth></section>
+    <section class=year-garden id=habitGarden aria-label="Habit garden"></section>
     <section class="pp-budget-summary habit-summary" id=habitStats aria-label="Weekly progress"></section>
     <section class=habit-card><div class=line><div><h2>Today's check-in</h2><small id=habitTodayDate></small></div><small id=habitTodayCount></small></div><div id=habitTodayList class=habit-today-list></div></section>
     <section class=habit-card><div class=line><h2>Weekly tracker</h2><small>Tap a day to check it off.</small></div><div class=habit-grid-wrap><table class=habit-grid id=habitGrid aria-label="Weekly habit tracker"></table></div><details id=habitArchived hidden><summary>Archived habits</summary><div id=habitArchivedList></div></details></section>
+    <section class=habit-card id=habitMonth></section>
   </div>
   <button id=habitRetry hidden>Retry</button>
 </article>
@@ -1053,6 +1055,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 <div class=line><button type=button id=plannerDelete>Delete</button><button type=button id=plannerCancel>Cancel</button><button class=planner-primary id=plannerSave>Save</button></div>
 </form>
 </dialog>
+<!-- YEAR_PLANNER_ART -->
 <script>
 const esc=x=>String(x??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')
 const money=n=>(n<0?'−':'')+'S$'+(Math.abs(n)/100).toLocaleString('en-SG',{minimumFractionDigits:2,maximumFractionDigits:2})
@@ -1318,6 +1321,7 @@ function page(i){
   plannerAnchor=''
  }
  activePage=i
+ document.body.classList.toggle("year-planner",i>=4&&i!==7)
  document.body.classList.toggle('money-open',i===0)
  document.body.classList.toggle('plan-open',i===7)
  planSubtitle.hidden=i!==7
@@ -1349,7 +1353,7 @@ function page(i){
  if(i===5)renderReading()
  pageEyebrow.textContent=i<4?'Finance':'Life planner'
  document.getElementById('title').textContent=document.querySelector('#workspaceNav [data-page="'+i+'"]').lastChild.textContent.trim()
- if(i===4||i===7&&!habitState)openHabits()
+ if(i===4||[6,7,12].includes(i)&&!habitState)openHabits()
  if(i===1){resetFilters();filterChanged()}
  if(i===2&&financeCharts.parentElement!==budgetTrends)budgetTrends.append(financeCharts)
  window.scrollTo(0,0)
@@ -1728,6 +1732,7 @@ function renderHabits(){
  h.Next.disabled=habitStart>=habitCurrentWeek();h.Current.disabled=habitStart===habitCurrentWeek()
  const locked=habitBusy||Boolean(habitPending&&!offlineEnabled())||habitConflict
  h.Add.disabled=!habitState||locked
+ refreshHabitGarden()
  if(!habitState)return
  h.Content.hidden=false
  renderHabitMonth()
@@ -2070,6 +2075,7 @@ function planHabitBody(dates){
 function refreshPlanHabits(){
  const node=document.getElementById('planHabitBody')
  if(activePage===7&&node)node.innerHTML=planHabitBody(plannerMode==='Day'?[plannerDate()]:pWeek())
+ if(activePage===12&&originalData)renderPlanner(12)
 }
 function planEventLanes(events){
  const active=[]
@@ -2348,9 +2354,9 @@ function pReadingBody(){
    pBar(Array.from({length:14},(_,index)=>{const day=habitShift(plannerToday(),index-13);return [day.slice(-2),pTotal(sessions.filter(session=>session.date===day))]}))))+
    pAdd('reading')+'<div class=planner-toolbar>'+['All','In progress','Finished'].map(scope=>
     pButton(scope,'readscope:'+scope,'aria-pressed="'+(scope===readingScope)+'"')).join('')+'</div>'+
-   pGallery(books.filter(book=>readingScope==='All'||Boolean(book.finished)===(readingScope==='Finished')),
+   '<div class=year-bookshelf>'+pGallery(books.filter(book=>readingScope==='All'||Boolean(book.finished)===(readingScope==='Finished')),
     book=>pProgress(pBookPage(book),book.target)+pButton('Reading now','select:'+book.id)+
-    pButton(book.finished?'Reopen book':'Finished it','finishbook:'+book.id))
+    pButton(book.finished?'Reopen book':'Finished it','finishbook:'+book.id))+'</div>'
 }
 function renderReading(){
  readingPlanner.innerHTML=originalData?'<h2>Reading tracker</h2>'+pReadingBody():''
@@ -2482,6 +2488,114 @@ function pPantry(recipes,meals){
  return missing.length?missing.map(ingredient=>'<div class=planner-row><span>'+esc(ingredient)+'</span>'+
   pButton('Have it','pantry:'+ingredient)+pButton('Add to list','grocery:'+ingredient)+'</div>').join(''):pEmpty('No ingredients to check for today’s planned recipes.')
 }
+const yearMoods=['Low','Tired','Okay','Good','Great']
+const yearHydrationGoal=8
+const yearFlowerColors=['#bb6278','#e9af61','#8b74ad','#6996bd','#d68161']
+const yearActiveHabits=()=>habitState?.habits.filter(habit=>!habit.archived)||[]
+const yearMeadowFlowers=day=>yearActiveHabits().map((habit,index)=>({
+ color:yearFlowerColors[index%yearFlowerColors.length],done:habitChecked(habit,day)
+}))
+function yearGarden(day,home=false){
+ const active=yearActiveHabits()
+ const done=active.filter(habit=>habitChecked(habit,day)).length
+ const locked=habitBusy||habitConflict||Boolean(habitPending&&!offlineEnabled())||day>plannerToday()
+ const status=habitState?done+' of '+active.length+' in bloom':habitBusy?'Opening your habits…':'Open your habits to check in'
+ return '<div class=year-garden-head><h3>Habit garden</h3><p aria-live=polite>'+status+'</p></div>'+
+  (active.length?'<div class=year-flowers>'+active.map((habit,index)=>{
+   const checked=habitChecked(habit,day)
+   const flower=checked?window.YearPlannerArt?.flowerSVG(19,38,yearFlowerColors[index%yearFlowerColors.length],1.1,''):'<path d="M19 38V18m0 8q-11-10-11-3 4 5 11 3" fill="none" stroke="#558259" stroke-width="2" stroke-linecap="round"/>'
+   return '<button type=button data-action="plan-habit:'+cleanAttr(habit.id)+':'+day+'" aria-pressed="'+checked+'" aria-disabled="'+locked+'" aria-label="'+cleanAttr(habit.name+', '+dayLabel(day))+'"><svg viewBox="0 0 38 42" aria-hidden=true>'+(flower||'')+'</svg><span>'+esc(habit.name)+'</span></button>'
+  }).join('')+'</div>':'')+
+  (home?'<div class=year-garden-link>'+pButton('Open Habits','page:4')+'</div>':'')
+}
+function refreshHabitGarden(){
+ const home=document.getElementById('homeHabitGarden')
+ const garden=document.getElementById('habitGarden')
+ const refresh=(node,day,isHome=false)=>{
+  const focus=node.contains(document.activeElement)?document.activeElement.dataset.action:''
+  node.innerHTML=yearGarden(day,isHome)
+  if(focus)[...node.querySelectorAll('button')].find(button=>button.dataset.action===focus)?.focus({preventScroll:true})
+ }
+ if(activePage===6&&home){
+  const day=plannerDate()
+  refresh(home,day,true)
+  const meadow=plannerContent.querySelector('.year-landscape .hero-flowers')
+  if(meadow&&window.YearPlannerArt)meadow.innerHTML=window.YearPlannerArt.heroFlowers(yearMeadowFlowers(day))
+ }
+ if(activePage===4&&garden)refresh(garden,plannerToday())
+}
+document.getElementById('habitGarden').addEventListener('click',event=>{
+ const button=event.target.closest('[data-action]')
+ if(!button||button.getAttribute('aria-disabled')==='true')return
+ const [,id,day]=button.dataset.action.split(':')
+ const habit=habitState?.habits.find(entry=>entry.id===id)
+ if(habit&&day<=plannerToday())toggleHabit(habit,day)
+})
+function yearHome(day,week){
+ const hour=Number(new Intl.DateTimeFormat('en-SG',{timeZone:'Asia/Singapore',hour:'numeric',hourCycle:'h23'}).format(new Date()))
+ const phase=hour<6||hour>=20?'night':hour<9?'dawn':hour<17?'day':'golden'
+ const greeting=phase==='night'?'Good evening':hour<12?'Good morning':hour<17?'Good afternoon':'Good evening'
+ const art=window.YearPlannerArt?.meadow({phase,flowers:yearMeadowFlowers(day)})||''
+ const atDate=type=>plannerItems(type).filter(item=>item.date===day)
+ const journal=atDate('note').find(note=>String(note.tag||'').split(',').some(tag=>tag.trim()==='Journal'))
+ const upcoming=plannerItems('milestone').filter(item=>item.date>=day).sort((a,b)=>a.date.localeCompare(b.date)).slice(0,4)
+ const todayTasks=atDate('task')
+ const checkin=atDate('dailycheckin')[0]
+ const glasses=Number(checkin?.value||0)
+ const water='<div class=year-water>'+Array.from({length:yearHydrationGoal},(_,index)=>'<span data-filled="'+(index<glasses)+'"></span>').join('')+'</div><p>'+
+  glasses+' of '+yearHydrationGoal+' glasses</p><div class=year-checkin-buttons>'+
+  pButton('−','water:'+day+':-1','aria-label="Remove a glass" '+(!glasses?'disabled':''))+
+  pButton('+ Glass','water:'+day+':1',glasses>=yearHydrationGoal?'disabled':'')+'</div>'
+ const mood='<div class=year-moods>'+yearMoods.map(name=>pButton(name,'mood:'+day+':'+name,'aria-pressed="'+(checkin?.mood===name)+'"')).join('')+'</div>'
+ return '<section class="year-landscape phase-'+phase+'">'+art+
+  '<div class=year-landscape-copy><p>'+esc(dayLabel(day))+'</p><h2>'+greeting+'</h2></div></section>'+
+  pDateNav(1)+pGrid(
+   pPanel('Daily priorities',pRows(atDate('priority'),'No priorities for this day.')+pInline('priority','Add a priority',day),'year-priorities'),
+   '<section class=year-garden id=homeHabitGarden aria-label="Habit garden">'+yearGarden(day,true)+'</section>',
+   pPanel('Water',water,'year-hydration'),
+   pPanel('Mood',mood,'year-mood'),
+   pPanel('Daily journal',(journal?.note?'<p class=year-journal-excerpt>'+esc(journal.note)+'</p>':pEmpty('Write down a thought or a moment from the day.'))+
+    pButton(journal?'Open journal entry':'Write an entry','journal:'+day),'year-journal'),
+   pPanel('Tasks',pRows(todayTasks,'No tasks scheduled for this day.')+pInline('task','Add a task',day)+pButton('Open Plan','page:7')),
+   pPanel('Coming up',pRows(upcoming,'No upcoming milestones.')+pButton('Open Your year','page:12')),
+   pPanel('This week',pRows(plannerItems('task').filter(item=>week.includes(item.date)).slice(0,5),'No tasks this week.')),
+   pPanel('Goals',pRows(plannerItems('goal').slice(0,4),'No goals yet.')+pButton('Open Goals','page:13')),
+   pPanel('Money',pButton('Open Money','page:0'))) + pVision()
+}
+function yearCalendar(year,milestones){
+ const dates=new Set(milestones.map(item=>item.date))
+ return '<div class=planner-months>'+months.map((label,index)=>{
+  const month=year+'-'+String(index+1).padStart(2,'0')
+  const first=habitDate(month+'-01')
+  const last=new Date(first.getFullYear(),index+1,0).getDate()
+  const cells=Array.from({length:last},(_,offset)=>{
+   const day=month+'-'+String(offset+1).padStart(2,'0')
+   return pButton(String(offset+1),'year-day:'+day,'aria-label="'+cleanAttr(dayLabel(day)+(dates.has(day)?', has milestones':''))+
+    '" aria-pressed="'+(pSelectedDay()===day)+'" '+(day===plannerToday()?'aria-current=date ':'')+'data-milestone="'+dates.has(day)+'"')
+  }).join('')
+  return pPanel(label,'<div class=year-month-days>'+pWeekdays.map(name=>'<span aria-label="'+name+'">'+name[0]+'</span>').join('')+
+   '<span aria-hidden=true></span>'.repeat((first.getDay()+6)%7)+cells+'</div>','year-month')
+ }).join('')+'</div>'
+}
+function yearGoalRoadmap(items,year){
+ const buckets=[[],[],[],[],[]]
+ for(const item of items){
+  if(!item.date)buckets[4].push(item)
+  else if(item.date.startsWith(year))buckets[Math.floor((Number(item.date.slice(5,7))-1)/3)].push(item)
+ }
+ return '<section class=year-roadmap><div class=line><h3>'+year+' quarterly roadmap</h3><div class=year-switch>'+
+  pButton('‹','year:-1','aria-label="Previous year"')+pButton('›','year:1','aria-label="Next year"')+'</div></div><div class=year-quarters>'+
+  buckets.map((goals,index)=>index===4&&!goals.length?'':'<section><h4>'+['Q1 · Jan–Mar','Q2 · Apr–Jun','Q3 · Jul–Sep','Q4 · Oct–Dec','No deadline'][index]+
+   '</h4>'+(goals.length?goals.map(item=>pButton(item.name,'select:'+item.id,'class=year-goal-link aria-pressed="'+(plannerSelected===item.id)+'"')).join(''):pEmpty('No deadlines'))+'</section>').join('')+'</div></section>'
+}
+function yearTripTicket(trip,countdown){
+ return '<div class=year-ticket><div class=year-ticket-main><small>Trip details</small><h3>'+esc(trip.tag||trip.name)+'</h3>'+
+  (trip.tag?'<p>'+esc(trip.name)+'</p>':'')+pChip([pDate(trip.date),pDate(trip.until)].filter(Boolean).join(' – '))+
+  (trip.next?'<p>'+esc(trip.next)+'</p>':'')+(trip.note?'<p>'+esc(trip.note)+'</p>':'')+pButton('Edit trip','edit:'+trip.id)+'</div>'+
+  '<div class=year-ticket-art>'+(pPhoto(trip)||window.YearPlannerArt?.scene('flight')||'')+'</div><div class=year-ticket-stub>'+
+  (countdown!==null&&countdown>=0?'<strong>'+countdown+'</strong><small>'+ (countdown===1?'day':'days')+' to go</small>':'<small>'+ (trip.date?'Departure':'Dates pending')+'</small>'+
+   (trip.date?'<strong>'+esc(pDate(trip.date))+'</strong>':''))+'</div></div>'
+}
 function renderPlanner(pageNumber){
  currentPlannerPage=pageNumber
  if(!originalData){plannerContent.innerHTML=pEmpty('Opening your workspace…');return}
@@ -2490,13 +2604,7 @@ function renderPlanner(pageNumber){
  const today=plannerDate(),week=pWeek(),itemsToday=typeName=>plannerItems(typeName).filter(item=>item.date===today)
  const selected=filtered.find(item=>item.id===plannerSelected)||filtered[0]
  let html=''
- if(pageNumber===6){
-  html=pVision()+pDateNav(1)+pGrid(
-   pPanel(dayLabel(today),pRows(itemsToday('task'))+pInline('task','Add a task',today)+pRows(itemsToday('priority'))),
-   pPanel('This week',pButton('Open plan','page:7')+pRows(pItemsOnWeek('task').slice(0,6))),
-   pPanel('Goals',pRows(plannerItems('goal').slice(0,5))+pButton('Open goals','page:13')),
-   pPanel('Money',pButton('Open budget dashboard','page:0')))
- }
+ if(pageNumber===6)html=yearHome(today,week)
  if(pageNumber===7)html=planView(week)
  if(pageNumber===8){
   const byCadence=['Daily','Weekly','Monthly']
@@ -2526,9 +2634,12 @@ function renderPlanner(pageNumber){
  }
  if(pageNumber===12){
   const year=today.slice(0,4)
-  html='<div class=planner-toolbar>'+pButton('‹','year:-1','aria-label="Previous year"')+pChip(year)+pButton('›','year:1','aria-label="Next year"')+pAdd('milestone',today)+'</div>'+
-   '<div class=planner-months>'+months.map((label,index)=>pPanel(label,pRows(plannerItems('milestone').filter(item=>item.date?.startsWith(year+'-'+String(index+1).padStart(2,'0'))),'')+
-    pAdd('milestone',year+'-'+String(index+1).padStart(2,'0')+'-01','','+ Milestone'))).join('')+'</div>'+
+  const milestones=plannerItems('milestone').filter(item=>item.date?.startsWith(year))
+  const day=pSelectedDay()
+  html='<div class=year-title><div><h2>'+year+' at a glance</h2><p>Choose a day to see its milestones.</p></div><div class=year-switch>'+
+   pButton('‹','year:-1','aria-label="Previous year"')+pButton('›','year:1','aria-label="Next year"')+'</div></div>'+
+   yearCalendar(year,milestones)+
+   pPanel(dayLabel(day),pRows(milestones.filter(item=>item.date===day),'No milestones for this day.')+pAdd('milestone',day),'year-agenda')+
    pPanel('Habit history',habitState?'<div class=planner-heat-controls>'+pButton('All habits','habit-history:',
     'aria-pressed="'+!plannerHabit+'"')+habitState.habits.filter(habit=>!habit.archived).map(habit=>
     pButton(habit.name,'habit-history:'+habit.id,'aria-pressed="'+(plannerHabit===habit.id)+'"')).join('')+'</div>'+
@@ -2539,7 +2650,7 @@ function renderPlanner(pageNumber){
  if(pageNumber===13){
   const increments=selected?pRelated('contribution',selected.id):[]
   const value=selected?Number(selected.value||0)+pTotal(increments):0
-  html=pAdd(type)+'<div class=planner-toolbar>'+items.map(item=>pButton(item.name,'select:'+item.id,'aria-pressed="'+(item===selected)+'"')).join('')+'</div>'+
+  html=pAdd(type)+yearGoalRoadmap(items,today.slice(0,4))+'<div class=planner-toolbar>'+items.map(item=>pButton(item.name,'select:'+item.id,'aria-pressed="'+(item===selected)+'"')).join('')+'</div>'+
    (selected?pGrid(pPanel(selected.name,pPhoto(selected)+'<strong class=planner-metric>'+value+' / '+Number(selected.target||0)+' '+esc(selected.unit||'')+'</strong>'+
     pProgress(value,selected.target)+pChip(pDate(selected.date))+'<p>'+esc(selected.next||'')+'</p>'+
     pButton('Open goal','edit:'+selected.id)+pAdd('contribution',today,selected.id,'+ Progress')+
@@ -2586,9 +2697,7 @@ function renderPlanner(pageNumber){
   const itinerary=selected?pRelated('itinerary',selected.id):[]
   const countdown=selected?.date?Math.round((Date.parse(selected.date)-Date.parse(plannerToday()))/86400000):null
   html=pAdd(type,today)+'<div class=planner-toolbar>'+items.map(item=>pButton(item.name,'select:'+item.id,'aria-pressed="'+(item===selected)+'"')).join('')+'</div>'+
-   (selected?pGrid(pPanel(selected.name,pPhoto(selected)+pChip(selected.tag)+pChip(pDate(selected.date)+' – '+pDate(selected.until))+
-    (countdown>=0&&countdown!==null?'<strong class=planner-metric>'+countdown+' days to go</strong>':'')+
-    '<p>'+esc(selected.next||'')+'</p><p>'+esc(selected.note||'')+'</p>'+pButton('Edit trip','edit:'+selected.id),'planner-hero'),
+   (selected?yearTripTicket(selected,countdown)+pGrid(
     pMetric('Budget left',pAmount(Number(selected.target||0)-pTotal(expenses)),pProgress(pTotal(expenses),selected.target)),
     pPanel('Spending',expenses.map(item=>plannerRow(item)+'<small>'+pAmount(item.value)+'</small>').join('')+pAdd('tripcost',today,selected.id)),
     pPanel('To do',pRows(tasks.filter(item=>item.tag!=='Packing'))+pInline('triptask','Add a trip task','',selected.id,'To do')),
@@ -2780,7 +2889,7 @@ captureForm.onsubmit=event=>{
 for(const surface of [plannerContent,moneySnapshot,moneyDetailBody,readingPlanner]){
  surface.addEventListener('click',event=>{
   const button=event.target.closest('button[data-action]')
-  if(!button)return
+  if(!button||button.getAttribute('aria-disabled')==='true')return
   const [action,key,...rest]=button.dataset.action.split(':')
   const item=plannerItem(key)
   if(action==='page'){page(Number(key));return}
@@ -2812,6 +2921,31 @@ for(const surface of [plannerContent,moneySnapshot,moneyDetailBody,readingPlanne
    plannerEdit(key,{}, {...(date?{date}:{}),...(parent?{parent}:{}),...(key==='readlog'&&parent?{name:plannerItem(parent)?.name}: {}),...(key==='balance'&&parent?{tag:parent,parent:undefined}:{})})
   }
   if(action==='edit'&&item)plannerEdit(item.type,item)
+  if(action==='water'||action==='mood'){
+   const existing=plannerItems('dailycheckin').find(entry=>entry.date===key)
+   const checkin=existing||{id:crypto.randomUUID(),type:'dailycheckin',name:'Daily check-in',date:key}
+   if(!existing&&plannerAll().length>=1500){plannerStatus.textContent='The workspace is full.';return}
+   const value=Math.min(yearHydrationGoal,Math.max(0,Number(checkin.value||0)+Number(rest[0])))
+   if((action==='water'&&!Number.isFinite(value))||(action==='mood'&&!yearMoods.includes(rest[0])))return
+   plannerMutate(items=>{
+    if(!existing)items.push(checkin)
+    if(action==='water')checkin.value=value
+    else checkin.mood=checkin.mood===rest[0]?'':rest[0]
+   })
+   const controls=[...surface.querySelectorAll('button[data-action]')]
+   const focus=controls.find(candidate=>candidate.dataset.action===button.dataset.action&&!candidate.disabled)
+   const sibling=controls.find(candidate=>candidate.dataset.action.startsWith(action+':'+key+':')&&!candidate.disabled)
+   ;(focus||sibling)?.focus({preventScroll:true})
+  }
+  if(action==='journal'){
+   const entry=plannerItems('note').find(note=>note.date===key&&String(note.tag||'').split(',').some(tag=>tag.trim()==='Journal'))
+   plannerEdit('note',entry||{}, {name:'Journal · '+dayLabel(key),date:key,tag:'Journal'})
+  }
+  if(action==='year-day'){
+   plannerDay=key
+   renderPlanner(12)
+   surface.querySelector('[aria-pressed=true][data-action="year-day:'+key+'"]')?.focus({preventScroll:true})
+  }
   if(action==='day'){
    plannerDay=key
    plannerAnchor=key
