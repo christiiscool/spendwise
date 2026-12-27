@@ -160,7 +160,12 @@ export default {async fetch(req,env){
  const bucket=env.BUCKET
  if(url.pathname==='/manifest.webmanifest')return Response.json(manifest,{headers:{'Content-Type':'application/manifest+json'}})
  if(Object.hasOwn(icons,url.pathname))return new Response(Uint8Array.from(atob(icons[url.pathname]),c=>c.charCodeAt(0)),{headers:{'Content-Type':'image/png'}})
- if(url.pathname==='/')return new Response(user ? html : welcome,{headers:{...headers,'Content-Type':'text/html; charset=utf-8','Content-Security-Policy':"default-src 'self'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; font-src data:; img-src 'self' data: blob:; object-src 'none'; base-uri 'none'; form-action 'none'"}})
+ if(url.pathname==='/offline.js')return new Response(offlineScript,{headers:{...headers,'Content-Type':'text/javascript; charset=utf-8'}})
+ if(['/ledger','/habits','/calendar-settings'].includes(url.pathname)&&user){
+   const expected=req.headers.get('x-spendwise-account')
+   if(expected&&expected!==encodeURIComponent(user))return reply({error:'Account changed'},403)
+ }
+ if(url.pathname==='/'||url.pathname==='/app')return new Response(user||url.pathname==='/app'?html:welcome,{headers:{...headers,'Content-Type':'text/html; charset=utf-8','Content-Security-Policy':"default-src 'self'; script-src 'unsafe-inline'; worker-src 'self'; style-src 'unsafe-inline'; font-src data:; img-src 'self' data: blob:; object-src 'none'; base-uri 'none'; form-action 'none'"}})
  if(url.pathname==='/sheet-sync')return syncSheet(req,env)
  if(url.pathname==='/calendar-feed')return calendarFeed(req,bucket)
  if(url.pathname==='/habits')return habits(req,url,bucket,user)

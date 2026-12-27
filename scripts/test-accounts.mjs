@@ -50,5 +50,17 @@ assert.deepEqual(plannerReload.data.planner,plannerAccount.data.planner)
 assert.equal((await read('another')).data.planner,undefined)
 plannerReload.data.planner.items.push({id:'orphan',type:'tripcost',name:'Expense',parent:'missing'})
 assert.equal((await request('/ledger','planner-user',plannerReload)).status,400)
+const appShell=await request('/app')
+assert.equal(appShell.status,200)
+assert.match(await appShell.text(),/Install &amp; offline/)
+const offlineScript=await request('/offline.js')
+assert.equal(offlineScript.status,200)
+assert.match(await offlineScript.text(),/spendwise-shell-[a-f0-9]{16}/)
+for(const path of ['/ledger','/habits','/calendar-settings']){
+ const otherAccount=await app.fetch(new Request('https://example.test'+path,{headers:{
+  'oai-authenticated-user-id':'another','x-spendwise-account':'owner'
+ }}),{BUCKET})
+ assert.equal(otherAccount.status,403)
+}
 assert.equal((await request('/initialize')).status,404)
 console.log('Welcome, private ledgers, new account saves and owner access passed')

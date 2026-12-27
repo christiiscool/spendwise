@@ -665,6 +665,19 @@ body.plan-open{--plan-card:#f6f3ec;--plan-row:#eeeae2;--plan-line:#e6e0d5;--plan
 #calendarDialog ol{padding-left:20px}
 #calendarDialog li{margin:5px 0}
 #calendarDialog::backdrop{background:#251a1670}
+
+.plan-slot{cursor:crosshair;user-select:none}
+.plan-event{cursor:grab;touch-action:none;user-select:none}
+.plan-event-resize{position:absolute;bottom:0;left:0;right:0;height:7px;cursor:ns-resize}
+.plan-event-resize::after{content:'';display:block;width:18px;height:2px;border-radius:2px;background:currentColor;opacity:0;margin:3px auto 0}
+.plan-event:hover .plan-event-resize::after,.plan-event:focus-visible .plan-event-resize::after{opacity:.5}
+.plan-drag-preview{position:absolute;z-index:4;left:0;right:1px;pointer-events:none;box-sizing:border-box;border:1px solid #7a9cb7;border-radius:4px;background:#cce0f1ec;color:#233d52;padding:2px 4px;font-size:10px;overflow:hidden;white-space:nowrap}
+.plan-gesture-help{color:var(--muted);font-size:11px;margin:0 0 7px}
+.plan-unscheduled-timeline{margin:0 0 7px}
+
+#deviceDialog{width:min(460px,94vw)}
+#deviceDialog .device-actions{display:flex;flex-wrap:wrap;gap:5px}
+#cloudSignIn{color:var(--green);margin-left:6px}
 </style>
 <!-- Copyright 2014 The DM Sans Project Authors (https://github.com/googlefonts/dm-fonts) DMSans-Italic[opsz,wght].ttf: Copyright 2014 The DM Sans Project Authors (https://github.com/googlefonts/dm-fonts)
 
@@ -802,7 +815,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 <div id=captureStatus role=status></div>
 <header><div><div class=eyebrow id=pageEyebrow>Personal budget · SGD</div><h1 id=title></h1><div id=coverage></div><p id=moneySubtitle hidden>What came in, what went out, what’s left, and what you’re saving for.</p><p id=planSubtitle hidden>Everything for the week in one place. Drag a task onto a day.</p></div>
 <div class=controls id=financeControls><div id=periods><button data-mode=month>Month</button><button data-mode=year>Year</button><button data-mode=all>All history</button></div><select id=month aria-label="Select period"></select><button id=add hidden>Add transaction</button></div></header>
-<div role=status id=financeStatus><span id=syncText>Opening your account…</span><button hidden id=retry>Retry</button><button hidden id=resolveConflict>Load account copy</button></div><div id=notice hidden role=status><span id=noticeText></span> <button id=backupNow>Download backup</button><button onclick="notice.hidden=true">Dismiss</button></div>
+<div role=status id=financeStatus><span id=syncText>Opening your account…</span><button hidden id=retry>Retry</button><button hidden id=resolveConflict>Load account copy</button><button hidden type=button id=deviceSettings>Install &amp; offline</button><a id=cloudSignIn hidden target="_top" href="/signin-with-chatgpt?return_to=%2Fapp">Sign in to sync</a></div><div id=notice hidden role=status><span id=noticeText></span> <button id=backupNow>Download backup</button><button onclick="notice.hidden=true">Dismiss</button></div>
 <div id=scene>
 <section id=moneySnapshot aria-label="Cash available"></section>
 </div>
@@ -894,6 +907,12 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 <div class=line><button type=button id=habitArchive hidden>Archive</button><button type=button id=habitCancel>Cancel</button><button id=habitSave type=submit>Save habit</button></div>
 </form></dialog>
 
+<dialog id=deviceDialog aria-labelledby=deviceTitle>
+<div class=line><h2 id=deviceTitle>Install &amp; offline</h2><button type=button id=closeDeviceSettings aria-label="Close install settings">×</button></div>
+<p>Keep a copy of your workspace on this device. Offline edits sync when you reconnect to the same account.</p>
+<p id=deviceStatus role=status></p>
+<div class=device-actions><button type=button class=planner-primary id=enableOffline>Enable offline access</button><button type=button id=disableOffline hidden>Turn off offline access</button><button type=button class=planner-primary id=installSpendwise hidden>Install app</button></div>
+</dialog>
 <dialog id=calendarDialog aria-labelledby=calendarTitle>
 <div class=line><h2 id=calendarTitle>Google Calendar</h2><button type=button id=closeCalendarDialog aria-label="Close Google Calendar">×</button></div>
 <p>Send timed Plan tasks to a separate Spendwise Plan calendar. Titles and times sync about every 15 minutes.</p>
@@ -1425,16 +1444,20 @@ async function flush(){
  dirty=false
  report('Saving…')
  try{
-  const response=await fetch('/ledger',{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({version,data:originalData})})
+  const response=await fetch('/ledger',{method:'PUT',headers:{'Content-Type':'application/json',...accountHeaders()},body:JSON.stringify({version,data:originalData})})
+  if(response.status===401||response.status===403)requireCloud(true)
   if(response.status===409){blocked=true;throw Error()}
   if(!response.ok)throw Error()
   version=(await response.json()).version
   cacheLedger()
+  requireCloud(false)
   report('Saved to account')
  }catch{
   dirty=true
   const cached=cacheLedger()
-  report((blocked?'Another device saved changes. Download your backup before loading the account copy.':'Save paused. Retry when online.')+(cached?'':' Keep this tab open.'))
+  const status=blocked?'Another device saved changes. Download your backup before loading the account copy.':
+   returnToCloud?'Sign in to the same account to sync.':offlineEnabled()&&cached?'Saved on this device. Waiting to sync.':'Save paused. Retry when online.'
+  report(status+(cached?'':' Keep this tab open.'))
   resolveConflict.hidden=!blocked
   retry.hidden=blocked
  }finally{inFlight=false}
@@ -1451,22 +1474,41 @@ function displayLedger(data){
 async function openLedger(){
  try{
   const res=await fetch('/ledger',{cache:'no-store'})
+  if(res.status===401||res.status===403)requireCloud(true)
   if(!res.ok)throw Error()
   const remote=await res.json()
-  accountKey='spendwise:'+remote.user
-  let local
-  try{local=JSON.parse(localStorage.getItem(accountKey))}catch{}
+  accountUser=remote.user
+  accountKey='spendwise:'+accountUser
+  requireCloud(false)
+  const local=storedValue(accountKey)
   version=remote.version
   if(local?.dirty){
-    version=local.version
-    displayLedger(local.data)
-    queueSave()
+   version=local.version
+   displayLedger(local.data)
+   queueSave()
   }else{
-    displayLedger(remote.data)
-    cacheLedger()
-    report('Saved to account')
+   displayLedger(remote.data)
+   cacheLedger()
+   report('Saved to account')
   }
- }catch{report('Could not open your ledger. Sign in again or refresh.')}
+ }catch{
+  const savedUser=selectedDeviceAccount(),key='spendwise:'+savedUser
+  const local=savedUser?storedValue(key):null
+  if(!local?.data){
+   requireCloud(true)
+   report('Sign in to open your Spendwise account.')
+   return
+  }
+  accountUser=savedUser
+  accountKey=key
+  version=local.version
+  dirty=Boolean(local.dirty)
+  displayLedger(local.data)
+  report(returnToCloud?'Opened the device copy. Sign in when you’re ready to sync.':'Opened the device copy. Cloud sync will resume when connected.')
+  retry.hidden=!dirty
+ }
+ accountCacheReady()
+ if(activePage===4||activePage===7)openHabits()
 }
 retry.onclick=flush
 resolveConflict.onclick=()=>{
@@ -1479,18 +1521,28 @@ downloadCopy.onclick=()=>{
  a.href=URL.createObjectURL(new Blob([JSON.stringify(originalData)],{type:'application/json'}))
  a.download='spendwise-backup.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000)
 }
-window.addEventListener('online',flush)
-window.addEventListener('beforeunload',e=>{if(dirty||inFlight){e.preventDefault();e.returnValue=true}})
+window.addEventListener('online',()=>{
+ if(!accountKey)openLedger()
+ else{
+  flush()
+  refreshLedger()
+  if(habitPending)saveHabits()
+ }
+})
+window.addEventListener('beforeunload',e=>{if(inFlight||habitBusy||(dirty&&(!offlineEnabled()||!cacheLedger()))||(habitPending&&(!offlineEnabled()||!cacheHabits()))){e.preventDefault();e.returnValue=true}})
 function ledgerFormActive(){
  return Boolean(document.activeElement?.closest('#libraryForm,#captureForm,.planner-inline,.planner-note-body'))||
-  modal.open||plannerModal.open||moneyDetail.open
+  modal.open||plannerModal.open||moneyDetail.open||deviceDialog.open
 }
 async function refreshLedger(){
- if(!version||dirty||inFlight||ledgerFormActive()||document.hidden)return
+ if(!version||inFlight||ledgerFormActive()||document.hidden)return
+ if(dirty){if(!returnToCloud)flush();return}
  const current=version
  try{
- const response=await fetch('/ledger',{cache:'no-store'})
+ const response=await fetch('/ledger',{cache:'no-store',headers:accountHeaders()})
+ if(response.status===401||response.status===403)requireCloud(true)
  if(!response.ok)return
+ requireCloud(false)
  const next=await response.json()
  if(version!==current||dirty||inFlight||ledgerFormActive()||next.version===current||accountKey!=='spendwise:'+next.user)return
  version=next.version
@@ -1517,7 +1569,7 @@ function renderHabitMonth(){
  const end=habitShift(habitStart,6)
  const dates=Array.from({length:30},(_,i)=>habitShift(end,i-29))
  const active=habitState.habits.filter(habit=>!habit.archived)
- const locked=habitBusy||Boolean(habitPending)||habitConflict
+ const locked=habitBusy||Boolean(habitPending&&!offlineEnabled())||habitConflict
  habitMonth.innerHTML='<h2>Habit history</h2><div class=planner-scroll><table class=habit-history><thead><tr><th>Habit</th>'+
   dates.map(day=>'<th title="'+day+'">'+day.slice(-2)+'</th>').join('')+'</tr></thead><tbody>'+
   active.map(habit=>'<tr><th scope=row>'+esc(habit.name)+'</th>'+dates.map(day=>'<td><button type=button data-habit="'+habit.id+'" data-day="'+day+'" aria-label="'+cleanAttr(habit.name+', '+day)+'" aria-pressed="'+habitChecked(habit,day)+'" '+(locked||day>habitToday()?'disabled':'')+'></button></td>').join('')+'</tr>').join('')+
@@ -1532,7 +1584,7 @@ function renderHabits(){
  const dates=Array.from({length:7},(_,i)=>habitShift(habitStart,i)),today=habitToday()
  h.Week.textContent=habitLabel(dates[0])+' – '+habitLabel(dates[6])+', '+habitDate(dates[6]).getFullYear()
  h.Next.disabled=habitStart>=habitCurrentWeek();h.Current.disabled=habitStart===habitCurrentWeek()
- const locked=habitBusy||Boolean(habitPending)||habitConflict
+ const locked=habitBusy||Boolean(habitPending&&!offlineEnabled())||habitConflict
  h.Add.disabled=!habitState||locked
  if(!habitState)return
  h.Content.hidden=false
@@ -1578,29 +1630,71 @@ function renderHabits(){
    row.append(habitEl('span',x.name),b);return row
  }))
 }
+function cacheHabits(){
+ if(!offlineEnabled()||!habitState)return false
+ try{localStorage.setItem(accountKey+':habits',JSON.stringify({version:habitVersion,data:habitPending||habitState,pending:Boolean(habitPending)}));return true}
+ catch{return false}
+}
 async function openHabits(){
- if(habitBusy||habitPending)return
+ if(!accountKey||habitBusy||habitPending)return
+ const cached=offlineEnabled()?storedValue(accountKey+':habits'):null
+ if(cached?.pending&&!habitConflict){
+  habitState=habitPending=cached.data
+  habitVersion=cached.version
+  await saveHabits()
+  return
+ }
  habitBusy=true;renderHabits();refreshPlanHabits();habitEls.Status.textContent='Opening your habits…'
- try{const res=await fetch('/habits',{cache:'no-store'});if(!res.ok)throw Error();const next=await res.json();habitState=next.data;habitVersion=next.version;habitConflict=false;habitEls.Status.textContent='Saved to your account';habitEls.Retry.hidden=true}
- catch{habitEls.Status.textContent='Could not open your habits. Retry when online.';habitEls.Retry.hidden=false}
- finally{habitBusy=false;renderHabits();refreshPlanHabits()}
+ try{
+  const res=await fetch('/habits',{cache:'no-store',headers:accountHeaders()})
+  if(res.status===401||res.status===403)requireCloud(true)
+  if(!res.ok)throw Error()
+  const next=await res.json()
+  habitState=next.data;habitVersion=next.version;habitConflict=false;habitPending=null
+  cacheHabits()
+  habitEls.Status.textContent='Saved to your account';habitEls.Retry.hidden=true
+ }catch{
+  if(cached?.data&&!habitConflict){
+   habitState=cached.data;habitVersion=cached.version
+   habitEls.Status.textContent='Opened habits saved on this device.'
+  }else habitEls.Status.textContent='Could not open your habits. Retry when online.'
+  habitEls.Retry.hidden=false
+ }finally{habitBusy=false;renderHabits();refreshPlanHabits()}
 }
 async function mutateHabits(change){
- if(habitBusy||!habitState||habitPending||habitConflict)return
- const next=JSON.parse(JSON.stringify(habitState));change(next)
- habitPending=next;await saveHabits()
+ if(habitBusy||!habitState||habitConflict||habitPending&&!offlineEnabled())return
+ const next=JSON.parse(JSON.stringify(habitPending||habitState));change(next)
+ habitPending=next
+ if(offlineEnabled()){habitState=next;cacheHabits()}
+ await saveHabits()
 }
 async function saveHabits(){
- if(habitBusy||!habitPending)return
+ if(habitBusy||!habitPending||habitConflict)return
  habitBusy=true;renderHabits();refreshPlanHabits();habitEls.Status.textContent='Saving…';habitEls.Retry.hidden=true
  try{
-   const response=await fetch('/habits',{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({version:habitVersion,data:habitPending})})
-   if(response.status===409){habitPending=null;habitConflict=true;habitEls.Status.textContent='Another device updated your habits. Reload and try again.';habitEls.Retry.hidden=false;return}
-   if(!response.ok)throw Error()
-   habitVersion=(await response.json()).version;habitState=habitPending;habitPending=null
-   habitEls.Status.textContent='Saved to your account'
- }catch{habitEls.Status.textContent='Habit change not saved. Retry when online.';habitEls.Retry.hidden=false}
- finally{habitBusy=false;renderHabits();refreshPlanHabits()}
+  const response=await fetch('/habits',{method:'PUT',headers:{'Content-Type':'application/json',...accountHeaders()},body:JSON.stringify({version:habitVersion,data:habitPending})})
+  if(response.status===401||response.status===403)requireCloud(true)
+  if(response.status===409){
+   if(!offlineEnabled())habitPending=null
+   habitConflict=true;habitEls.Status.textContent='Another device updated your habits. Review before loading the account copy.';habitEls.Retry.hidden=false
+   return
+  }
+  if(!response.ok)throw Error()
+  habitVersion=(await response.json()).version;habitState=habitPending;habitPending=null
+  cacheHabits()
+  habitEls.Status.textContent='Saved to your account'
+ }catch{
+  habitEls.Status.textContent=cacheHabits()?'Habits saved on this device. Waiting to sync.':'Habit change not saved. Retry when online.'
+  habitEls.Retry.hidden=false
+ }finally{habitBusy=false;renderHabits();refreshPlanHabits()}
+}
+function retryHabits(){
+ if(habitConflict){
+  if(habitPending&&!confirm('Discard your unsynced habit edits and load the account copy?'))return
+  habitPending=null
+  return openHabits()
+ }
+ return habitPending?saveHabits():openHabits()
 }
 function toggleHabit(x,d){
  const checked=habitChecked(x,d)
@@ -1625,7 +1719,7 @@ habitEls.Form.onsubmit=e=>{
 habitEls.Prev.onclick=()=>{habitStart=habitShift(habitStart,-7);renderHabits()}
 habitEls.Next.onclick=()=>{if(habitStart<habitCurrentWeek()){habitStart=habitShift(habitStart,7);renderHabits()}}
 habitEls.Current.onclick=()=>{habitStart=habitCurrentWeek();renderHabits()}
-habitEls.Retry.onclick=()=>habitPending?saveHabits():openHabits()
+habitEls.Retry.onclick=retryHabits
 window.addEventListener('online',()=>{if(habitPending)saveHabits()})
 window.addEventListener('focus',()=>{if(!habitEls.Section.hidden&&!habitEls.Modal.open&&!habitPending)openHabits()})
 window.addEventListener('beforeunload',e=>{if(habitPending){e.preventDefault();e.returnValue=true}})
@@ -1815,7 +1909,7 @@ function planHabitBody(dates){
  if(!habitState)return pButton(habitBusy?'Loading habits…':'Load habits','plan-load-habits',habitBusy?'disabled':'')
  const habits=habitState.habits.filter(item=>!item.archived)
  if(!habits.length)return pButton('Add habits','page:4')
- const locked=habitBusy||habitPending||habitConflict
+ const locked=habitBusy||(habitPending&&!offlineEnabled())||habitConflict
  const status=habitConflict?'Reload habits':habitPending&&!habitBusy?'Retry saving habits':''
  return '<div class=plan-habits-overflow><table class=plan-habit-table><thead><tr><th scope=col><span class=sr-only>Habit</span></th>'+
   dates.map(day=>'<th scope=col>'+pWeekdays[(habitDate(day).getDay()+6)%7][0]+'</th>').join('')+
@@ -1852,8 +1946,7 @@ function planTimeline(dates,tasks){
  const dayMode=dates.length===1
  const scheduled=tasks.filter(item=>dates.includes(item.date)&&planMinutes(item.time)!==null).map(item=>{
   const start=planMinutes(item.time)
-  const finish=planMinutes(item.end)
-  return {item,start,end:finish>start?finish:Math.min(start+30,1440)}
+  return {item,start,end:Math.min(start+planDuration(item),1440)}
  })
  const firstHour=Math.min(6,...scheduled.map(event=>Math.floor(event.start/60)))
  const lastHour=Math.max(22,...scheduled.map(event=>Math.ceil(event.end/60)))
@@ -1879,12 +1972,13 @@ function planTimeline(dates,tasks){
     const compact=end-start<=45
     const style='--event-top:'+offset(start)+'px;--event-height:'+Math.max(12,offset(end)-offset(start)-1)+
      'px;--event-left:'+lane/lanes*100+'%;--event-width:calc('+100/lanes+'% - 2px);--event-color:'+planColor(item)
-    return '<button type=button class="plan-event'+(item.done?' done':'')+'" data-action="edit:'+cleanAttr(item.id)+'" draggable=true data-task="'+cleanAttr(item.id)+'" style="'+style+
+    return '<button type=button class="plan-event'+(item.done?' done':'')+'" data-action="edit:'+cleanAttr(item.id)+'" data-task="'+cleanAttr(item.id)+'" style="'+style+
      '" title="'+cleanAttr(item.name+' · '+item.time+endLabel)+'" aria-label="'+cleanAttr(item.name+' · '+item.time+endLabel)+'">'+
      (compact?'<span class=plan-event-name>'+ (dayMode?esc(item.time)+' · ':'')+esc(item.name)+(dayMode?'':' · '+esc(item.time))+'</span>':
       (dayMode?'<span class=plan-event-time>'+esc(item.time+endLabel)+'</span>':'')+
       '<span class=plan-event-name>'+esc(item.name)+'</span>'+
-      (dayMode?'':'<span class=plan-event-time>'+esc(item.time+endLabel)+'</span>'))+'</button>'
+      (dayMode?'':'<span class=plan-event-time>'+esc(item.time+endLabel)+'</span>'))+
+     '<span class=plan-event-resize aria-hidden=true></span></button>'
    }).join('')+(day===plannerToday()&&minute>=firstHour*60&&minute<lastHour*60?'<span class=plan-now style="top:'+offset(minute)+'px"></span>':'')+'</div>'
   }).join('')+'</div></div>'
 }
@@ -1894,7 +1988,9 @@ function planView(week){
  const checklist=tasks.filter(item=>item.view!=='Schedule only'||planMinutes(item.time)===null)
  const habits=planPanel('Habits','<div id=planHabitBody>'+planHabitBody(plannerMode==='Day'?[day]:week)+'</div>','plan-habit-panel')
  const unscheduled=tasks.filter(item=>!item.date&&!item.done)
- const inbox='<details class="plan-panel plan-unscheduled"><summary>Unscheduled'+(unscheduled.length?' · '+unscheduled.length:'')+'</summary>'+
+ const agenda=plannerMode!=='Week'
+ const wasOpen=plannerContent.querySelector('.plan-unscheduled')?.open
+ const inbox='<details class="plan-panel plan-unscheduled'+(agenda?' plan-unscheduled-timeline':'')+'" '+((wasOpen??(agenda&&unscheduled.length>0))?'open':'')+'><summary>Unscheduled'+(unscheduled.length?' · '+unscheduled.length:'')+'</summary>'+
   unscheduled.map(item=>planRow(item,{showTag:true})).join('')+planAdd('task','','+ Add a task')+'</details>'
  let layout
  if(plannerMode==='Timeline')layout=planTimeline(week,tasks)
@@ -1904,7 +2000,7 @@ function planView(week){
   planPanel('Tasks',checklist.filter(item=>item.date===day).map(item=>planRow(item,{showTag:true})).join('')+planAdd('task',day,'+ Add'))+'</div>'+
   habits+'</div>'
  else layout=planWeek(week,checklist)+'<div class=plan-support>'+planPriorities(day)+habits+'</div>'
- return planToolbar(week)+layout+inbox
+ return planToolbar(week)+(agenda?'<p class=plan-gesture-help>Drag a time range to add a task. Drag a task to move it, or its bottom edge to resize.</p>'+inbox+layout:layout+inbox)
 }
 function pMonth(month,items,action=''){
  const first=new Date(month+'-01T12:00:00'),last=new Date(first)
@@ -2394,13 +2490,16 @@ for(const surface of [plannerContent,moneySnapshot,moneyDetailBody,readingPlanne
    renderPlanner(currentPlannerPage)
   }
   if(action==='calendar-settings')openCalendarSettings()
-  if(action==='plan-load-habits')openHabits()
+  if(action==='plan-load-habits')retryHabits()
   if(action==='plan-save-habits')saveHabits()
   if(action==='plan-habit'){
    const habit=habitState?.habits.find(entry=>entry.id===key)
    if(habit&&rest[0]<=plannerToday())toggleHabit(habit,rest[0])
   }
-  if(action==='slot')plannerEdit('task',{}, {date:key,time:rest.join(':')})
+  if(action==='slot'){
+   const time=rest.join(':')
+   plannerEdit('task',{}, {date:key,time,end:planTime(Math.min(PLAN_DAY_END,planMinutes(time)+30))})
+  }
   if(action==='meal-slot')plannerEdit('meal',{}, {date:key,tag:rest[0]})
   if(action==='habit-history'){plannerHabit=key;renderPlanner(12)}
   if(action==='bucketmode'){bucketMode=key;renderPlanner(14)}
@@ -2521,24 +2620,15 @@ plannerContent.addEventListener('drop',event=>{
  event.preventDefault()
  draggedTask=''
  const timeline=column.closest('[data-plan-start]')
- let slot=column.dataset.slot
  if(timeline&&item.type==='task'){
-  const y=event.clientY-timeline.getBoundingClientRect().top
-  const hourHeight=parseFloat(getComputedStyle(timeline).getPropertyValue('--plan-hour'))
-  const minute=Number(timeline.dataset.planStart)+Math.floor(Math.max(0,y)/hourHeight*4)*15
-  if(Number.isFinite(minute)&&minute<1440)slot=planTime(minute)
+  const duration=planDuration(item)
+  const start=Math.min(PLAN_DAY_END-duration,planMinuteAt(timeline,event.clientY))
+  planSaveSchedule(item,column.dataset.planDay,start,start+duration)
+  return
  }
  plannerMutate(()=>{
   item.date=column.dataset.planDay
-  if(item.type==='task'&&slot!==undefined){
-   const old=item.time
-   item.time=slot
-   if(!item.time)item.end=''
-   else if(old&&item.end&&item.time!==old){
-    const end=planMinutes(item.time)+planMinutes(item.end)-planMinutes(old)
-    item.end=end>planMinutes(item.time)&&end<1440?planTime(end):''
-   }
-  }
+  if(item.type==='task'&&column.dataset.slot===''){item.time='';item.end=''}
   if(item.type==='meal'&&column.dataset.meal)item.tag=column.dataset.meal
  })
 })
@@ -2546,6 +2636,114 @@ plannerContent.addEventListener('dragend',()=>{
  draggedTask=''
  plannerContent.querySelectorAll('.drag-over').forEach(element=>element.classList.remove('drag-over'))
 })
+const PLAN_INCREMENT=15
+const PLAN_DAY_END=1439
+let planGesture=null,ignorePlanClick=false
+function planMinuteAt(column,y,round=false){
+ const top=column.getBoundingClientRect().top
+ const hourHeight=parseFloat(getComputedStyle(column).getPropertyValue('--plan-hour'))
+ const minutes=(y-top)/hourHeight*60
+ const roundSlot=round?Math.round:Math.floor
+ return Math.max(0,Math.min(1440,Number(column.dataset.planStart)+roundSlot(minutes/PLAN_INCREMENT)*PLAN_INCREMENT))
+}
+function planDuration(item){
+ const start=planMinutes(item.time)
+ const end=planMinutes(item.end)
+ return start!==null&&end>start?end-start:30
+}
+function planSaveSchedule(item,day,start,end){
+ const time=planTime(start),finish=planTime(end)
+ if(item.date===day&&item.time===time&&item.end===finish)return
+ plannerMutate(()=>Object.assign(item,{date:day,time,end:finish}))
+}
+function planGestureRange(gesture,column,y){
+ const slot=planMinuteAt(column,y,gesture.type!=='select')
+ if(gesture.type==='select'){
+  return [Math.min(gesture.start,slot),Math.min(PLAN_DAY_END,Math.max(gesture.start,slot)+PLAN_INCREMENT)]
+ }
+ if(gesture.type==='resize')return [gesture.start,Math.max(gesture.start+1,Math.min(PLAN_DAY_END,Math.max(gesture.start+PLAN_INCREMENT,slot)))]
+ const duration=Math.min(PLAN_DAY_END,gesture.end-gesture.start)
+ const start=Math.max(0,Math.min(PLAN_DAY_END-duration,slot-gesture.grabOffset))
+ return [start,start+duration]
+}
+function paintPlanGesture(gesture,column,range){
+ if(!gesture.preview){
+  gesture.preview=document.createElement('div')
+  gesture.preview.className='plan-drag-preview'
+  gesture.preview.setAttribute('aria-hidden','true')
+ }
+ if(gesture.preview.parentElement!==column)column.append(gesture.preview)
+ const origin=Number(column.dataset.planStart)
+ const hourHeight=parseFloat(getComputedStyle(column).getPropertyValue('--plan-hour'))
+ gesture.preview.style.top=Math.max(0,(range[0]-origin)/60*hourHeight)+'px'
+ gesture.preview.style.height=Math.max(12,(range[1]-Math.max(origin,range[0]))/60*hourHeight)+'px'
+ gesture.preview.textContent=planTime(range[0])+'–'+planTime(range[1])
+}
+plannerContent.addEventListener('pointerdown',event=>{
+ ignorePlanClick=false
+ if(event.button!==0||!event.isPrimary)return
+ const block=event.target.closest('.plan-event')
+ const slot=event.target.closest('.plan-slot')
+ if(!block&&!slot||(!block&&event.pointerType==='touch'))return
+ const control=block||slot
+ const column=control.closest('.plan-time-column')
+ const item=block?plannerItem(block.dataset.task):null
+ if(block&&!item)return
+ const start=item?planMinutes(item.time):Math.min(1425,planMinuteAt(column,event.clientY))
+ const end=item?Math.min(PLAN_DAY_END,start+planDuration(item)):start+PLAN_INCREMENT
+ const type=block?(event.target.closest('.plan-event-resize')?'resize':'move'):'select'
+ planGesture={
+  id:event.pointerId,type,control,column,item,start,end,
+  grabOffset:item?Math.max(0,planMinuteAt(column,event.clientY,true)-start):0,
+  x:event.clientX,y:event.clientY,moved:false
+ }
+ control.setPointerCapture(event.pointerId)
+})
+plannerContent.addEventListener('pointermove',event=>{
+ const gesture=planGesture
+ if(!gesture||event.pointerId!==gesture.id)return
+ if(!gesture.moved&&Math.hypot(event.clientX-gesture.x,event.clientY-gesture.y)<5)return
+ gesture.moved=true
+ const hit=document.elementFromPoint(event.clientX,event.clientY)?.closest('.plan-time-column,.plan-all-day')
+ const column=gesture.type==='move'?hit:gesture.column
+ if(gesture.target?.classList.contains('plan-all-day'))gesture.target.classList.remove('drag-over')
+ gesture.target=column
+ if(column?.classList.contains('plan-all-day')){
+  gesture.preview?.remove();column.classList.add('drag-over');return
+ }
+ if(!column){gesture.preview?.remove();return}
+ const range=planGestureRange(gesture,column,event.clientY)
+ if(range[0]>=range[1])return
+ paintPlanGesture(gesture,column,range)
+})
+function finishPlanGesture(event,cancelled=false){
+ const gesture=planGesture
+ if(!gesture||event.pointerId!==gesture.id)return
+ planGesture=null
+ gesture.preview?.remove()
+ gesture.target?.classList.remove('drag-over')
+ if(cancelled||!gesture.moved)return
+ ignorePlanClick=true
+ if(!gesture.target)return
+ const day=gesture.target.dataset.planDay
+ if(gesture.target.classList.contains('plan-all-day')){
+  plannerMutate(()=>Object.assign(gesture.item,{date:day,time:'',end:''}))
+  return
+ }
+ const [start,end]=planGestureRange(gesture,gesture.target,event.clientY)
+ if(start>=end)return
+ if(gesture.type==='select')plannerEdit('task',{}, {date:day,time:planTime(start),end:planTime(end)})
+ else planSaveSchedule(gesture.item,day,start,end)
+}
+plannerContent.addEventListener('pointerup',event=>finishPlanGesture(event))
+plannerContent.addEventListener('pointercancel',event=>finishPlanGesture(event,true))
+plannerContent.addEventListener('lostpointercapture',event=>finishPlanGesture(event,true))
+plannerContent.addEventListener('click',event=>{
+ if(!ignorePlanClick||event.detail===0)return
+ ignorePlanClick=false
+ event.preventDefault()
+ event.stopImmediatePropagation()
+},true)
 plannerContent.addEventListener('input',event=>{
  if(event.target.id!=='plannerNoteSearch')return
  plannerQuery=event.target.value
@@ -2566,7 +2764,7 @@ function updateCalendarSettings(state){
 }
 async function calendarSettingsRequest(method='GET',body){
  const response=await fetch('/calendar-settings',{method,cache:'no-store',
-  ...(body?{headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}:{})})
+  headers:{...accountHeaders(),...(body?{'Content-Type':'application/json'}:{})},...(body?{body:JSON.stringify(body)}:{})})
  if(!response.ok){
   if(response.status===409)throw new Error('This connection changed on another device. Reopen setup and try again.')
   if(response.status===400)throw new Error('Enter a valid time zone, such as Asia/Singapore.')
@@ -2628,6 +2826,84 @@ downloadCalendarScript.onclick=()=>{
  link.download='SpendwiseCalendar.gs'
  link.click()
  setTimeout(()=>URL.revokeObjectURL(url),30000)
+}
+
+const deviceSetting='spendwise:offline-account'
+let accountUser='', returnToCloud=false, installPrompt=null, offlineRegistration
+function storedValue(key){
+ try{return JSON.parse(localStorage.getItem(key))}catch{return null}
+}
+function selectedDeviceAccount(){
+ try{return localStorage.getItem(deviceSetting)||''}catch{return ''}
+}
+const offlineEnabled=()=>Boolean(accountUser&&selectedDeviceAccount()===accountUser)
+const accountHeaders=()=>accountUser?{'X-Spendwise-Account':encodeURIComponent(accountUser)}:{}
+function requireCloud(value){
+ returnToCloud=value
+ cloudSignIn.hidden=!value
+}
+async function prepareOfflineApp(){
+ if(!('serviceWorker' in navigator))throw Error('This browser does not support offline installation.')
+ offlineRegistration??=navigator.serviceWorker.register('/offline.js')
+ let timeout
+ try{
+  await offlineRegistration
+  await Promise.race([navigator.serviceWorker.ready,new Promise((_,reject)=>{
+   timeout=setTimeout(()=>reject(Error('The offline copy is still preparing. Try again when online.')),10000)
+  })])
+ }catch(error){offlineRegistration=undefined;throw error}
+ finally{clearTimeout(timeout)}
+}
+function updateDeviceControls(){
+ const enabled=offlineEnabled()
+ enableOffline.hidden=enabled
+ disableOffline.hidden=!enabled
+ installSpendwise.hidden=!enabled
+ deviceStatus.textContent=enabled?'Offline access is enabled for this account on this device.':'Enable offline access only on a device you trust.'
+}
+deviceSettings.onclick=()=>{
+ updateDeviceControls()
+ deviceDialog.showModal()
+}
+closeDeviceSettings.onclick=()=>deviceDialog.close()
+enableOffline.onclick=async()=>{
+ if(!accountUser||!originalData)return
+ enableOffline.disabled=true
+ deviceStatus.textContent='Preparing offline access…'
+ try{
+  if(!cacheLedger())throw Error('This device could not store your workspace.')
+  localStorage.setItem(deviceSetting,accountUser)
+  await prepareOfflineApp()
+  if(habitState)cacheHabits()
+  else openHabits()
+  updateDeviceControls()
+ }catch(error){
+  try{localStorage.removeItem(deviceSetting)}catch{}
+  deviceStatus.textContent=error.message||'Offline access could not be prepared.'
+ }finally{enableOffline.disabled=false}
+}
+disableOffline.onclick=()=>{
+ if(dirty||inFlight||habitPending||habitBusy){
+  deviceStatus.textContent='Sync your pending changes before turning off offline access.'
+  return
+ }
+ try{
+  localStorage.removeItem(deviceSetting)
+  localStorage.removeItem(accountKey+':habits')
+  updateDeviceControls()
+ }catch{deviceStatus.textContent='Could not change offline access on this device.'}
+}
+window.addEventListener('beforeinstallprompt',event=>{event.preventDefault();installPrompt=event})
+installSpendwise.onclick=async()=>{
+ if(installPrompt){
+  const prompt=installPrompt
+  installPrompt=null
+  await prompt.prompt()
+ }else deviceStatus.textContent='Use Install app or Add to Home Screen in your browser menu. On iPhone, open Share in Safari and choose Add to Home Screen.'
+}
+function accountCacheReady(){
+ deviceSettings.hidden=false
+ if(offlineEnabled())prepareOfflineApp().catch(()=>{})
 }
 
 page(0)
