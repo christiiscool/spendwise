@@ -83,8 +83,8 @@
         (undo ? '<div class="st-undo"><p class="small">A safety copy from ' + esc(niceDate(JSON.parse(undo).at)) + ' is kept.</p><button class="btn btn-soft" data-act="stUndo">' + I('left') + 'Bring it back</button></div>' : '') },
       { title: 'Spendwise account', span: 12, leaf: 'L', cls: 'st-help', body:
         '<div class="st-help-in"><div><p id="spendwise-settings-sync" role="status">' + esc(window.SpendwiseMeadowStatus || '') + '</p>' +
-        '<p class="muted small">Your vision board photo files stay in the browser where you upload them.</p>' +
-        '<div class="btn-row"><button class="btn btn-soft" data-act="spendwiseRetry">Retry sync</button><button class="btn btn-soft" id="spendwise-cloud-copy" data-act="spendwiseCloudCopy" hidden>Load account copy</button><a class="btn btn-soft" href="#/money">Install &amp; offline in Money</a><a class="btn btn-soft" href="/workbench">Open your previous workspace</a></div></div>' +
+        '<p class="muted small">Vision board photos also sync to your private Spendwise account.</p>' +
+        '<div class="btn-row"><button class="btn btn-soft" data-act="spendwiseRetry">Sync now</button><a class="btn btn-soft" id="spendwise-sync-signin" href="/signin-with-chatgpt?return_to=%2Fapp%23%2Fsettings" hidden>Sign in to sync</a><button class="btn btn-soft" id="spendwise-cloud-copy" data-act="spendwiseCloudCopy" hidden>Load account copy</button><a class="btn btn-soft" href="#/money">Install &amp; offline in Money</a><a class="btn btn-soft" href="/workbench">Open your previous workspace</a></div></div>' +
         '<div class="st-help-r"><button class="btn btn-soft" data-act="stWelcome">' + I('spark') + 'Show the welcome again</button></div></div>' }];
     return A.page({ title: A.T('Settings and backup'), sub: P.demo ? 'Make it look how you like, and keep a copy of everything safe.' : 'Your planner, made for ' + esc(P.name) + '. Make it look how you like, and keep a copy safe.', cards: cards });
   } });

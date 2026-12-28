@@ -203,16 +203,19 @@
   };
 
   // ---------- boot ----------
-  App.start = function (raw, problems) {
+  App.applyPlanner = function (raw) {
     P = App.P = C.normalize(raw);
-    S = C.store;
-    S.open(C.storageKey, C.initialState);
-    if (P.demo && App.seedDemo) App.seedDemo(P, S);
     var st = S.state.settings || {};
     var theme = C.query.get('theme') || st.theme || P.theme;
     P.theme = ['meadow', 'blush', 'summit'].indexOf(theme) >= 0 ? theme : 'meadow';
     document.documentElement.setAttribute('data-theme', P.theme);
     document.documentElement.classList.toggle('custom', !!P.custom_colors);
+  };
+  App.start = function (raw, problems) {
+    S = C.store;
+    S.open(C.storageKey, C.initialState);
+    App.applyPlanner(raw);
+    if (P.demo && App.seedDemo) App.seedDemo(P, S);
     App.problems = problems || [];
     shell(); bind();
     if (C.query.get('screen')) location.hash = '#/' + C.query.get('screen');

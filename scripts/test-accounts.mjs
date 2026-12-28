@@ -69,7 +69,21 @@ assert.equal((await request('/meadow-state','owner',{version:meadow.version,data
 const offlineScript=await request('/offline.js')
 assert.equal(offlineScript.status,200)
 assert.match(await offlineScript.text(),/spendwise-shell-[a-f0-9]{16}/)
-for(const path of ['/ledger','/habits','/calendar-settings','/meadow-state']){
+const photoPath='/meadow-photo/ptestshared'
+function uploadPhoto(user,photo,origin='https://example.test'){
+ return app.fetch(new Request('https://example.test'+photoPath,{method:'PUT',headers:{
+   origin,'content-type':'text/plain;charset=UTF-8','oai-authenticated-user-id':user
+ },body:photo}),{BUCKET})
+}
+const photo='data:image/jpeg;base64,/9j/2Q=='
+assert.equal((await uploadPhoto('owner','not a photo')).status,400)
+assert.equal((await uploadPhoto('owner',photo,'https://elsewhere.test')).status,403)
+assert.equal((await uploadPhoto('owner',photo)).status,200)
+assert.equal((await uploadPhoto('owner','data:image/jpeg;base64,YQ==')).status,200)
+assert.deepEqual(await (await request(photoPath,'owner')).json(),{photo})
+assert.equal((await request(photoPath,'another')).status,404)
+assert.equal((await request(photoPath)).status,401)
+for(const path of ['/ledger','/habits','/calendar-settings','/meadow-state',photoPath]){
  const otherAccount=await app.fetch(new Request('https://example.test'+path,{headers:{
   'oai-authenticated-user-id':'another','x-spendwise-account':'owner'
  }}),{BUCKET})

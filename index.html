@@ -1086,9 +1086,8 @@ if(embeddedPage!==null){
   const section=event.data?.spendwiseSection
   if(section!=='plan'&&section!=='money')return
   const index=section==='plan'?7:0
-  if(embeddedPage===index)return
-  selectEmbeddedPage(index)
-  page(index)
+  if(embeddedPage!==index){selectEmbeddedPage(index);page(index)}
+  refreshLedger()
  })
 }
 let activePage=0,moneyMode='month',moneyPeriod='',moneyYear='',moneyCategory=null
@@ -1710,12 +1709,15 @@ window.addEventListener('online',()=>{
 window.addEventListener('beforeunload',e=>{if(inFlight||habitBusy||(dirty&&(!offlineEnabled()||!cacheLedger()))||(habitPending&&(!offlineEnabled()||!cacheHabits()))){e.preventDefault();e.returnValue=true}})
 function ledgerFormActive(){
  return Boolean(document.activeElement?.closest('#libraryForm,#captureForm,.planner-inline,.planner-note-body'))||
-  modal.open||plannerModal.open||moneyDetail.open||deviceDialog.open
+  modal.open||plannerModal.open||moneyDetail.open||deviceDialog.open||calendarDialog.open||Boolean(planGesture)
 }
+let ledgerRefreshing=false
 async function refreshLedger(){
- if(!version||inFlight||ledgerFormActive()||document.hidden)return
+ if(!version||ledgerRefreshing||inFlight||ledgerFormActive()||document.hidden)return
+ if(activePage===4||activePage===7)refreshSharedHabits()
  if(dirty){if(!returnToCloud)flush();return}
  const current=version
+ ledgerRefreshing=true
  try{
  const response=await fetch('/ledger',{cache:'no-store',headers:accountHeaders()})
  if(response.status===401||response.status===403)requireCloud(true)
@@ -1725,10 +1727,12 @@ async function refreshLedger(){
  if(version!==current||dirty||inFlight||ledgerFormActive()||next.version===current||accountKey!=='spendwise:'+next.user)return
  version=next.version
  displayLedger(next.data);cacheLedger();report('Updated from account')
- }catch{}
+ }catch{}finally{ledgerRefreshing=false}
 }
 window.addEventListener('focus',refreshLedger)
-setInterval(refreshLedger,60000)
+window.addEventListener('pageshow',refreshLedger)
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)refreshLedger()})
+setInterval(refreshLedger,15000)
 // Habit records are independent of the transaction ledger.
 const $h=id=>document.getElementById(id)
 const habitEls=Object.fromEntries(['Section','Week','Prev','Current','Next','Add','Status','Content','Stats','TodayDate','TodayCount','TodayList','Grid','Archived','ArchivedList','Retry','Modal','Form','ModalTitle','Archive','Cancel','Save','Error'].map(n=>[n,$h('habit'+n)]))
@@ -1813,6 +1817,20 @@ function cacheHabits(){
  if(!offlineEnabled()||!habitState)return false
  try{localStorage.setItem(accountKey+':habits',JSON.stringify({version:habitVersion,data:habitPending||habitState,pending:Boolean(habitPending)}));return true}
  catch{return false}
+}
+let habitRefreshing=false
+async function refreshSharedHabits(){
+ if(!accountKey||habitBusy||habitRefreshing||habitPending||habitConflict||habitEls.Modal.open)return
+ const current=habitVersion
+ habitRefreshing=true
+ try{
+  const response=await fetch('/habits',{cache:'no-store',headers:accountHeaders()})
+  if(!response.ok)return
+  const next=await response.json()
+  if(next.version===current||habitVersion!==current||habitBusy||habitPending||habitConflict||habitEls.Modal.open)return
+  habitState=next.data;habitVersion=next.version
+  cacheHabits();renderHabits();refreshPlanHabits()
+ }catch{}finally{habitRefreshing=false}
 }
 async function openHabits(){
  if(!accountKey||habitBusy||habitPending)return

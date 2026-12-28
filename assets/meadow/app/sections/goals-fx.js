@@ -23,9 +23,9 @@
     var gu = GFX.ui('goals_ui');
     P.goals = P.__base.goals.filter(function (g) { return !gu.del[g.id]; }).map(function (g) { var e = gu.edit[g.id]; return e ? Object.assign(clone(g), clone(e)) : g; }).concat(gu.add.map(clone));
   };
-  // keep the merged goals in place for every screen (Today, Year in review...) as soon as the store opens
-  var open0 = C.store.open;
-  C.store.open = function () { var r = open0.apply(this, arguments); try { GFX.sync(); } catch (e) { } return r; };
+  // Apply edits once the planner has been rebuilt from the latest account data.
+  var applyPlanner = A.applyPlanner;
+  A.applyPlanner = function (raw) { applyPlanner.call(this, raw); GFX.sync(); };
   ['importJSON', 'reset'].forEach(function (k) {
     var f = C.store[k]; C.store[k] = function () { var r = f.apply(this, arguments); try { GFX.sync(); } catch (e) { } return r; };
   });

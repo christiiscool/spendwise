@@ -5,6 +5,8 @@
   const endpoint = '/meadow-state';
   const offlineAccount = 'spendwise:offline-account';
   let account = '', version = 'new', pending = '', timer, saving = false, conflict = false;
+  let ready = false, refreshing = false, needsSignIn = false, lastInput = 0;
+  const syncInterval = 15000;
 
   function read(key) {
     try { return localStorage.getItem(key); } catch { return null; }
@@ -14,6 +16,8 @@
     window.SpendwiseMeadowStatus = message;
     const output = document.getElementById('spendwise-settings-sync');
     if (output) output.textContent = message;
+    const signIn = document.getElementById('spendwise-sync-signin');
+    if (signIn) signIn.hidden = !needsSignIn;
     const reload = document.getElementById('spendwise-cloud-copy');
     if (reload) reload.hidden = !conflict;
   }
@@ -32,6 +36,7 @@
 
   function save() {
     pending = JSON.stringify(C.store.state);
+    syncPhotos();
     const local = cache(C.store.state, true);
     if (conflict) {
       status('Another device saved a newer Meadow copy. Download a backup or load the account copy.');
@@ -42,24 +47,32 @@
     timer = setTimeout(flush, 400);
   }
 
-  async function flush() {
+  async function flush(keepalive = false) {
     if (!pending || saving || conflict) return;
     const snapshot = pending;
     saving = true;
     let saved = false;
     try {
       const response = await fetch(endpoint, {
-        method: 'PUT',
+        method: 'PUT', keepalive,
         headers: { 'Content-Type': 'application/json', 'X-Spendwise-Account': encodeURIComponent(account) },
         body: JSON.stringify({ version, data: JSON.parse(snapshot) })
       });
+      if (response.status === 401 || response.status === 403) {
+        needsSignIn = true;
+        cache(C.store.state, true);
+        status('Sign in to the same Spendwise account to sync Meadow.');
+        return;
+      }
       if (response.status === 409) {
         conflict = true;
         status('Another device saved a newer Meadow copy. Download a backup or load the account copy.');
         return;
       }
       if (!response.ok) throw Error('Could not sync');
-      version = (await response.json()).version;
+      const result = await response.json();
+      version = result.version;
+      needsSignIn = false;
       if (pending === snapshot) pending = '';
       cache(C.store.state, Boolean(pending));
       status('Meadow is saved to your Spendwise account.');
@@ -70,6 +83,52 @@
     } finally {
       saving = false;
       if (saved && pending) flush();
+    }
+  }
+
+  function meadowEditorActive() {
+    return Boolean(document.activeElement?.matches('input, textarea, select, [contenteditable=true]') ||
+      document.querySelector('.modal.open, .jr-focus, .wl.open, .vbx-item.is-drag, svg.dragging') ||
+      Date.now() - lastInput < 1000);
+  }
+
+  async function refresh() {
+    if (!ready || document.hidden || refreshing || saving || conflict) return;
+    if (pending) { await flush(); return; }
+    if (meadowEditorActive()) return;
+    const current = version;
+    refreshing = true;
+    try {
+      const response = await fetch(endpoint, {
+        cache: 'no-store',
+        headers: { 'X-Spendwise-Account': encodeURIComponent(account) }
+      });
+      if (response.status === 401 || response.status === 403) {
+        needsSignIn = true;
+        status('Sign in to the same Spendwise account to sync Meadow.');
+        return;
+      }
+      if (!response.ok) return;
+      const reconnected = needsSignIn;
+      needsSignIn = false;
+      const next = await response.json();
+      if (next.user !== account || version !== current || saving || pending || meadowEditorActive()) return;
+      if (next.version !== current) {
+        C.store.open(C.storageKey, next.data);
+        App.applyPlanner(window.PLANNER);
+        version = next.version;
+        cache(C.store.state, false);
+        App.render();
+        status('Meadow is up to date across your devices.');
+      } else if (reconnected) {
+        status('Meadow is up to date across your devices.');
+      }
+      syncPhotos();
+      if (App.current() === 'vision') App.vtPhotos.hydrate(document.getElementById('main'));
+    } catch {
+      if (!navigator.onLine) status('Offline. Meadow will check for updates when you reconnect.');
+    } finally {
+      refreshing = false;
     }
   }
 
@@ -90,10 +149,8 @@
     if (id) {
       const frame = host.firstElementChild;
       frame.title = id === 'money' ? 'Spendwise Money' : 'Spendwise Plan';
-      if (host.dataset.section !== id) {
-        host.dataset.section = id;
-        switchFrame(frame, id);
-      }
+      host.dataset.section = id;
+      switchFrame(frame, id);
     }
   }
 
@@ -114,31 +171,73 @@
     showFrame(embedded ? id : '', main);
     if (id === 'settings') status(window.SpendwiseMeadowStatus);
   };
-  App.act.spendwiseRetry = flush;
+  App.act.spendwiseRetry = refresh;
   App.act.spendwiseCloudCopy = function () {
     if (!conflict || !confirm('Load the account copy and discard this device’s unsynced Meadow changes?')) return;
     try { localStorage.removeItem(C.storageKey); } catch {}
     location.reload();
   };
-  addEventListener('online', flush);
+  document.addEventListener('input', () => { lastInput = Date.now(); });
+  document.addEventListener('visibilitychange', () => {
+    if (!document.hidden) refresh();
+  });
+  addEventListener('online', refresh);
+  addEventListener('focus', refresh);
+  addEventListener('pageshow', refresh);
+  addEventListener('hashchange', refresh);
+  setInterval(refresh, syncInterval);
   addEventListener('message', event => {
     if (event.origin === location.origin && event.data === 'spendwise-offline-enabled' && account) {
       cache(C.store.state, Boolean(pending));
     }
   });
   addEventListener('pagehide', () => {
-    if (pending && !saving && !conflict && pending.length < 40000) {
-      fetch(endpoint, {
-        method: 'PUT', keepalive: true,
-        headers: { 'Content-Type': 'application/json', 'X-Spendwise-Account': encodeURIComponent(account) },
-        body: JSON.stringify({ version, data: JSON.parse(pending) })
-      }).then(async response => {
-        if (!response.ok) return;
-        version = (await response.json()).version;
-        cache(C.store.state, false);
-      }).catch(() => {});
-    }
+    if (pending && new TextEncoder().encode(pending).length < 40000) flush(true);
   });
+
+  const uploaded = new Set();
+  let uploading = false;
+  function photoRequest(id, options = {}) {
+    return fetch('/meadow-photo/' + encodeURIComponent(id), {
+      cache: 'no-store', ...options,
+      headers: { 'X-Spendwise-Account': encodeURIComponent(account), ...options.headers }
+    });
+  }
+
+  window.SpendwiseMeadowPhoto = async function (id) {
+    if (!account || !navigator.onLine) return null;
+    try {
+      const response = await photoRequest(id);
+      if (!response.ok) return null;
+      uploaded.add(id);
+      return (await response.json()).photo;
+    } catch { return null; }
+  };
+
+  async function syncPhotos() {
+    if (!ready || uploading || !navigator.onLine) return;
+    const vision = C.store.state.s_vision;
+    const ids = new Set([
+      ...(Array.isArray(vision?.added) ? vision.added : []),
+      ...Object.values(vision?.edits || {})
+    ].map(entry => entry?.pic?.photo).filter(id => typeof id === 'string' && !uploaded.has(id)));
+    if (!ids.size) return;
+    uploading = true;
+    try {
+      for (const id of ids) {
+        const photo = await App.vtPhotos.getLocal(id);
+        if (!photo) continue;
+        const response = await photoRequest(id, {
+          method: 'PUT', headers: { 'Content-Type': 'text/plain;charset=UTF-8' }, body: photo
+        });
+        if (response.ok) uploaded.add(id);
+      }
+    } catch {
+      // Keep the local file for the next sync.
+    } finally {
+      uploading = false;
+    }
+  }
 
   async function start() {
     let remote;
@@ -174,6 +273,8 @@
       }
     };
     App.start(window.PLANNER, []);
+    ready = true;
+    syncPhotos();
     if (local?.dirty) save();
     else cache(C.store.state, false);
     C.initialState = undefined;

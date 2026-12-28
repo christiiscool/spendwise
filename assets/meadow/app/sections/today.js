@@ -42,7 +42,7 @@
     for (var i = 0; i < 3; i++) {
       var it = list[i] || {};
       rows += '<li class="t3' + (it.d ? ' done' : '') + '"><button class="t3-check" data-act="top3" data-i="' + i + '" aria-label="Mark done">' + A.check(it.d) + '</button>' +
-        '<input class="t3-in" value="' + esc(it.t || '') + '" placeholder="' + ['The one thing that matters most', 'Something kind for future you', 'A small win'][i] + '" data-in="top3text" data-i="' + i + '" aria-label="Priority ' + (i + 1) + '"></li>';
+        '<input class="t3-in" value="' + esc(it.t || '') + '" placeholder="' + ['The one thing that matters most', 'Something kind for future you', 'A small win'][i] + '" data-live="top3text" data-i="' + i + '" aria-label="Priority ' + (i + 1) + '"></li>';
     }
     return '<ol class="t3-list">' + rows + '</ol>';
   }

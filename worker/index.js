@@ -172,6 +172,23 @@ async function meadowState(req,url,bucket,user){
  const saved=await bucket.put(key,JSON.stringify(data),{onlyIf:obj?{etagMatches:obj.etag}:{etagDoesNotMatch:'*'}})
  return saved?reply({version:saved.etag}):reply({},409)
 }
+async function meadowPhoto(req,url,bucket,user){
+ if(!user)return reply({error:'Sign in required'},401)
+ const id=url.pathname.slice('/meadow-photo/'.length)
+ if(!/^p[a-z0-9]{1,79}$/.test(id))return reply({},404)
+ const key='spendwise/meadow-photos/'+encodeURIComponent(user)+'/'+id
+ if(req.method==='GET'){
+   const obj=await bucket.get(key)
+   return obj?reply(await obj.json()):reply({},404)
+ }
+ if(req.method!=='PUT'||req.headers.get('origin')!==url.origin||!/^text\/plain(?:;|$)/i.test(req.headers.get('content-type')||''))return reply({},403)
+ const photo=await req.text()
+ if(photo.length>800000)return reply({},413)
+ if(!/^data:image\/jpeg;base64,(?:[A-Za-z0-9+/]+={0,2})$/.test(photo))return reply({},400)
+ // Photo IDs are immutable. Repeating an upload after reconnect is safe.
+ await bucket.put(key,JSON.stringify({photo}),{onlyIf:{etagDoesNotMatch:'*'}})
+ return reply({saved:true})
+}
 const htmlHeaders={...headers,'Content-Type':'text/html; charset=utf-8','Content-Security-Policy':"default-src 'self'; script-src 'unsafe-inline'; worker-src 'self'; style-src 'unsafe-inline'; font-src data:; img-src 'self' data: blob:; object-src 'none'; base-uri 'none'; form-action 'none'"}
 
 export default {async fetch(req,env){
@@ -182,13 +199,14 @@ export default {async fetch(req,env){
  if(url.pathname==='/manifest.webmanifest')return Response.json(manifest,{headers:{'Content-Type':'application/manifest+json'}})
  if(Object.hasOwn(icons,url.pathname))return new Response(Uint8Array.from(atob(icons[url.pathname]),c=>c.charCodeAt(0)),{headers:{'Content-Type':'image/png'}})
  if(url.pathname==='/offline.js')return new Response(offlineScript,{headers:{...headers,'Content-Type':'text/javascript; charset=utf-8'}})
- if(['/ledger','/habits','/calendar-settings','/meadow-state'].includes(url.pathname)&&user){
+ if(user&&(['/ledger','/habits','/calendar-settings','/meadow-state'].includes(url.pathname)||url.pathname.startsWith('/meadow-photo/'))){
    const expected=req.headers.get('x-spendwise-account')
    if(expected&&expected!==encodeURIComponent(user))return reply({error:'Account changed'},403)
  }
  if(url.pathname==='/'||url.pathname==='/app')return new Response(user||url.pathname==='/app'?meadowHtml:welcome,{headers:htmlHeaders})
  if(['/workbench','/spendwise/money','/spendwise/plan'].includes(url.pathname))return new Response(html,{headers:htmlHeaders})
  if(url.pathname==='/meadow-state')return meadowState(req,url,bucket,user)
+ if(url.pathname.startsWith('/meadow-photo/'))return meadowPhoto(req,url,bucket,user)
  if(url.pathname==='/sheet-sync')return syncSheet(req,env)
  if(url.pathname==='/calendar-feed')return calendarFeed(req,bucket)
  if(url.pathname==='/habits')return habits(req,url,bucket,user)

@@ -14,10 +14,10 @@
   function theme() { return A.P.theme; }
 
   // ---------- the habit list: planner file first, then your edits ----------
-  var start0 = A.start;
-  A.start = function (raw, problems) {
+  var applyPlanner = A.applyPlanner;
+  A.applyPlanner = function (raw) {
     try {
-      var st = C.initialState;
+      var st = C.store.state;
       if (raw && st && Array.isArray(st.hab_list)) {
         var seen = st.hab_seen || [], list = st.hab_list.slice();
         (raw.habits || []).forEach(function (h) {
@@ -28,7 +28,7 @@
         raw = Object.assign({}, raw, { habits: list });
       }
     } catch (e) { }
-    return start0.call(this, raw, problems);
+    return applyPlanner.call(this, raw);
   };
   function persist() {
     var S = C.store.state;

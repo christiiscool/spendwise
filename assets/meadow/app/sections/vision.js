@@ -50,7 +50,7 @@
         try { localStorage.setItem(lsKey(id), data); return true; } catch (e) { delete mem[id]; return false; }
       });
     }
-    function get(id) {
+    function getLocal(id) {
       if (!id) return Promise.resolve(null);
       if (mem[id]) return Promise.resolve(mem[id]);
       return idb('readonly', function (st) { return st.get(ns() + id); }).catch(function () { return null; }).then(function (v) {
@@ -58,6 +58,13 @@
         if (v) mem[id] = v;
         return v || null;
       });
+    }
+    async function get(id) {
+      const local = await getLocal(id);
+      if (local || !id || !window.SpendwiseMeadowPhoto) return local;
+      const remote = await window.SpendwiseMeadowPhoto(id);
+      if (remote) await put(id, remote);
+      return remote;
     }
     function del(id) {
       if (!id) return; delete mem[id];
@@ -111,12 +118,12 @@
     function hydrate(root) {
       (root || document).querySelectorAll('img[data-photo]:not([src])').forEach(function (img) {
         get(img.getAttribute('data-photo')).then(function (v) {
-          if (v) { img.onload = function () { img.classList.add('ok'); }; img.src = v; } else img.classList.add('gone');
+          if (v) { img.classList.remove('gone'); img.onload = function () { img.classList.add('ok'); }; img.src = v; } else img.classList.add('gone');
         });
       });
     }
     function img(id, alt, cls) { return '<img class="vt-photo ' + (cls || '') + '" data-photo="' + esc(id) + '" alt="' + esc(alt || '') + '" draggable="false">'; }
-    return { add: add, get: get, put: put, del: del, pick: pick, hydrate: hydrate, img: img, shrink: shrink };
+    return { add: add, get: get, getLocal: getLocal, put: put, del: del, pick: pick, hydrate: hydrate, img: img, shrink: shrink };
   })();
 
   // =====================================================================

@@ -38,7 +38,7 @@
   A.promptCard = function (P, span) {
     var d = A.day(null) || {};
     return { title: 'Today\'s page', tone: 'paper', cls: 'prompt', span: span || 7, leaf: 'L', aside: '<span class="saved">Saved</span>', body:
-      '<p class="prompt-q">' + esc(promptOf(P, C.today())) + '</p><textarea class="lined" rows="4" data-in="text" data-path="days.' + C.todayIso() + '.j" placeholder="Write a line or two.">' + esc(d.j || '') + '</textarea>' };
+      '<p class="prompt-q">' + esc(promptOf(P, C.today())) + '</p><textarea class="lined" rows="4" data-live="text" data-path="days.' + C.todayIso() + '.j" placeholder="Write a line or two.">' + esc(d.j || '') + '</textarea>' };
   };
 
   // Demo data for a section (Maya's demo only, never the user's own planner). Register from your section file:
