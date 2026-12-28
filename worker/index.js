@@ -82,6 +82,115 @@ async function syncSheet(req, env){
  return reply({append,patches})
 }
 
+function validPlanner(planner){
+ if(!Array.isArray(planner?.items)||planner.items.length>1500||JSON.stringify(planner).length>3000000)return false
+ const ids=new Set()
+ for(const item of planner.items){
+   if(!item||typeof item.name!=='string'||!item.name.trim()||item.name.length>120||
+      typeof item.type!=='string'||!/^[a-z]{1,30}$/.test(item.type)||
+      typeof item.id!=='string'||!/^[a-zA-Z0-9-]{1,80}$/.test(item.id)||ids.has(item.id))return false
+   if(item.image!==undefined&&(typeof item.image!=='string'||item.image.length>120000||
+      !/^data:image\/(jpeg|png|webp);base64,[a-z0-9+/=]+$/i.test(item.image)))return false
+   for(const key of ['date','until'])if(item[key]!==undefined&&item[key]!==''&&!validDay(item[key]))return false
+   if(item.logs!==undefined&&(!Array.isArray(item.logs)||!item.logs.every(validDay)))return false
+   ids.add(item.id)
+ }
+ return planner.items.every(item=>item.parent===undefined||ids.has(item.parent))
+}
+const calendarConnectionKey=user=>'spendwise/calendar/'+encodeURIComponent(user)+'.json'
+const syncTime=value=>typeof value==='string'&&/^([01]\d|2[0-3]):[0-5]\d$/.test(value)
+const tokenDigest=async token=>Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(token))),n=>n.toString(16).padStart(2,'0')).join('')
+function calendarTasks(state){
+ return (state?.data?.planner?.items||[]).flatMap(item=>{
+  if(item.type!=='task'||!validDay(item.date)||!syncTime(item.time))return []
+  return [{id:item.id,title:item.name,date:item.date,start:item.time,end:syncTime(item.end)&&item.end>item.time?item.end:null}]
+ })
+}
+async function calendarFeed(req,bucket){
+ if(req.method!=='GET')return reply({},405)
+ const match=/^Bearer ([a-f0-9]{64})\.([^\s]{1,512})$/.exec(req.headers.get('authorization')||'')
+ if(!match)return reply({},401)
+ let user
+ try{user=decodeURIComponent(match[2])}catch{return reply({},401)}
+ const object=await bucket.get(calendarConnectionKey(user))
+ const connection=object?await object.json():null
+ if(!connection?.digest||connection.digest!==await tokenDigest(match[1]))return reply({},401)
+ const data=await bucket.get(connection.ledger)
+ if(!data)return reply({},503)
+ const state=await data.json()
+ if(state.user!==user&&(state.user||!connection.owner||connection.owner!==state.owner))return reply({},403)
+ return reply({version:1,timeZone:connection.timeZone,tasks:calendarTasks(state)})
+}
+async function calendarSettings(req,url,bucket,user,ledger,state){
+ const key=calendarConnectionKey(user)
+ const current=await bucket.get(key)
+ if(req.method==='GET'){
+  const connection=current?await current.json():null
+  return reply({configured:Boolean(connection?.digest),timeZone:connection?.timeZone||null})
+ }
+ if(req.headers.get('origin')!==url.origin)return reply({},403)
+ const onlyIf=current?{etagMatches:current.etag}:{etagDoesNotMatch:'*'}
+ if(req.method==='DELETE'){
+  if(!current)return reply({configured:false})
+  // Write a revocation marker with an etag check so concurrent rotations remain atomic.
+  const saved=await bucket.put(key,JSON.stringify({revoked:true}),{onlyIf})
+  return saved?reply({configured:false}):reply({},409)
+ }
+ if(req.method!=='POST'||req.headers.get('content-type')!=='application/json')return reply({},400)
+ let timeZone
+ try{
+  const input=await req.json()
+  if(typeof input?.timeZone!=='string'||input.timeZone.length>80)return reply({},400)
+  timeZone=new Intl.DateTimeFormat('en',{timeZone:input.timeZone}).resolvedOptions().timeZone
+ }catch{return reply({},400)}
+ const secret=Array.from(crypto.getRandomValues(new Uint8Array(32)),n=>n.toString(16).padStart(2,'0')).join('')
+ const connection={digest:await tokenDigest(secret),ledger,owner:state.owner||null,timeZone}
+ const saved=await bucket.put(key,JSON.stringify(connection),{onlyIf})
+ if(!saved)return reply({},409)
+ const script=calendarScript.replace('__SPENDWISE_CALENDAR_CONFIGURATION__',()=>JSON.stringify({
+  url:new URL('/calendar-feed',url).href,key:secret+'.'+encodeURIComponent(user)
+ }))
+ return reply({configured:true,timeZone,script})
+}
+
+async function meadowState(req,url,bucket,user){
+ if(!user)return reply({error:'Sign in required'},401)
+ const key='spendwise/meadow/'+encodeURIComponent(user)+'.json'
+ const obj=await bucket.get(key)
+ const version=obj?.etag??'new'
+ if(req.method==='GET')return reply({user,version,data:obj?await obj.json():null})
+ if(req.method!=='PUT'||req.headers.get('origin')!==url.origin||req.headers.get('content-type')!=='application/json')return reply({},403)
+ let body
+ try{
+  const source=await req.text()
+  if(new TextEncoder().encode(source).length>3000000)return reply({error:'Meadow data is too large'},413)
+  body=JSON.parse(source)
+ }catch{return reply({},400)}
+ if(body?.version!==version)return reply({},409)
+ const data=body.data
+ if(data?.v!==1||!data.days||typeof data.days!=='object'||Array.isArray(data.days))return reply({},400)
+ const saved=await bucket.put(key,JSON.stringify(data),{onlyIf:obj?{etagMatches:obj.etag}:{etagDoesNotMatch:'*'}})
+ return saved?reply({version:saved.etag}):reply({},409)
+}
+async function meadowPhoto(req,url,bucket,user){
+ if(!user)return reply({error:'Sign in required'},401)
+ const id=url.pathname.slice('/meadow-photo/'.length)
+ if(!/^p[a-z0-9]{1,79}$/.test(id))return reply({},404)
+ const key='spendwise/meadow-photos/'+encodeURIComponent(user)+'/'+id
+ if(req.method==='GET'){
+   const obj=await bucket.get(key)
+   return obj?reply(await obj.json()):reply({},404)
+ }
+ if(req.method!=='PUT'||req.headers.get('origin')!==url.origin||!/^text\/plain(?:;|$)/i.test(req.headers.get('content-type')||''))return reply({},403)
+ const photo=await req.text()
+ if(photo.length>800000)return reply({},413)
+ if(!/^data:image\/jpeg;base64,(?:[A-Za-z0-9+/]+={0,2})$/.test(photo))return reply({},400)
+ // Photo IDs are immutable. Repeating an upload after reconnect is safe.
+ await bucket.put(key,JSON.stringify({photo}),{onlyIf:{etagDoesNotMatch:'*'}})
+ return reply({saved:true})
+}
+const htmlHeaders={...headers,'Content-Type':'text/html; charset=utf-8','Content-Security-Policy':"default-src 'self'; script-src 'unsafe-inline'; worker-src 'self'; style-src 'unsafe-inline'; font-src data:; img-src 'self' data: blob:; object-src 'none'; base-uri 'none'; form-action 'none'"}
+
 export default {async fetch(req,env){
  const url=new URL(req.url)
  const user=req.headers.get('oai-authenticated-user-id')
@@ -89,10 +198,19 @@ export default {async fetch(req,env){
  const bucket=env.BUCKET
  if(url.pathname==='/manifest.webmanifest')return Response.json(manifest,{headers:{'Content-Type':'application/manifest+json'}})
  if(Object.hasOwn(icons,url.pathname))return new Response(Uint8Array.from(atob(icons[url.pathname]),c=>c.charCodeAt(0)),{headers:{'Content-Type':'image/png'}})
- if(url.pathname==='/')return new Response(user ? html : welcome,{headers:{...headers,'Content-Type':'text/html; charset=utf-8','Content-Security-Policy':"default-src 'self'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; font-src data:; object-src 'none'; base-uri 'none'; form-action 'none'"}})
+ if(url.pathname==='/offline.js')return new Response(offlineScript,{headers:{...headers,'Content-Type':'text/javascript; charset=utf-8'}})
+ if(user&&(['/ledger','/habits','/calendar-settings','/meadow-state'].includes(url.pathname)||url.pathname.startsWith('/meadow-photo/'))){
+   const expected=req.headers.get('x-spendwise-account')
+   if(expected&&expected!==encodeURIComponent(user))return reply({error:'Account changed'},403)
+ }
+ if(url.pathname==='/'||url.pathname==='/app')return new Response(user||url.pathname==='/app'?meadowHtml:welcome,{headers:htmlHeaders})
+ if(['/workbench','/spendwise/money','/spendwise/plan'].includes(url.pathname))return new Response(html,{headers:htmlHeaders})
+ if(url.pathname==='/meadow-state')return meadowState(req,url,bucket,user)
+ if(url.pathname.startsWith('/meadow-photo/'))return meadowPhoto(req,url,bucket,user)
  if(url.pathname==='/sheet-sync')return syncSheet(req,env)
+ if(url.pathname==='/calendar-feed')return calendarFeed(req,bucket)
  if(url.pathname==='/habits')return habits(req,url,bucket,user)
- if(!['/ledger','/sheet-setup'].includes(url.pathname))return reply({},404)
+ if(!['/ledger','/sheet-setup','/calendar-settings'].includes(url.pathname))return reply({},404)
  if(!user)return reply({error:'Sign in required'},401)
  let key='spendwise/accounts/'+encodeURIComponent(user)+'.json'
  let obj=await bucket.get(key)
@@ -111,6 +229,7 @@ export default {async fetch(req,env){
  }
  state=state??{user,data:{rows:[],budgets:['Food & Drink','Groceries','Shopping','Transport','Travel','Health','Other'].map(name=>[name,''])}}
  if(state.user && state.user!==user)return reply({},403)
+ if(url.pathname==='/calendar-settings')return calendarSettings(req,url,bucket,user,key,state)
  if(url.pathname==='/sheet-setup'){
    if(key!=='spendwise/ledger.json'||!env.SHEET_SYNC_KEY)return reply({},403)
    return new Response('Spendwise · Google Sheets setup\n\n1. Open the Spendwise master spreadsheet, then Extensions → Apps Script. Add a new script file.\n2. Paste the code below, save, and run setupSpendwiseSync. Approve the Google prompt.\n3. Return to the spreadsheet when prompted and paste this private connection key: '+env.SHEET_SYNC_KEY+'\n\n'+sheetScript,{headers:{...headers,'Content-Type':'text/plain; charset=utf-8'}})
@@ -142,6 +261,8 @@ export default {async fetch(req,env){
  if(!Array.isArray(data?.rows)||data.rows.length<state.data.rows.length||!Array.isArray(data.budgets))return reply({},400)
  if(data.library===undefined && state.data.library)data.library=state.data.library
  if(data.library!==undefined && !Array.isArray(data.library))return reply({},400)
+ if(data.planner===undefined && state.data.planner)data.planner=state.data.planner
+ if(data.planner!==undefined&&!validPlanner(data.planner))return reply({},400)
  const saved=await bucket.put(key,JSON.stringify({...state,user,data}),{onlyIf:obj?{etagMatches:obj.etag}:{etagDoesNotMatch:'*'}})
  return saved?reply({version:saved.etag}):reply({},409)
 }}

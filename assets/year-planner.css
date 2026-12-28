@@ -1,0 +1,190 @@
+.year-planner {
+  --year-paper: #f3f5ef;
+  --year-card: #fffefa;
+  --year-ink: #293c34;
+  --year-muted: #475e50;
+  --year-line: #d9e1d6;
+  --year-sage: #3c634e;
+  --year-tint: #e6eddf;
+  background: var(--year-paper);
+  color: var(--year-ink);
+}
+.year-planner .workspace-body {
+  background: radial-gradient(ellipse at top right, #f1e6e2 0, transparent 40rem),
+    radial-gradient(ellipse at top left, #e4eee5 0, transparent 40rem);
+  min-height: 100vh;
+  padding-bottom: 24px;
+}
+.year-planner header { border-bottom-color: var(--year-line); }
+.year-planner #title, .year-planner :is(#plannerContent,#habitSection,#library) h2,
+.year-planner .planner-panel h3, .year-planner .planner-card h3 { color: var(--year-ink); }
+.year-planner #captureForm input { background: var(--year-card); border-color: var(--year-line); }
+.year-planner :is(#captureForm button,.planner-primary,.habit-primary) { background: var(--year-sage); color: white; }
+.year-planner :is(#plannerContent,#habitSection,#library) :focus-visible {
+  outline: 2px solid #41744f;
+  outline-offset: 2px;
+}
+.year-planner :is(.planner-panel,.planner-card,.habit-card,.notes-sidebar,.notes-editor,#libraryForm,.year-roadmap) {
+  background: var(--year-card);
+  border: 1px solid var(--year-line);
+  border-radius: 16px;
+  box-shadow: 0 2px 9px #40594109;
+}
+.year-planner :is(.planner-panel,.planner-card,#libraryForm,.year-roadmap) { padding: clamp(12px, 2vw, 20px); }
+.year-planner .planner-grid { gap: 14px; margin-bottom: 14px; grid-template-columns: repeat(auto-fit,minmax(min(100%,230px),1fr)); }
+.year-planner .planner-months { grid-template-columns: repeat(auto-fit,minmax(min(100%,210px),1fr)); gap: 12px; }
+.year-planner .planner-panel h3, .year-planner .planner-card h3 { font-size: 16px; margin-bottom: 9px; }
+.year-planner :is(.planner-chip,.planner-row) { background: #edf1e9; color: var(--year-muted); }
+.year-planner .planner-entry { background: #f0f3ec; }
+.year-planner .planner-inline input { background: #fffefa; border-color: var(--year-line); }
+.year-planner .planner-toolbar button[aria-pressed=true] { background: var(--year-sage); color: white; }
+.year-planner :is(.planner-panel,.planner-card) progress { accent-color: #64906e; }
+.year-planner .heat-grid span[data-hit=true] { background: #729a72; }
+.year-planner .mini-bars i { background: #8fae95; }
+.year-planner .planner-hero { background: #e8efe2; color: var(--year-ink); }
+.year-planner .planner-hero :is(button,small) { color: var(--year-muted); }
+.year-planner .planner-hero .planner-primary { color: white; }
+.year-planner .notes-editor .planner-note-body textarea {
+  background: repeating-linear-gradient(to bottom,#fffdf5 0 20px,#e8e9de 20px 21px) local;
+  background-position-y: 12px;
+  line-height: 21px;
+  border-color: var(--year-line);
+}
+.year-planner .notes-sidebar { background: #f3f6ed; }
+.year-planner .notes-list button[aria-pressed=true] { background: #e3ecdf; border-color: #ccdccc; }
+.year-planner .vision-panel { margin-top: 14px; background: #f0f3ed; }
+.year-planner .vision-board {
+  grid-template-columns: repeat(auto-fill,minmax(min(100%,154px),1fr));
+  gap: 14px;
+}
+.year-planner .vision-tile {
+  align-self: start;
+  padding: 8px 8px 5px;
+  border: 1px solid #deded0;
+  border-radius: 3px;
+  background: #fffef7;
+  box-shadow: 0 3px 8px #3c513219;
+}
+.year-planner .vision-tile img { border-radius: 2px; aspect-ratio: 1.2; }
+.year-planner .vision-tile .vision-photo span { padding: 5px 2px; }
+.year-planner .vision-upload { border-color: #a5b7a1; }
+.year-planner .year-priorities { background: #fbf4ed; }
+.year-planner .year-journal { background: #f6eff4; }
+.year-journal-excerpt {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 4;
+  overflow: hidden;
+}
+.year-landscape {
+  position: relative;
+  isolation: isolate;
+  min-height: clamp(225px,30vw,380px);
+  margin-bottom: 14px;
+  overflow: hidden;
+  border-radius: 18px;
+  background: #cde1dc;
+}
+.year-landscape > svg { display: block; position: absolute; inset: 0; width: 100%; height: 100%; z-index: -1; }
+.year-landscape-copy {
+  width: fit-content;
+  max-width: 100%;
+  padding: 12px clamp(14px,2.5vw,32px);
+  margin: clamp(14px,3vw,34px);
+  border-radius: 12px;
+  background: #fffefaeb;
+}
+.year-landscape-copy p { margin: 0 0 2px; color: var(--year-muted); }
+.year-planner .year-landscape h2 {
+  font-size: clamp(30px,4vw,54px);
+  line-height: 1.08;
+  letter-spacing: -.045em;
+  margin: 0;
+}
+.year-landscape.phase-night { background: #273553; }
+.year-planner .year-garden {
+  border: 1px solid #c7d9cb;
+  border-radius: 16px;
+  margin-bottom: 14px;
+  min-width: 0;
+  padding: 0;
+  overflow: hidden;
+  background: linear-gradient(#edf5f8,#e1eedb 65%,#c8e0bd);
+}
+.year-planner .planner-grid > .year-garden { margin: 0; }
+.year-garden-head { padding: 14px 16px 8px; }
+.year-garden-head h3 { margin: 0; font-size: 16px; }
+.year-garden-head p { margin: 1px 0; color: var(--year-muted); }
+.year-flowers {
+  display: grid;
+  grid-template-columns: repeat(auto-fit,minmax(min(100%,98px),1fr));
+  gap: 1px;
+  background: #c5dfba;
+  border-radius: 45% 32% 0 0 / 14px 14px 0 0;
+  padding: 10px 10px 3px;
+}
+.year-flowers button { padding: 0 4px 7px; color: #334935; font-size: 12px; overflow-wrap: anywhere; }
+.year-flowers button[aria-pressed=true] { font-weight: 650; }
+.year-flowers button[aria-disabled=true] { cursor: default; }
+.year-flowers svg { display: block; width: 39px; height: 43px; margin: auto; }
+.year-garden-link { padding: 4px 8px 6px; }
+.year-garden-link button { color: #314b36; }
+.year-title, .year-roadmap > .line { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+.year-title { margin: 0 0 12px; }
+.year-title h2 { margin: 0; font-size: clamp(24px,3vw,34px); }
+.year-title p { margin: 0; color: var(--year-muted); }
+.year-switch { display: flex; gap: 4px; flex-shrink: 0; }
+.year-switch button { background: var(--year-card); border: 1px solid var(--year-line); padding: 3px 10px; }
+.year-month-days { display: grid; grid-template-columns: repeat(7,minmax(0,1fr)); text-align: center; gap: 2px; }
+.year-month-days > :is(button,span) { min-width: 0; padding: 2px 0; }
+.year-month-days span { font-size: 11px; color: var(--year-muted); }
+.year-month-days button { color: var(--year-ink); border-radius: 5px; min-height: 29px; }
+.year-month-days button[data-milestone=true] { background: #f1dedb; font-weight: 700; }
+.year-month-days button[aria-current=date] { box-shadow: inset 0 0 0 1px #41744f; }
+.year-month-days button[aria-pressed=true] { background: var(--year-sage); color: white; }
+.year-agenda, .year-roadmap { margin: 12px 0; }
+.year-roadmap h3 { margin: 0; font-size: 17px; }
+.year-quarters { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,125px),1fr)); gap: 8px; margin-top: 8px; }
+.year-quarters section { padding: 9px; border-radius: 9px; background: #eff3e9; min-width: 0; }
+.year-quarters section:nth-child(2n) { background: #f4ede9; }
+.year-quarters h4 { margin: 0 0 4px; }
+.year-quarters p { margin: 0; }
+.year-goal-link { display: block; text-align: left; overflow-wrap: anywhere; padding: 3px 0; color: var(--year-ink); }
+.year-goal-link[aria-pressed=true] { font-weight: 700; text-decoration: underline; }
+.year-ticket {
+  display: grid;
+  grid-template-columns: minmax(0,1fr) minmax(0,.65fr) minmax(96px,.36fr);
+  border: 1px solid var(--year-line);
+  border-radius: 16px;
+  background: var(--year-card);
+  overflow: hidden;
+  margin-bottom: 14px;
+}
+.year-ticket-main { padding: clamp(12px,2vw,22px); overflow-wrap: anywhere; }
+.year-ticket-main h3 { font-size: clamp(22px,3vw,36px); line-height: 1.12; margin: 3px 0 5px; }
+.year-ticket-main p { margin: 5px 0; white-space: pre-wrap; }
+.year-ticket-art { min-width: 0; display: grid; align-items: center; padding: 8px; }
+.year-ticket-art :is(img,svg) { display: block; width: 100%; aspect-ratio: 1.45; object-fit: cover; border-radius: 12px; }
+.year-ticket-stub { display: grid; place-content: center; text-align: center; border-left: 2px dashed #bcccb9; background: #ebf0e4; padding: 8px; }
+.year-ticket-stub strong { font-size: clamp(18px,3.5vw,42px); line-height: 1.1; }
+.year-planner #libraryForm { margin-bottom: 12px; }
+.year-bookshelf { padding: 12px 12px 0; border-radius: 12px; background: #ece4d8; border-bottom: 5px solid #c7b39b; }
+.year-bookshelf .planner-grid { margin: 0; }
+.year-planner .year-bookshelf .planner-card { border-radius: 5px 11px 7px 0; border-left: 6px solid #9baa90; box-shadow: 3px 0 #d8c6ad; }
+.year-planner .year-bookshelf .planner-card:nth-child(2n) { border-left-color: #bf9286; }
+@media (max-width: 520px) {
+  .year-ticket { grid-template-columns: minmax(0,1fr) minmax(88px,.48fr); }
+  .year-ticket-art { grid-row: 1; grid-column: 2; }
+  .year-ticket-stub { grid-column: 1/-1; display: flex; align-items: baseline; justify-content: center; gap: 5px; border-left: 0; border-top: 2px dashed #bcccb9; }
+  .year-planner .planner-months { grid-template-columns: repeat(auto-fit,minmax(min(100%,150px),1fr)); }
+  .year-planner .year-month { padding: 8px; }
+}
+.year-planner .year-hydration { background: #eaf2f7; }
+.year-water { display: flex; flex-wrap: wrap; gap: 5px; }
+.year-water span { width: 13px; height: 16px; border: 1px solid #7496a8; border-radius: 4px 4px 6px 6px; }
+.year-water span[data-filled=true] { background: #689ab8; }
+.year-checkin-buttons, .year-moods { display: flex; flex-wrap: wrap; gap: 5px; }
+.year-checkin-buttons button, .year-moods button { border: 1px solid #cedccd; padding: 4px 8px; background: #fffefa; }
+.year-checkin-buttons button:disabled { opacity: .48; }
+.year-planner .year-mood { background: #eef3e7; }
+.year-moods button[aria-pressed=true] { background: var(--year-sage); color: white; }
