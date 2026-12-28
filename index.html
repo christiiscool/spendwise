@@ -787,6 +787,11 @@ button.notes-tag[aria-pressed=true]{background:#cddce5;color:#294456}
 .calendar-grid button:disabled{background:#f2eee5;opacity:.65}
 @media(max-width:650px){.notes-layout{grid-template-columns:minmax(0,1fr)}.notes-sidebar{min-height:0}.notes-list{max-height:210px}.notes-editor{padding:12px}.notes-editor .planner-note-body textarea{min-height:250px}}
 
+body.embedded-workbench > aside {display:none}
+body.embedded-workbench .workspace-body {margin-left:0;padding-top:14px}
+.embedded-finance-nav {margin:0 0 14px}
+.embedded-finance-nav button {border:1px solid var(--line)}
+.embedded-finance-nav button[aria-current=page] {background:#382920;color:white}
 /* YEAR_PLANNER_STYLE */
 </style>
 <!-- Copyright 2014 The DM Sans Project Authors (https://github.com/googlefonts/dm-fonts) DMSans-Italic[opsz,wght].ttf: Copyright 2014 The DM Sans Project Authors (https://github.com/googlefonts/dm-fonts)
@@ -921,6 +926,10 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 <div id=records></div>
 </aside>
 <div class="workspace-body">
+<nav class="embedded-finance-nav" id=embeddedFinance hidden aria-label="Money sections">
+<button type=button onclick="page(0)">Money</button><button type=button onclick="page(1)">Transactions</button>
+<button type=button onclick="page(2)">Budgets</button><button type=button onclick="page(3)">Review</button>
+</nav>
 <form id=captureForm><input id=captureText aria-label="Quick note" placeholder="Catch a thought" maxlength=120 required><button id=captureSave disabled>Capture</button></form>
 <div id=captureStatus role=status></div>
 <header><div><div class=eyebrow id=pageEyebrow>Personal budget · SGD</div><h1 id=title></h1><div id=coverage></div><p id=moneySubtitle hidden>What came in, what went out, what’s left, and what you’re saving for.</p><p id=planSubtitle hidden>Everything for the week in one place. Drag a task onto a day.</p><p id=notesSubtitle hidden>Lists, ideas and anything you want to keep.</p></div>
@@ -1063,6 +1072,25 @@ const cents=s=>Math.round(Number(String(s||0).replace('(','-').replace(/[^0-9.-]
 const palette = ['#afdcc7', '#bbc9f6', '#f4c2aa', '#d9c4ed', '#f0bcd3', '#efdc96']
 let categoryColors
 let rows=[],limits=Object.create(null),filter='All'
+let embeddedPage=location.pathname==='/spendwise/plan'?7:location.pathname==='/spendwise/money'?0:null
+function selectEmbeddedPage(index){
+ embeddedPage=index
+ document.body.classList.add('embedded-workbench')
+ embeddedFinance.hidden=index!==0
+ cloudSignIn.href='/signin-with-chatgpt?return_to='+encodeURIComponent('/app#/'+(index===7?'plan':'money'))
+}
+if(embeddedPage!==null){
+ selectEmbeddedPage(embeddedPage)
+ window.addEventListener('message',event=>{
+  if(event.origin!==location.origin||event.source!==parent)return
+  const section=event.data?.spendwiseSection
+  if(section!=='plan'&&section!=='money')return
+  const index=section==='plan'?7:0
+  if(embeddedPage===index)return
+  selectEmbeddedPage(index)
+  page(index)
+ })
+}
 let activePage=0,moneyMode='month',moneyPeriod='',moneyYear='',moneyCategory=null
 let changes={},historyStack=[],originalData
 function restoreChanges(data){
@@ -1321,6 +1349,10 @@ function page(i){
   plannerAnchor=''
  }
  activePage=i
+ if(embeddedPage===0)embeddedFinance.querySelectorAll('button').forEach((button,index)=>{
+  if(index===i)button.setAttribute('aria-current','page')
+  else button.removeAttribute('aria-current')
+ })
  document.body.classList.toggle("year-planner",i>=4&&i!==7)
  document.body.classList.toggle('money-open',i===0)
  document.body.classList.toggle('plan-open',i===7)
@@ -3401,19 +3433,21 @@ enableOffline.onclick=async()=>{
   if(habitState)cacheHabits()
   else openHabits()
   updateDeviceControls()
+  if(parent!==window)parent.postMessage('spendwise-offline-enabled',location.origin)
  }catch(error){
   try{localStorage.removeItem(deviceSetting)}catch{}
   deviceStatus.textContent=error.message||'Offline access could not be prepared.'
  }finally{enableOffline.disabled=false}
 }
 disableOffline.onclick=()=>{
- if(dirty||inFlight||habitPending||habitBusy){
+ if(dirty||inFlight||habitPending||habitBusy||storedValue('spendwise:meadow:'+accountUser)?.dirty){
   deviceStatus.textContent='Sync your pending changes before turning off offline access.'
   return
  }
  try{
   localStorage.removeItem(deviceSetting)
   localStorage.removeItem(accountKey+':habits')
+  localStorage.removeItem('spendwise:meadow:'+accountUser)
   updateDeviceControls()
  }catch{deviceStatus.textContent='Could not change offline access on this device.'}
 }
@@ -3430,6 +3464,6 @@ function accountCacheReady(){
  if(offlineEnabled())prepareOfflineApp().catch(()=>{})
 }
 
-page(0)
+page(embeddedPage??0)
 openLedger()
 </script></html>

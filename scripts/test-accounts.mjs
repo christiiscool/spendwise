@@ -52,11 +52,24 @@ plannerReload.data.planner.items.push({id:'orphan',type:'tripcost',name:'Expense
 assert.equal((await request('/ledger','planner-user',plannerReload)).status,400)
 const appShell=await request('/app')
 assert.equal(appShell.status,200)
-assert.match(await appShell.text(),/Install &amp; offline/)
+assert.match(await appShell.text(),/Your Year Planner app/)
+for(const path of ['/spendwise/money','/spendwise/plan','/workbench']){
+ const response=await request(path)
+ assert.equal(response.status,200)
+ assert.match(await response.text(),/Install &amp; offline/)
+}
+const meadow=await (await request('/meadow-state','owner')).json()
+assert.deepEqual(meadow,{user:'owner',version:'new',data:null})
+const daily={v:1,days:{'2026-12-26':{j:'A private journal',grat:['A walk']}}}
+assert.equal((await request('/meadow-state','owner',{version:meadow.version,data:daily})).status,200)
+assert.deepEqual((await (await request('/meadow-state','owner')).json()).data,daily)
+assert.equal((await (await request('/meadow-state','another')).json()).data,null)
+assert.equal((await request('/meadow-state')).status,401)
+assert.equal((await request('/meadow-state','owner',{version:meadow.version,data:daily})).status,409)
 const offlineScript=await request('/offline.js')
 assert.equal(offlineScript.status,200)
 assert.match(await offlineScript.text(),/spendwise-shell-[a-f0-9]{16}/)
-for(const path of ['/ledger','/habits','/calendar-settings']){
+for(const path of ['/ledger','/habits','/calendar-settings','/meadow-state']){
  const otherAccount=await app.fetch(new Request('https://example.test'+path,{headers:{
   'oai-authenticated-user-id':'another','x-spendwise-account':'owner'
  }}),{BUCKET})

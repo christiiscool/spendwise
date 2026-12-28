@@ -153,6 +153,27 @@ async function calendarSettings(req,url,bucket,user,ledger,state){
  return reply({configured:true,timeZone,script})
 }
 
+async function meadowState(req,url,bucket,user){
+ if(!user)return reply({error:'Sign in required'},401)
+ const key='spendwise/meadow/'+encodeURIComponent(user)+'.json'
+ const obj=await bucket.get(key)
+ const version=obj?.etag??'new'
+ if(req.method==='GET')return reply({user,version,data:obj?await obj.json():null})
+ if(req.method!=='PUT'||req.headers.get('origin')!==url.origin||req.headers.get('content-type')!=='application/json')return reply({},403)
+ let body
+ try{
+  const source=await req.text()
+  if(new TextEncoder().encode(source).length>3000000)return reply({error:'Meadow data is too large'},413)
+  body=JSON.parse(source)
+ }catch{return reply({},400)}
+ if(body?.version!==version)return reply({},409)
+ const data=body.data
+ if(data?.v!==1||!data.days||typeof data.days!=='object'||Array.isArray(data.days))return reply({},400)
+ const saved=await bucket.put(key,JSON.stringify(data),{onlyIf:obj?{etagMatches:obj.etag}:{etagDoesNotMatch:'*'}})
+ return saved?reply({version:saved.etag}):reply({},409)
+}
+const htmlHeaders={...headers,'Content-Type':'text/html; charset=utf-8','Content-Security-Policy':"default-src 'self'; script-src 'unsafe-inline'; worker-src 'self'; style-src 'unsafe-inline'; font-src data:; img-src 'self' data: blob:; object-src 'none'; base-uri 'none'; form-action 'none'"}
+
 export default {async fetch(req,env){
  const url=new URL(req.url)
  const user=req.headers.get('oai-authenticated-user-id')
@@ -161,11 +182,13 @@ export default {async fetch(req,env){
  if(url.pathname==='/manifest.webmanifest')return Response.json(manifest,{headers:{'Content-Type':'application/manifest+json'}})
  if(Object.hasOwn(icons,url.pathname))return new Response(Uint8Array.from(atob(icons[url.pathname]),c=>c.charCodeAt(0)),{headers:{'Content-Type':'image/png'}})
  if(url.pathname==='/offline.js')return new Response(offlineScript,{headers:{...headers,'Content-Type':'text/javascript; charset=utf-8'}})
- if(['/ledger','/habits','/calendar-settings'].includes(url.pathname)&&user){
+ if(['/ledger','/habits','/calendar-settings','/meadow-state'].includes(url.pathname)&&user){
    const expected=req.headers.get('x-spendwise-account')
    if(expected&&expected!==encodeURIComponent(user))return reply({error:'Account changed'},403)
  }
- if(url.pathname==='/'||url.pathname==='/app')return new Response(user||url.pathname==='/app'?html:welcome,{headers:{...headers,'Content-Type':'text/html; charset=utf-8','Content-Security-Policy':"default-src 'self'; script-src 'unsafe-inline'; worker-src 'self'; style-src 'unsafe-inline'; font-src data:; img-src 'self' data: blob:; object-src 'none'; base-uri 'none'; form-action 'none'"}})
+ if(url.pathname==='/'||url.pathname==='/app')return new Response(user||url.pathname==='/app'?meadowHtml:welcome,{headers:htmlHeaders})
+ if(['/workbench','/spendwise/money','/spendwise/plan'].includes(url.pathname))return new Response(html,{headers:htmlHeaders})
+ if(url.pathname==='/meadow-state')return meadowState(req,url,bucket,user)
  if(url.pathname==='/sheet-sync')return syncSheet(req,env)
  if(url.pathname==='/calendar-feed')return calendarFeed(req,bucket)
  if(url.pathname==='/habits')return habits(req,url,bucket,user)

@@ -1,0 +1,65 @@
+/* Shared by Goals, Life wheel and Things: celebrations, modal form bits, buttons. */
+
+/* ---------- burst of pieces ---------- */
+.gfx-burst { position: fixed; z-index: 120; pointer-events: none; width: 0; height: 0; }
+.gfx-burst i { position: absolute; width: var(--sz, 9px); height: var(--sz, 9px); margin: calc(var(--sz, 9px) / -2); display: block; animation: gfxFly 1.35s cubic-bezier(.15, .7, .3, 1) both; }
+.gfx-burst i svg { width: 100%; height: 100%; display: block; overflow: visible; }
+@keyframes gfxFly {
+  0% { transform: translate(0, 0) rotate(0) scale(.3); opacity: 0; }
+  12% { opacity: 1; }
+  70% { opacity: 1; }
+  100% { transform: translate(var(--dx), var(--dy)) rotate(var(--rot)) scale(1); opacity: 0; }
+}
+.gfx-summit i { filter: drop-shadow(0 0 4px rgba(255, 190, 110, .8)); }
+
+/* ---------- the big moment ---------- */
+.gfx-moment { position: fixed; inset: 0; z-index: 110; display: grid; place-items: center; padding: 24px; background: rgba(30, 40, 32, .18); opacity: 0; transition: opacity .35s; cursor: pointer; }
+.gfx-moment.on { opacity: 1; }
+.gfx-card { text-align: center; max-width: 340px; padding: 30px 30px 26px; border-radius: 28px; background: var(--modal); box-shadow: 0 40px 90px -30px rgba(20, 30, 20, .5); transform: translateY(16px) scale(.94); transition: transform .5s cubic-bezier(.2, .9, .3, 1.2); }
+.gfx-moment.on .gfx-card { transform: none; }
+.gfx-emb { width: 110px; height: 110px; display: block; margin: 0 auto 10px; overflow: visible; }
+.gfx-t { font-family: var(--font-display); font-weight: var(--fw-display, 400); font-size: 28px; line-height: 1.15; margin: 4px 0 6px; }
+.gfx-l { margin: 0; color: var(--ink-2); font-size: 15px; }
+.gfx-bloom { transform-origin: 60px 52px; animation: gfxBloom 1s .15s cubic-bezier(.2, .9, .3, 1.3) both; }
+@keyframes gfxBloom { from { transform: scale(0) rotate(-60deg); } }
+.gfx-flag { transform-origin: 72px 22px; animation: gfxFlag 1.6s ease-in-out infinite alternate; }
+@keyframes gfxFlag { to { transform: scaleX(.8) skewY(-4deg); } }
+.gfx-blush .gfx-emb { animation: gfxStamp .6s .1s cubic-bezier(.3, 1.5, .5, 1) both; }
+@keyframes gfxStamp { from { transform: scale(1.8) rotate(-18deg); opacity: 0; } }
+[data-theme="blush"] .gfx-moment { background: rgba(94, 26, 44, .14); }
+[data-theme="blush"] .gfx-card { border-radius: 6px; background: #FFFCF8; background-image: repeating-linear-gradient(transparent 0 31px, rgba(176, 92, 112, .14) 31px 32px); }
+[data-theme="blush"] .gfx-t { font-family: var(--font-script); font-size: 46px; font-weight: 400; }
+[data-theme="blush"] .gfx-l { font-family: var(--font-hand); font-size: 21px; }
+[data-theme="summit"] .gfx-moment { background: rgba(8, 12, 18, .45); }
+[data-theme="summit"] .gfx-card { background: #1F2A36; border: 1px solid rgba(224, 122, 63, .45); border-radius: 20px; }
+[data-theme="summit"] .gfx-l { font-family: var(--font-mono); font-size: 13px; letter-spacing: .02em; }
+[data-theme="summit"] .gfx-emb { filter: drop-shadow(0 0 22px rgba(224, 122, 63, .35)); }
+
+/* ---------- form bits in modals ---------- */
+.gfx-form { display: flex; flex-direction: column; gap: 14px; }
+.gfx-form h2 { font-family: var(--font-display); font-weight: var(--fw-display, 400); font-size: 26px; margin: 0 40px 2px 0; line-height: 1.15; }
+.gfx-f { display: flex; flex-direction: column; gap: 6px; }
+.gfx-fl { font-size: 13px; font-weight: 600; color: var(--ink-2); }
+.gfx-f input, .gfx-f textarea, .gfx-f select { width: 100%; }
+.gfx-f small { font-size: 12.5px; }
+.gfx-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.gfx-sw { display: flex; gap: 8px; flex-wrap: wrap; }
+.gfx-sw label { position: relative; cursor: pointer; }
+.gfx-sw input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.gfx-sw span { display: block; width: 34px; height: 34px; border-radius: 50%; background: var(--tone); box-shadow: inset 0 0 0 2px var(--acc); transition: transform .2s; }
+.gfx-sw input:checked + span { box-shadow: inset 0 0 0 2px var(--acc), 0 0 0 3px var(--modal), 0 0 0 5px var(--acc); transform: scale(1.05); }
+.gfx-sw input:focus-visible + span { outline: 2px solid var(--focus); outline-offset: 4px; }
+.gfx-acts { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin-top: 4px; }
+.gfx-acts .btn { margin-top: 0 !important; }
+.gfx-acts .gfx-del { margin-left: auto; }
+.btn.gfx-del { color: var(--a-pink); }
+.btn.gfx-del.sure { background: var(--a-pink); color: #fff; padding-left: 16px; }
+.modal-card .gfx-form textarea { min-height: 64px; resize: vertical; }
+@media (max-width: 480px) { .gfx-row { grid-template-columns: 1fr; } }
+
+/* a big friendly "add" button that every section uses */
+.gfx-add { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 10px 18px 10px 14px; border-radius: 99px; font-weight: 600; font-size: 14.5px; background: var(--btn); color: var(--btn-ink); box-shadow: var(--btn-shadow); transition: transform .2s cubic-bezier(.3, 1.6, .5, 1), background .2s; }
+.gfx-add:hover { background: var(--btn-hover); transform: translateY(-1px); }
+.gfx-add:active { transform: scale(.97); }
+.gfx-add .ic { width: 18px; height: 18px; }
+[data-theme="blush"] .gfx-add { font-family: var(--font-hand); font-size: 21px; font-weight: 500; padding: 6px 18px 6px 14px; }

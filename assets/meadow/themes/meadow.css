@@ -1,0 +1,77 @@
+/* Meadow: calm, illustrated, soft pastels on a misty sage page. */
+:root,
+[data-theme="meadow"] {
+  --font-display: "Fraunces", "Iowan Old Style", "Palatino", Georgia, serif;
+  --font-body: "Figtree", "Avenir Next", "Segoe UI", system-ui, sans-serif;
+  --font-hand: "Caveat", "Bradley Hand", "Segoe Print", cursive;
+  --fw-display: 380;
+
+  --bg: #F1F3EC;
+  --ink: #2C3A31;
+  --ink-2: #66746A;
+  --ink-3: #A2ADA4;
+  --line: rgba(44, 58, 49, .09);
+  --focus: #6E9C72;
+  --focus-soft: rgba(110, 156, 114, .35);
+
+  --card: rgba(255, 255, 255, .82);
+  --card-2: #FFFFFF;
+  --radius: 26px;
+  --radius-tile: 20px;
+  --gap: 18px;
+  --shadow: 0 1px 0 rgba(255, 255, 255, .7) inset, 0 1px 2px rgba(46, 70, 52, .04), 0 16px 34px -24px rgba(46, 70, 52, .28);
+  --mini-shadow: 0 1px 2px rgba(46, 70, 52, .08), 0 6px 14px -10px rgba(46, 70, 52, .3);
+  --hero-shadow: 0 30px 60px -40px rgba(46, 80, 60, .55);
+  --tile-hover: 0 14px 24px -18px rgba(46, 70, 52, .4);
+
+  /* pastel tones and their deeper accents */
+  --t-blue: #E1ECF7;  --a-blue: #4F7FB0;
+  --t-pink: #F9E2E7;  --a-pink: #C25C78;
+  --t-lilac: #ECE6F7; --a-lilac: #7861B0;
+  --t-sage: #E1EDDD;  --a-sage: #568A5D;
+  --t-sand: #F5ECDB;  --a-sand: #A57C3E;
+  --t-peach: #FBE5D8; --a-peach: #C06C47;
+
+  --pill: #FFFFFF;
+  --field: rgba(44, 58, 49, .045);
+  --field-focus: #FFFFFF;
+  --nav-hover: rgba(44, 58, 49, .05);
+  --nav-on: #FFFFFF;
+  --btn: #FFFFFF; --btn-hover: #FBFCF9; --btn-ink: var(--ink); --btn-shadow: 0 1px 2px rgba(46, 70, 52, .08), 0 6px 16px -10px rgba(46, 70, 52, .35);
+  --btn-on: #2C3A31; --btn-on-ink: #FFFFFF;
+  --tick-line: rgba(44, 58, 49, .22); --tick-ink: #FFFFFF; --tick-on: #568A5D;
+  --h-ic-bg: rgba(255, 255, 255, .75);
+  --ring-bg: rgba(44, 58, 49, .08);
+  --q-bg: rgba(44, 58, 49, .035);
+  --toast: #2C3A31; --toast-ink: #FFFFFF;
+  --scrim: rgba(36, 48, 40, .28);
+  --modal: #FBFCF8;
+  --tabbar: rgba(255, 255, 255, .86);
+
+  --hero-ink: #26352B; --hero-ink-2: #4F6157; --hero-pill: rgba(255, 255, 255, .7); --hero-pill-2: rgba(255, 255, 255, .45);
+
+  --m1: #C9D3E6; --m2: #DCD3EE; --m3: #F2E6C9; --m4: #CFE5C6; --m5: #F9D2DB;
+  --face-ink: #3D4A42; --mood-on: rgba(255, 255, 255, .8); --cheek: #F1A0B0;
+  --br-1: #F4F0FB; --br-2: #B9A9E3; --br-ink: #4A3D78;
+  --week-bg: rgba(44, 58, 49, .035); --week-busy: repeating-linear-gradient(135deg, rgba(44, 58, 49, .035) 0 8px, rgba(44, 58, 49, .06) 8px 16px);
+  --today-ink: #568A5D; --today-line: #6E9C72;
+  --heat-0: rgba(44, 58, 49, .06); --heat-1: #CFE5C6; --heat-2: #A6CE9A; --heat-3: #78B06E; --heat-4: #4F8A4B;
+  --yd: rgba(44, 58, 49, .045); --star: #E0A43A; --date-dot: #C25C78;
+  --board: linear-gradient(180deg, #F7F3EA, #F2EDE2);
+  --water-top: #B7DCF2; --water-bottom: #74B3DD; --glass-line: #A3B9C8;
+  --jar-line: #A3B9BC; --jar-lid: #CFAE86;
+}
+[data-theme="meadow"] body {
+  background:
+    radial-gradient(900px 520px at 8% -10%, rgba(214, 230, 245, .75), transparent 60%),
+    radial-gradient(800px 480px at 100% 0%, rgba(248, 224, 230, .55), transparent 60%),
+    radial-gradient(900px 600px at 60% 110%, rgba(222, 236, 214, .7), transparent 60%),
+    var(--bg);
+  background-attachment: fixed;
+}
+[data-theme="meadow"] .side { background: rgba(255, 255, 255, .42); border-right: 1px solid rgba(255, 255, 255, .6); backdrop-filter: blur(10px); }
+[data-theme="meadow"] .nav a.on, [data-theme="meadow"] .nav-settings.on { box-shadow: 0 1px 2px rgba(46, 70, 52, .06), 0 8px 18px -14px rgba(46, 70, 52, .45); }
+[data-theme="meadow"] .nav a.on .ic { color: var(--a-sage); }
+[data-theme="meadow"] .ct { font-variation-settings: "SOFT" 100, "opsz" 36; }
+[data-theme="meadow"] .pt, [data-theme="meadow"] .brand-year { font-variation-settings: "SOFT" 100, "opsz" 96; }
+[data-theme="meadow"] .card.tone-paper { background: var(--card); }
